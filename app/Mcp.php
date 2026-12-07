@@ -64,7 +64,7 @@ class Mcp
                     'stop_pct' => array('type' => 'number', 'description' => 'Stop distance below the price now, in percent. Default 10.'),
                     'slippage_pct' => array('type' => 'number', 'description' => 'Slippage limit for the stop sale, in percent. Default 3.')), 'required' => array('token', 'usd'))),
             array('name' => 'lp_positions', 'title' => 'LP positions of a wallet',
-                'description' => 'Every concentrated liquidity position of a Solana wallet on Orca Whirlpools and Raydium CLMM, read from the chain: tokens held now and their value, in range or not, how far the price can move before it leaves the range, estimated fee income per day at the last 24 hours of volume, and value against simply holding what was put in (for positions untouched since opening).',
+                'description' => 'Every concentrated liquidity position of a Solana wallet on Orca Whirlpools, Raydium CLMM and Meteora DLMM, read from the chain: tokens held now and their value, in range or not, how far the price can move before it leaves the range, estimated fee income per day at the last 24 hours of volume, and value against simply holding what was put in (for positions untouched since opening).',
                 'inputSchema' => array('type' => 'object', 'properties' => array('wallet' => $wallet), 'required' => array('wallet'))),
             array('name' => 'wallet_audit', 'title' => 'Fill audit',
                 'description' => 'The 30 largest swaps of a wallet in the last 7 or 30 days, each checked against the pool\'s own trades just before it: pool fees and price impact, sandwich losses, network fees and Jito tips, by size and by DEX, with advice.',

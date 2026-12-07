@@ -37,7 +37,7 @@
       TT.print(out);
     }).catch(function (err) { out.innerHTML = TT.errorBox(err.message, run); }).finally(function () { btn.removeAttribute('aria-busy'); });
   }
-  /* ---------- Your positions: Orca and Raydium concentrated liquidity, read from the chain ---------- */
+  /* ---------- Your positions: Orca, Raydium and Meteora DLMM concentrated liquidity, read from the chain ---------- */
   var wIn = $('[data-lpp] [data-in="w"]');
   function fmt(x) {
     if (x == null || !isFinite(x)) return 'n/a';
@@ -66,9 +66,9 @@
     TT.api('/api/wallet/' + w + '/lp', { timeout: 90000 }).then(function (d) {
       var ps = d.positions.filter(function (p) { return p.liquidity > 0; });
       var closed = d.positions.length - ps.length;
-      $('[data-lpp-scope]').textContent = TT.short(w) + ', ' + d.nftsScanned + ' NFTs checked';
+      $('[data-lpp-scope]').textContent = TT.short(w) + ', ' + d.nftsScanned + ' NFTs and ' + (d.dlmmScanned || 0) + ' Meteora positions checked';
       if (!ps.length) {
-        out.innerHTML = '<p class="muted">No open Orca or Raydium concentrated position in this wallet' + (closed ? ' (' + closed + ' closed position' + (closed > 1 ? 's' : '') + ' with no liquidity left)' : '') + '. Meteora DLMM positions are not read yet.</p>';
+        out.innerHTML = '<p class="muted">No open Orca, Raydium or Meteora concentrated position in this wallet' + (closed ? ' (' + closed + ' closed position' + (closed > 1 ? 's' : '') + ' with no liquidity left)' : '') + '.</p>';
         return;
       }
       var hold = ps.filter(function (p) { return p.vsHoldUsd != null; });
@@ -83,10 +83,10 @@
         ps.map(function (p, i) {
           var below = p.price < p.low;
           var status = p.inRange ? '<span class="chip chip-ok">In range</span>' : '<span class="chip chip-fail">Out of range, ' + (below ? 'below' : 'above') + '</span>';
-          return '<tr' + (i >= shown ? ' hidden data-more-row' : '') + '><td class="t-left"><a href="https://www.geckoterminal.com/solana/pools/' + p.pool + '" target="_blank" rel="noopener"><b>' + TT.esc(p.pair) + '</b></a><br><span class="small muted">' + TT.esc(p.dex) + ', fee ' + TT.pct(p.feeRate, 2) + (p.opened ? ', opened ' + TT.when(p.opened) : '') + '</span></td>' +
+          return '<tr' + (i >= shown ? ' hidden data-more-row' : '') + '><td class="t-left"><a href="https://www.geckoterminal.com/solana/pools/' + p.pool + '" target="_blank" rel="noopener"><b>' + TT.esc(p.pair) + '</b></a><br><span class="small muted">' + TT.esc(p.dex) + (p.dex === 'Meteora' ? ', base fee ' : ', fee ') + TT.pct(p.feeRate, 2) + (p.opened ? ', opened ' + TT.when(p.opened) : '') + '</span></td>' +
             '<td><b>' + TT.usd(p.valueUsd) + '</b><br><span class="small muted">' + amt(p.amountA) + ' ' + TT.esc(p.symA) + ' + ' + amt(p.amountB) + ' ' + TT.esc(p.symB) + '</span></td>' +
-            '<td class="t-left">' + status + rangeBar(p) + '<span class="small muted">' + fmt(p.low) + ' to ' + fmt(p.high) + ' ' + TT.esc(p.symB) + ' per ' + TT.esc(p.symA) + ', now ' + fmt(p.price) + '</span></td>' +
-            '<td>' + (p.inRange ? '<span class="down">' + TT.pct(p.toLow, 1, true) + '</span><br><span class="up">' + TT.pct(p.toHigh, 1, true) + '</span>' : '<span class="small">' + TT.pct(below ? p.toLow : p.toHigh, 1, true) + ' to re-enter</span>') + '</td>' +
+            '<td class="t-left">' + status + (p.fullRange ? ' <span class="small muted">Full range, every price; now ' + fmt(p.price) + ' ' + TT.esc(p.symB) + ' per ' + TT.esc(p.symA) + '</span>' : rangeBar(p) + '<span class="small muted">' + fmt(p.low) + ' to ' + fmt(p.high) + ' ' + TT.esc(p.symB) + ' per ' + TT.esc(p.symA) + ', now ' + fmt(p.price) + '</span>') + '</td>' +
+            '<td>' + (p.fullRange ? '<span class="small muted">never leaves its range</span>' : p.inRange ? '<span class="down">' + TT.pct(p.toLow, 1, true) + '</span><br><span class="up">' + TT.pct(p.toHigh, 1, true) + '</span>' : '<span class="small">' + TT.pct(below ? p.toLow : p.toHigh, 1, true) + ' to re-enter</span>') + '</td>' +
             '<td>' + (p.perDayUsd == null ? '<span class="muted">n/a</span>' : TT.usd(p.perDayUsd, { fine: p.perDayUsd < 1 }) + '<br><span class="small muted">' + (p.aprNow ? TT.pct(p.aprNow, 0) + ' a year' : 'nothing while out of range') + '</span>') + '</td>' +
             '<td class="hide-sm">' + (p.vsHoldUsd == null ? '<span class="muted small" data-tip="' + TT.esc(p.vsHoldWhy || '') + '">n/a</span>' : '<b class="' + TT.signCls(p.vsHoldUsd) + '">' + TT.usd(p.vsHoldUsd, { signed: true }) + '</b><br><span class="small muted">' + TT.pct(p.vsHoldPct, 1, true) + '</span>') + '</td></tr>';
         }).join('') + '</tbody></table></div>' +

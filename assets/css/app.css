@@ -1058,6 +1058,9 @@ body.pulse-paused .beat::after { animation: none; }
 .rbar b { position: absolute; top: -3px; width: 3px; height: 14px; margin-left: -1px; border-radius: 2px; background: var(--up); }
 .rbar b.out { background: var(--down); }
 table.lpp td { vertical-align: top; }
+/* Pair and range text wrap, so every column (earning now included) fits beside long token prices. */
+table.lpp td:first-child { white-space: normal; min-width: 170px; }
+table.lpp td:nth-child(3) { white-space: normal; min-width: 220px; max-width: 300px; }
 
 .share-card { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--line); margin-bottom: 8px; background: #15120f; aspect-ratio: 1200 / 630; }
 

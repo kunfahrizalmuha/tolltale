@@ -88,12 +88,12 @@ class TgWallet
             foreach (array_slice($open, 0, 8) as $p) {
                 $lines[] = ($p['inRange'] ? '🟢' : '🔴') . ' <b>' . TgFmt::e($p['pair']) . '</b> on ' . TgFmt::e($p['dex']) . ' ' . TgFmt::usd($p['valueUsd']) .
                     ($p['inRange'] ? ', earning ' . TgFmt::usd($p['perDayUsd']) . ' a day' : ', not earning: the price is ' . ($p['price'] < $p['low'] ? 'below' : 'above') . ' its range') .
-                    "\n     range " . TgFmt::price($p['low']) . ' to ' . TgFmt::price($p['high']) . ', price now ' . TgFmt::price($p['price']);
+                    "\n     range " . (!empty($p['fullRange']) ? 'full, every price' : TgFmt::price($p['low']) . ' to ' . TgFmt::price($p['high'])) . ', price now ' . TgFmt::price($p['price']);
             }
             $t = $d['totals'];
-            $text = $head . "💧 <b>Pool deposits</b> (Orca and Raydium)\nMoney this wallet put into trading pools to earn fees. A deposit earns only while the price stays inside its range.\n\n" .
+            $text = $head . "💧 <b>Pool deposits</b> (Orca, Raydium and Meteora)\nMoney this wallet put into trading pools to earn fees. A deposit earns only while the price stays inside its range.\n\n" .
                 ($open ? '💰 Worth <b>' . TgFmt::usd($t['valueUsd']) . '</b>, earning about ' . TgFmt::usd($t['perDayUsd']) . ' a day' . ((int) $t['outOfRange'] ? ' · ' . TgFmt::plural($t['outOfRange'], 'deposit') . ' not earning now' : '') . "\n\n" . implode("\n", $lines) .
-                    (count($open) > 8 ? "\n…and " . (count($open) - 8) . ' more' : '') : 'No open deposit in Orca or Raydium pools (' . (int) $d['nftsScanned'] . ' checked).');
+                    (count($open) > 8 ? "\n…and " . (count($open) - 8) . ' more' : '') : 'No open deposit in Orca, Raydium or Meteora pools (' . (int) $d['nftsScanned'] . ' NFTs and ' . (int) (isset($d['dlmmScanned']) ? $d['dlmmScanned'] : 0) . ' Meteora positions checked).');
         } else {
             $h = Wallet::holdings($addr);
             $ps = array();

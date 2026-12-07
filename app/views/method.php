@@ -305,14 +305,23 @@ token vs perp = (fill price / multiplier) / OI weighted perp price - 1</pre>
 
     <section class="m-card" aria-labelledby="lppos">
       <h2 id="lppos"><?= View::icon('pool') ?>LP positions</h2>
-    <pre>position account = program address ["position", NFT mint] on Orca Whirlpools or Raydium CLMM
+    <pre>Orca Whirlpools and Raydium CLMM
+position account = program address ["position", NFT mint]
 sa = 1.0001^(lower tick / 2), sb = 1.0001^(upper tick / 2), sp = pool sqrt price / 2^64
 below the range:  A = L (sb - sa) / (sa sb), B = 0
 inside:           A = L (sb - sp) / (sp sb), B = L (sp - sa)
 above:            A = 0, B = L (sb - sa)
 fees per day      = 24h volume x fee tier x (1 - protocol and fund cut) x L / active pool liquidity (0 out of range)
-against holding   = value now - (tokens sent into the vaults when opened, at prices now)</pre>
-    <p>Amounts are divided by each mint's decimals and priced with CoinGecko on-chain prices; the 24 hour volume and symbols come from CoinGecko pool data. In range means the pool's current tick is at or above the lower tick and below the upper one. The comparison with holding is only made when the position has a single transaction (its opening): later deposits, withdrawals or fee claims would change what was put in. Fee amounts stored on the position only update when it is touched, so they are not shown as unclaimed fees. Meteora DLMM positions are not read yet.</p>
+against holding   = value now - (tokens sent into the vaults when opened, at prices now)
+
+Meteora DLMM
+position          = a PositionV2 account of the DLMM program whose owner field is the wallet
+bin price         = (1 + bin step / 10,000) ^ bin id, in token units
+tokens            = sum over the position's bins of (its liquidity share / the bin's liquidity supply) x the bin's X and Y
+in range          = lowest bin id &lt;= active bin id &lt;= highest bin id
+fees per day      = 24h volume x base fee x (1 - protocol share) x its share of the active bin's liquidity (0 out of range)
+base fee          = base factor x bin step x 10 x 10 ^ power factor / 10^9</pre>
+    <p>Amounts are divided by each mint's decimals and priced with CoinGecko on-chain prices; the 24 hour volume and symbols come from CoinGecko pool data. In range means the pool's current tick is at or above the lower tick and below the upper one. The comparison with holding is only made when the position has a single transaction (its opening): later deposits, withdrawals or fee claims would change what was put in. Fee amounts stored on the position only update when it is touched, so they are not shown as unclaimed fees. A Meteora bin array holds 70 bins at the program address ["bin_array", pool, index]; a position wider than 70 bins keeps its extra shares in an extension of its account. The Meteora fee estimate uses the base fee only: the variable fee that volatility adds is not counted, so it is a floor.</p>
     </section>
 
     <section class="m-card" aria-labelledby="stopm">

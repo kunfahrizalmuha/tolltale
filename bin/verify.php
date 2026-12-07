@@ -45,6 +45,7 @@ const WAL = '32FExDTGSrfQ7t2mNofMBnutVizX92uMLe1fkTfqEpqk';   // a small wallet 
 const RICH = 'EXJHiMkj6NRFDfhWBMKccHNwdSpCT7tdvQeRf87yHm6T';  // holds SOL and JUP, for simulations
 const POOR = '32FExDTGSrfQ7t2mNofMBnutVizX92uMLe1fkTfqEpqk';  // nearly empty, a simulation must fail
 const LPW = 'Hmv2kTAbwV9gNafx2L1aDHmUmP339KjasaVrFNujEBkJ';   // holds Orca Whirlpool and Raydium CLMM positions, in and out of range
+const LPW2 = '5EW5MA1X3dsUTAtBRUPFXKqt9t7TVjLTd8jznVvkr1er';  // holds Meteora DLMM and Orca positions
 
 $R = array('PASS' => 0, 'WARN' => 0, 'FAIL' => 0);
 function rep($level, $name, $msg)
@@ -897,17 +898,115 @@ function i32($d, $o)
 }
 function c_lp()
 {
-    $w = LPW;
-    $d = ttd('/api/wallet/' . $w . '/lp');
-    $open = array_values(array_filter(isset($d['positions']) ? $d['positions'] : array(), function ($x) { return $x['liquidity'] > 0; }));
-    if (!$open) {
-        rep('WARN', 'LP positions', 'no open position in the sample wallet any more');
-        return;
+    // Every open position (up to five per wallet) of two sample wallets, so all three readers are recomputed:
+    // Orca and Raydium in the first, Meteora DLMM (and Orca) in the second.
+    foreach (array(LPW, LPW2) as $w) {
+        $d = ttd('/api/wallet/' . $w . '/lp');
+        $open = array_values(array_filter(isset($d['positions']) ? $d['positions'] : array(), function ($x) { return $x['liquidity'] > 0; }));
+        if (!$open) {
+            rep('WARN', 'LP positions', 'no open position in sample wallet ' . substr($w, 0, 8) . '... any more');
+            continue;
+        }
+        $dlmm = array_values(array_filter($open, function ($x) { return $x['dex'] === 'Meteora'; }));
+        $other = array_values(array_filter($open, function ($x) { return $x['dex'] !== 'Meteora'; }));
+        foreach (array_merge(array_slice($dlmm, 0, 3), array_slice($other, 0, 5 - min(3, count($dlmm)))) as $p) {
+            $p['dex'] === 'Meteora' ? dlmm_check($w, $p, isset($d['updated']) ? $d['updated'] : time()) : lp_check($w, $p);
+        }
     }
-    // Every open position (up to five), so both readers, Orca and Raydium, are recomputed.
-    foreach (array_slice($open, 0, 5) as $p) {
-        lp_check($w, $p);
+}
+
+/**
+ * A Meteora DLMM position recomputed from raw accounts, with no Tolltale code: the position account (owner, range,
+ * a liquidity share per bin), the pool (active bin, bin step, mints) and the bin arrays, found by asking the DLMM
+ * program for the arrays of this pool with each needed index (no address derivation). Two checks that only pass when
+ * every field is read at the right place: the price stored in each bin equals (1 + bin step / 10,000) ^ bin id in
+ * Q64.64, and each bin holds at least what its liquidity supply says (price x X + Y); swaps that crossed a bin can
+ * leave more in it, which belongs to its depositors pro rata, so more is allowed and reported.
+ */
+function dlmm_check($w, $p, $updated)
+{
+    $prog = 'LBUZKhRxPF3XUpBCjp4YzTKgLccjZhTSDM9YuVaPwxo';
+    $u64 = function ($d, $o) { $v = 0.0; for ($i = 7; $i >= 0; $i--) { $v = $v * 256 + ord($d[$o + $i]); } return $v; };
+    $acc = rpc('getMultipleAccounts', array(array($p['address'], $p['pool']), array('encoding' => 'base64')));
+    $pd = base64_decode($acc['value'][0]['data'][0]);
+    $ld = base64_decode($acc['value'][1]['data'][0]);
+    $b58 = function ($bin) {
+        $al = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
+        $n = gmp_init(bin2hex($bin), 16);
+        $s = '';
+        while (gmp_cmp($n, 0) > 0) {
+            list($n, $r) = gmp_div_qr($n, 58);
+            $s = $al[gmp_intval($r)] . $s;
+        }
+        for ($i = 0; $i < strlen($bin) && $bin[$i] === "\0"; $i++) {
+            $s = '1' . $s;
+        }
+        return $s;
+    };
+    $owner = $b58(substr($pd, 40, 32));
+    rep($owner === $w ? 'PASS' : 'FAIL', 'Meteora position belongs to the wallet', 'owner field ' . substr($owner, 0, 8) . '... of ' . substr($p['address'], 0, 8) . '...');
+    $lo = i32($pd, 7912);
+    $hi = i32($pd, 7916);
+    $active = i32($ld, 76);
+    $step = unpack('v', substr($ld, 80, 2))[1];
+    $dec = array();
+    foreach (array(substr($ld, 88, 32), substr($ld, 120, 32)) as $m) {
+        $i = rpc('getAccountInfo', array($b58($m), array('encoding' => 'jsonParsed')));
+        $dec[] = $i['value']['data']['parsed']['info']['decimals'];
     }
+    $bins = array();
+    $idx = array();
+    for ($b = $lo; $b <= $hi; $b++) {
+        $idx[(int) floor($b / 70)] = true;
+    }
+    foreach (array_keys($idx) as $k) {
+        $r = rpc('getProgramAccounts', array($prog, array('encoding' => 'base64', 'filters' => array(array('dataSize' => 10136),
+            array('memcmp' => array('offset' => 24, 'bytes' => $p['pool'])), array('memcmp' => array('offset' => 8, 'bytes' => $b58(pack('P', $k))))))));
+        foreach ((array) $r as $a) {
+            $bd = base64_decode($a['account']['data'][0]);
+            for ($j = 0; $j < 70; $j++) {
+                $o = 56 + $j * 144;
+                $bins[$k * 70 + $j] = array('x' => $u64($bd, $o), 'y' => $u64($bd, $o + 8), 'price' => u128($bd, $o + 16), 'supply' => u128($bd, $o + 32));
+            }
+        }
+    }
+    $x = 0.0;
+    $y = 0.0;
+    $held = 0;
+    $broken = 0;
+    $rmin = INF;
+    $rmax = 0.0;
+    for ($b = $lo; $b <= $hi; $b++) {
+        $i = $b - $lo;
+        $share = u128($pd, $i < 70 ? 72 + $i * 16 : 8120 + ($i - 70) * 112);
+        if ($share <= 0 || empty($bins[$b]) || $bins[$b]['supply'] <= 0) {
+            continue;
+        }
+        $bin = $bins[$b];
+        $held++;
+        $ratio = ($bin['price'] * $bin['x'] + $bin['y'] * pow(2, 64)) / $bin['supply'];
+        $rmin = min($rmin, $ratio);
+        $rmax = max($rmax, $ratio);
+        $want = pow(1 + $step / 10000, $b) * pow(2, 64);
+        if ($ratio < 0.999 || abs($bin['price'] - $want) > 1e-9 * $want) {
+            $broken++;
+        }
+        $x += $bin['x'] * $share / $bin['supply'];
+        $y += $bin['y'] * $share / $bin['supply'];
+    }
+    $x /= pow(10, $dec[0]);
+    $y /= pow(10, $dec[1]);
+    rep($held > 0 && $broken === 0 ? 'PASS' : 'FAIL', 'Meteora bins read at the right place', sprintf('%d bins of the position: each stored price equals the one from its bin id, each holds %.4f to %.4f times its liquidity supply (price x X + Y); %d bins fail', $held, $rmin, $rmax, $broken));
+    $price = pow(1 + $step / 10000, $active) * pow(10, $dec[0] - $dec[1]);
+    $mine = $x * $price + $y;
+    $theirs = $p['amountA'] * $price + $p['amountB'];
+    $dev = $mine > 0 ? abs($mine - $theirs) / $mine : ($theirs > 0 ? 1 : 0);
+    $age = time() - (int) $updated;
+    $level = $dev <= 0.005 ? 'PASS' : ($dev <= 0.15 ? 'WARN' : 'FAIL');
+    rep($level, 'Meteora position amounts from raw accounts', sprintf('%s: %.6g %s + %.6g %s vs recomputed %.6g + %.6g (%.2f%% apart in value; Tolltale read it %ds ago; bins %d..%d, active %d)',
+        $p['pair'], $p['amountA'], $p['symA'], $p['amountB'], $p['symB'], $x, $y, $dev * 100, $age, $lo, $hi, $active));
+    $in = $active >= $lo && $active <= $hi;
+    rep($in === $p['inRange'] ? 'PASS' : 'WARN', 'Meteora in-range flag vs the pool\'s active bin', 'active bin ' . $active . ', range ' . $lo . '..' . $hi . ', Tolltale in range=' . json_encode($p['inRange']));
 }
 function lp_check($w, $p)
 {

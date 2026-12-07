@@ -1,10 +1,12 @@
 <?php
 /**
- * A wallet's concentrated liquidity positions on Orca Whirlpools and Raydium CLMM, read from the chain.
+ * A wallet's concentrated liquidity positions on Orca Whirlpools, Raydium CLMM and Meteora DLMM, read from the chain.
  *
- * Each position is an NFT; the position account sits at the program address ["position", nft mint]. Its
- * liquidity and tick range, with the pool's current price, give the tokens it holds now (standard concentrated
- * liquidity math). CoinGecko prices them and gives the pool's 24 hour volume, so the fees a position earns per day
+ * Orca and Raydium: each position is an NFT; the position account sits at the program address ["position", nft
+ * mint]. Its liquidity and tick range, with the pool's current price, give the tokens it holds now (standard
+ * concentrated liquidity math). Meteora DLMM: positions are PositionV2 accounts that name their owner, holding a
+ * liquidity share in each bin of their range; the tokens are each share of its bin's amounts, read from the pool's
+ * bin arrays. CoinGecko prices them and gives the pool's 24 hour volume, so the fees a position earns per day
  * at today's volume can be estimated from its share of the active liquidity. The opening transaction gives what
  * was put in, so value now can be compared with simply holding those tokens.
  */
@@ -12,6 +14,10 @@ class LpPos
 {
     const ORCA = 'whirLbMiicVdio4qvUfM5KAg6Ct8VwpYzGff3uctyCc';
     const RAY = 'CAMMCzo5YL8w4VFF8KVHrK22GGUsp5VTaW7grrKgrWqK';
+    const DLMM = 'LBUZKhRxPF3XUpBCjp4YzTKgLccjZhTSDM9YuVaPwxo';
+    /** Anchor discriminator of a DLMM PositionV2 account (sha256("account:PositionV2"), first 8 bytes). */
+    const DLMM_POSITION = '75b0d4c7f5b485b6';
+    const MAX_DLMM = 50;
     const MAX_NFTS = 300;
     const MAX_HISTORY = 12;
 
@@ -23,7 +29,7 @@ class LpPos
         if (!extension_loaded('gmp')) {
             throw new UpstreamError('Reading LP positions needs the PHP gmp extension on this server (php-gmp).');
         }
-        return Cache::remember('lppos:v1:' . $owner, 120, function () use ($owner) {
+        return Cache::remember('lppos:v2:' . $owner, 120, function () use ($owner) {
             return LpPos::build($owner);
         }, 1800);
     }
@@ -66,7 +72,10 @@ class LpPos
                     'lo' => Sol::i32($d, 73), 'hi' => Sol::i32($d, 77), 'feeA' => Sol::u64($d, 129), 'feeB' => Sol::u64($d, 137));
             }
         }
-        $out = array('owner' => $owner, 'nftsScanned' => count($nfts), 'positions' => array(), 'updated' => time(),
+        // Meteora DLMM positions are not NFTs: they are PositionV2 accounts with the owner's address at offset 40.
+        $dlmm = self::dlmmPositions($owner);
+        $pos = array_merge($pos, $dlmm);
+        $out = array('owner' => $owner, 'nftsScanned' => count($nfts), 'dlmmScanned' => count($dlmm), 'positions' => array(), 'updated' => time(),
             'totals' => array('valueUsd' => 0, 'feesUsd' => 0, 'perDayUsd' => 0, 'outOfRange' => 0));
         if (!$pos) {
             return $out;
@@ -81,13 +90,14 @@ class LpPos
         }
         $px = Swap::prices(array_keys($mints));
         $meta = self::poolMeta(array_keys($pools));
+        $bins = self::dlmmBins($pos, $pools);
 
         foreach ($pos as $p) {
             if (!isset($pools[$p['pool']])) {
                 continue;
             }
             $pl = $pools[$p['pool']];
-            $row = self::value($p, $pl, $px, $meta);
+            $row = $p['dex'] === 'Meteora' ? self::dlmmValue($p, $pl, $px, $meta, $bins) : self::value($p, $pl, $px, $meta);
             $out['positions'][] = $row;
         }
 
@@ -167,9 +177,138 @@ class LpPos
             'mintA' => $pl['mintA'], 'mintB' => $pl['mintB'], 'symA' => $symA, 'symB' => $symB,
             'liquidity' => $L, 'amountA' => $a, 'amountB' => $b, 'valueUsd' => $value,
             'price' => $price, 'low' => $low, 'high' => $high, 'inRange' => $L > 0 && $inRange,
+            // Ticks at the protocol limits (+-443636): the position covers every price and never leaves its range.
+            'fullRange' => $p['lo'] <= -443000 && $p['hi'] >= 443000,
             'toLow' => $price > 0 ? $low / $price - 1 : null, 'toHigh' => $price > 0 ? $high / $price - 1 : null,
             'feeRate' => $pl['feeRate'], 'lpShare' => $pl['lpShare'], 'feesA' => $feeA, 'feesB' => $feeB, 'feesUsd' => $fees,
             'poolShare' => $share, 'vol24h' => $vol, 'perDayUsd' => $perDay, 'aprNow' => $perDay !== null && $value ? $perDay * 365 / $value : null,
+        );
+    }
+
+    /**
+     * The wallet's Meteora DLMM positions: PositionV2 accounts of the DLMM program whose owner field (offset 40) is the
+     * wallet. Layout: pool at 8, owner at 40, a u128 liquidity share for each of the first 70 bins from 72, the lowest
+     * and highest bin id at 7912 and 7916; a position wider than 70 bins carries 112 more bytes per extra bin after
+     * byte 8120, each starting with that bin's share.
+     */
+    private static function dlmmPositions($owner)
+    {
+        $r = Rpc::call('getProgramAccounts', array(self::DLMM, array('encoding' => 'base64', 'filters' => array(
+            array('memcmp' => array('offset' => 0, 'bytes' => Sol::b58encode(hex2bin(self::DLMM_POSITION)))),
+            array('memcmp' => array('offset' => 40, 'bytes' => $owner)),
+        ))), 30);
+        $out = array();
+        foreach (array_slice(is_array($r) ? $r : array(), 0, self::MAX_DLMM) as $a) {
+            $d = base64_decode($a['account']['data'][0]);
+            if (strlen($d) < 8120 || Sol::pk($d, 40) !== $owner) {
+                continue;
+            }
+            $lo = Sol::i32($d, 7912);
+            $hi = Sol::i32($d, 7916);
+            $width = $hi - $lo + 1;
+            if ($width < 1 || $width > 1400 || strlen($d) < 8120 + max(0, $width - 70) * 112) {
+                continue;
+            }
+            $shares = array();
+            $total = 0.0;
+            for ($i = 0; $i < $width; $i++) {
+                $s = Sol::u128($d, $i < 70 ? 72 + $i * 16 : 8120 + ($i - 70) * 112);
+                if ($s > 0) {
+                    $shares[$lo + $i] = $s;
+                    $total += $s;
+                }
+            }
+            $out[] = array('dex' => 'Meteora', 'program' => self::DLMM, 'address' => $a['pubkey'], 'nft' => null, 'pool' => Sol::pk($d, 8),
+                'liquidity' => $total, 'lo' => $lo, 'hi' => $hi, 'shares' => $shares);
+        }
+        return $out;
+    }
+
+    /**
+     * Bins of the DLMM pools that the positions and each pool's active bin touch: pool => bin id => amounts and
+     * liquidity supply. A bin array holds 70 bins at the program address ["bin_array", pool, index as i64 LE];
+     * each bin is 144 bytes from byte 56: amount x (u64), amount y (u64), price (u128), liquidity supply (u128), ...
+     */
+    private static function dlmmBins($pos, $pools)
+    {
+        $want = array();
+        foreach ($pos as $p) {
+            if ($p['dex'] !== 'Meteora' || !isset($pools[$p['pool']])) {
+                continue;
+            }
+            $ids = array_keys($p['shares']);
+            $ids[] = $pools[$p['pool']]['active'];
+            foreach ($ids as $b) {
+                $k = (int) floor($b / 70);
+                $want[$p['pool'] . ':' . $k] = array($p['pool'], $k);
+            }
+        }
+        $addr = array();
+        foreach ($want as $key => $w) {
+            $addr[$key] = Sol::pda(array('bin_array', Sol::b58decode($w[0]), pack('P', $w[1])), self::DLMM);
+        }
+        $accs = $addr ? self::accounts(array_values($addr)) : array();
+        $out = array();
+        foreach ($want as $key => $w) {
+            $a = isset($accs[$addr[$key]]) ? $accs[$addr[$key]] : null;
+            if (!$a || $a['owner'] !== self::DLMM || strlen($a['data']) < 56 + 70 * 144 || Sol::pk($a['data'], 24) !== $w[0]) {
+                continue;
+            }
+            $d = $a['data'];
+            for ($j = 0; $j < 70; $j++) {
+                $o = 56 + $j * 144;
+                $out[$w[0]][$w[1] * 70 + $j] = array('x' => Sol::u64($d, $o), 'y' => Sol::u64($d, $o + 8), 'supply' => Sol::u128($d, $o + 32));
+            }
+        }
+        return $out;
+    }
+
+    /**
+     * A DLMM position's tokens (its share of each bin's amounts), range and estimated daily fees. Prices: a bin's
+     * price is (1 + bin step / 10,000) ^ bin id, in token units. Earning now uses the position's share of the active
+     * bin, at the pool's base fee (the variable fee that volatility adds is not counted, so this is a floor).
+     */
+    private static function dlmmValue($p, $pl, $px, $meta, $bins)
+    {
+        $pb = isset($bins[$p['pool']]) ? $bins[$p['pool']] : array();
+        $a = 0.0;
+        $b = 0.0;
+        $missing = 0;
+        foreach ($p['shares'] as $id => $s) {
+            if (empty($pb[$id]) || $pb[$id]['supply'] <= 0) {
+                $missing++;
+                continue;
+            }
+            $a += $pb[$id]['x'] * $s / $pb[$id]['supply'];
+            $b += $pb[$id]['y'] * $s / $pb[$id]['supply'];
+        }
+        $a /= pow(10, $pl['decA']);
+        $b /= pow(10, $pl['decB']);
+        $base = 1 + $pl['binStep'] / 10000;
+        $scale = pow(10, $pl['decA'] - $pl['decB']);
+        $price = pow($base, $pl['active']) * $scale;
+        $low = pow($base, $p['lo']) * $scale;
+        $high = pow($base, $p['hi']) * $scale;
+        $inRange = $p['liquidity'] > 0 && $pl['active'] >= $p['lo'] && $pl['active'] <= $p['hi'];
+        $act = isset($pb[$pl['active']]) ? $pb[$pl['active']] : null;
+        $share = $inRange && $act && $act['supply'] > 0 && isset($p['shares'][$pl['active']]) ? min(1, $p['shares'][$pl['active']] / $act['supply']) : 0;
+        $pa = isset($px[$pl['mintA']]) ? $px[$pl['mintA']] : null;
+        $pbx = isset($px[$pl['mintB']]) ? $px[$pl['mintB']] : null;
+        $value = $pa !== null && $pbx !== null && !$missing ? $a * $pa + $b * $pbx : null;
+        $m = isset($meta[$p['pool']]) ? $meta[$p['pool']] : array();
+        $vol = isset($m['vol24h']) ? $m['vol24h'] : null;
+        $perDay = $vol !== null ? $vol * $pl['feeRate'] * $pl['lpShare'] * $share : null;
+        $symA = isset($m['symbols'][$pl['mintA']]) ? $m['symbols'][$pl['mintA']] : self::sym($pl['mintA']);
+        $symB = isset($m['symbols'][$pl['mintB']]) ? $m['symbols'][$pl['mintB']] : self::sym($pl['mintB']);
+        return array(
+            'dex' => 'Meteora', 'address' => $p['address'], 'nft' => null, 'pool' => $p['pool'], 'pair' => $symA . '/' . $symB,
+            'mintA' => $pl['mintA'], 'mintB' => $pl['mintB'], 'symA' => $symA, 'symB' => $symB,
+            'liquidity' => $p['liquidity'], 'amountA' => $a, 'amountB' => $b, 'valueUsd' => $value,
+            'price' => $price, 'low' => $low, 'high' => $high, 'inRange' => $inRange, 'fullRange' => false,
+            'toLow' => $price > 0 ? $low / $price - 1 : null, 'toHigh' => $price > 0 ? $high / $price - 1 : null,
+            'feeRate' => $pl['feeRate'], 'lpShare' => $pl['lpShare'], 'feesA' => null, 'feesB' => null, 'feesUsd' => null,
+            'poolShare' => $share, 'vol24h' => $vol, 'perDayUsd' => $perDay, 'aprNow' => $perDay !== null && $value ? $perDay * 365 / $value : null,
+            'binStep' => $pl['binStep'], 'activeBin' => $pl['active'], 'lowBin' => $p['lo'], 'highBin' => $p['hi'], 'bins' => count($p['shares']), 'binsMissing' => $missing,
         );
     }
 
@@ -200,6 +339,13 @@ class LpPos
                     'mintA' => Sol::pk($d, 101), 'vaultA' => Sol::pk($d, 133), 'mintB' => Sol::pk($d, 181), 'vaultB' => Sol::pk($d, 213),
                     // fee_rate is in millionths; protocol_fee_rate in basis points of the fee.
                     'feeRate' => Sol::u16($d, 45) / 1e6, 'lpShare' => 1 - Sol::u16($d, 47) / 1e4);
+            } elseif ($a['owner'] === self::DLMM && strlen($d) >= 216) {
+                // Meteora DLMM pool (LbPair): active bin at 76, bin step at 80, mints at 88 and 120, reserves at 152 and
+                // 184. Base fee = base factor (8) x bin step x 10 x 10^power factor (34) / 1e9; the protocol takes
+                // protocol share (32) basis points of it.
+                $out[$addr] = array('dex' => 'Meteora', 'active' => Sol::i32($d, 76), 'binStep' => Sol::u16($d, 80),
+                    'mintA' => Sol::pk($d, 88), 'mintB' => Sol::pk($d, 120), 'vaultA' => Sol::pk($d, 152), 'vaultB' => Sol::pk($d, 184),
+                    'feeRate' => Sol::u16($d, 8) * Sol::u16($d, 80) * 10 * pow(10, Sol::u8($d, 34)) / 1e9, 'lpShare' => max(0, 1 - Sol::u16($d, 32) / 1e4));
             } elseif ($a['owner'] === self::RAY && strlen($d) >= 273) {
                 $out[$addr] = array('dex' => 'Raydium', 'liquidity' => Sol::u128($d, 237), 'sqrtP' => Sol::u128($d, 253) / pow(2, 64), 'tick' => Sol::i32($d, 269),
                     'mintA' => Sol::pk($d, 73), 'vaultA' => Sol::pk($d, 137), 'mintB' => Sol::pk($d, 105), 'vaultB' => Sol::pk($d, 169),

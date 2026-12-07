@@ -1310,7 +1310,7 @@
  },
  "lpp-h": {
   "t": "Pool deposits (LP positions)",
-  "w": "The pool deposits (liquidity positions) a wallet holds on Orca and Raydium, read straight from Solana: what each one is worth now, whether it is earning, and how it compares with simply holding the tokens.",
+  "w": "The pool deposits (liquidity positions) a wallet holds on Orca, Raydium and Meteora, read straight from Solana: what each one is worth now, whether it is earning, and how it compares with simply holding the tokens.",
   "s": [
    "Connect your wallet, or paste any wallet address, and press Check positions.",
    "Look at the Range column first: a red marker outside the yellow band means the position earns nothing right now.",
