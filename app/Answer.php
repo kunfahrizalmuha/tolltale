@@ -37,6 +37,24 @@ class Answer
         return null;
     }
 
+    /** A round trip at one amount that is not one of the shared sizes: two quotes, cached like the others. */
+    private static function roundTripAt($mint, $ov, $usd)
+    {
+        try {
+            $t = Cache::remember('ans:rt:' . $mint . ':' . number_format($usd, 2, '.', ''), 45, function () use ($mint, $ov, $usd) {
+                return Token::computeTolls($mint, $ov['token']['decimals'], $ov['token']['priceUsd'], array($usd), false);
+            });
+        } catch (Exception $e) {
+            return null;
+        }
+        foreach (isset($t['rows']) ? $t['rows'] : array() as $r) {
+            if (!empty($r['ok'])) {
+                return $r;
+            }
+        }
+        return null;
+    }
+
     private static function money($v)
     {
         if ($v === null) {
@@ -60,11 +78,14 @@ class Answer
         return ($p < 0.1 ? number_format($p, 2) : ($p < 10 ? number_format($p, 1) : number_format($p, 0))) . '%';
     }
 
-    /** The answer for one token and a dollar amount (100, 1,000 or 10,000 are measured directly). */
+    /**
+     * The answer for one token and any dollar amount from $1 to $1,000,000. The token page's seven sizes come from its
+     * shared round trips; any other amount gets its own buy and sell quote at exactly that size.
+     */
     public static function token($mint, $usd = 1000)
     {
-        $usd = (float) $usd;
-        $usd = $usd >= 5000 ? 10000 : ($usd >= 500 ? 1000 : 100);
+        $usd = is_numeric($usd) ? (float) $usd : 1000.0;
+        $usd = $usd >= 1 ? min(1000000.0, round($usd, 2)) : 1000.0;
         $ov = Token::overview($mint);
         if (empty($ov['found'])) {
             throw new UpstreamError('No Solana token found at that address.');
@@ -104,9 +125,12 @@ class Answer
         }
         $row = null;
         foreach (isset($t['rows']) ? $t['rows'] : array() as $r) {
-            if (!empty($r['ok']) && (int) $r['usd'] === (int) $usd) {
+            if (!empty($r['ok']) && abs($r['usd'] - $usd) < 0.005) {
                 $row = $r;
             }
+        }
+        if (!$row && empty($t['cannotSell']) && !in_array($usd, Token::$sizes)) {
+            $row = self::roundTripAt($mint, $ov, $usd);
         }
         if ($row) {
             $rt = max(0, $row['roundTrip']);

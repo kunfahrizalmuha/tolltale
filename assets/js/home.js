@@ -9,20 +9,33 @@
   function ask(e) {
     if (e) e.preventDefault();
     var out = $('[data-ask-out]'), btn = $('[data-ask-btn]');
-    var q = askIn.dataset.mint || askIn.value.trim(), usd = $('[data-in="usd"]', askForm).value;
+    var q = askIn.dataset.mint || askIn.value.trim(), usd = parseFloat($('[data-in="usd"]', askForm).value);
     if (!q) { out.innerHTML = '<p class="muted">Type a token first, for example SOL.</p>'; return; }
+    if (!(usd >= 1) || usd > 1000000) { out.innerHTML = '<p class="muted">Enter an amount from $1 to $1,000,000.</p>'; return; }
     btn.setAttribute('aria-busy', 'true');
-    out.innerHTML = '<p class="loading-note">Asking the market what it really costs.</p><div class="skel-lines"><i></i><i></i><i></i></div>';
-    TT.api('/api/answer?q=' + encodeURIComponent(q) + '&usd=' + usd, { timeout: 60000 }).then(function (d) {
+    out.innerHTML = '<p class="loading-note" data-ask-note>Asking the market what it really costs.</p><div class="skel-lines"><i></i><i></i><i></i></div>';
+    // A first look at a token asks Jupiter for about twenty live quotes; say so instead of spinning in silence.
+    var note = function (t) { var n = $('[data-ask-note]', out); if (n) n.textContent = t; };
+    var slow = [
+      setTimeout(function () { note('Still asking: every number is a live Jupiter quote, about twenty of them the first time a token is checked.'); }, 5000),
+      setTimeout(function () { note('Almost there. Jupiter gives this server a set number of quotes each minute, shared by everyone; when they run out, the answer waits for the next minute.'); }, 15000),
+    ];
+    TT.api('/api/answer?q=' + encodeURIComponent(q) + '&usd=' + usd, { timeout: 75000 }).then(function (d) {
       out.innerHTML = TT.answerHtml(d, { detail: true });
       TT.print(out);
-    }).catch(function (err) { out.innerHTML = TT.errorBox(err.message, ask); }).finally(function () { btn.removeAttribute('aria-busy'); });
+    }).catch(function (err) { out.innerHTML = TT.errorBox(err.message, ask); }).finally(function () {
+      slow.forEach(clearTimeout);
+      btn.removeAttribute('aria-busy');
+    });
   }
   if (askForm) {
     TT.tokenPicker(askIn, function (t) { askIn.dataset.mint = t.mint; ask(); });
     askIn.addEventListener('input', function () { delete askIn.dataset.mint; });
     askForm.addEventListener('submit', ask);
     $('[data-in="usd"]', askForm).addEventListener('change', ask);
+    TT.$$('[data-usd]').forEach(function (b) {
+      b.addEventListener('click', function () { $('[data-in="usd"]', askForm).value = b.getAttribute('data-usd'); ask(); });
+    });
     ask();
   }
 

@@ -3,7 +3,7 @@
 const puppeteer = require('puppeteer-core');
 const CHROME = process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const BASE = (process.env.TT_BASE || 'http://127.0.0.1:8000').replace(/\/$/, '');
-const OUT = process.env.OUT || '.';
+const OUT = process.env.OUT || require('os').tmpdir(); // screenshots never land in the repo
 const fs = require('fs');
 const W = process.argv[2] || 'Am8MAEorCMAKxphqjAz3Ff59NEwPm4W2eS3DQLi2B4hg'; // holds dozens of tokens
 const wait = ms => new Promise(r => setTimeout(r, ms));

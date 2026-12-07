@@ -683,7 +683,7 @@
   function renderVerdict() {
     var host = $('[data-verdict-body]');
     if (!host || !S.ov) return;
-    var usd = S.size >= 5000 ? 10000 : S.size >= 500 ? 1000 : 100;
+    var usd = S.size;
     $('[data-verdict-size]').textContent = 'For ' + TT.usd(usd, { cents: false }).replace(/<[^>]+>/g, '') + ', the amount picked above';
     if (ansAt === usd && host.querySelector('.answer-card')) return;
     clearTimeout(ansTimer);

@@ -7,7 +7,7 @@
 const puppeteer = require('puppeteer-core');
 const CHROME = process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const BASE = (process.env.TT_BASE || 'http://127.0.0.1:8000').replace(/\/$/, '');
-const OUT = process.env.OUT || '.';
+const OUT = process.env.OUT || require('os').tmpdir(); // screenshots never land in the repo
 const crypto = require('crypto');
 const APP = BASE; // a Tolltale copy whose SOLANA_RPC_URL points at devnet
 const DEV = 'https://api.devnet.solana.com';

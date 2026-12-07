@@ -79,9 +79,10 @@ $faq = array(
     </div>
     <form class="ask-form" data-ask novalidate>
       <label>Token<input type="search" data-in="q" value="SOL" placeholder="SOL, JUP, BONK or a token address" autocomplete="off" spellcheck="false"></label>
-      <label>Amount<select data-in="usd"><option value="100">$100</option><option value="1000" selected>$1,000</option><option value="10000">$10,000</option></select></label>
+      <label>Amount (USD)<input type="number" data-in="usd" value="1000" min="1" max="1000000" step="any" inputmode="decimal" enterkeyhint="go"></label>
       <button class="btn btn-toll" type="submit" data-ask-btn>Get the answer</button>
     </form>
+    <p class="hint">Any amount from $1 to $1,000,000, or <button class="link-btn inline" type="button" data-usd="100">$100</button>, <button class="link-btn inline" type="button" data-usd="1000">$1,000</button>, <button class="link-btn inline" type="button" data-usd="10000">$10,000</button>.</p>
     <div data-ask-out aria-live="polite"><div class="skel-lines"><i></i><i></i><i></i></div></div>
   </div>
 </section>
