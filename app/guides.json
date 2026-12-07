@@ -1,0 +1,1372 @@
+{
+ "page:home": {
+  "t": "How to use Tolltale",
+  "w": "Tolltale tells you what a trade on Solana really costs before you make it, and what your past trades cost after. The price on a chart is not the price you get: buying and selling both lose a little to pools, bots and fees. Tolltale measures that loss with live quotes.",
+  "s": [
+   "Type a token name or ticker in the search box at the top (for example JUP or BONK) and open it.",
+   "Read the toll at your size: what you would lose buying and selling straight back.",
+   "Before you buy, check how much you could sell later without a big loss.",
+   "Paste your wallet on Wallet audit to see what your past trades cost you."
+  ],
+  "r": [
+   "The toll board shows the cost of a round trip (buy, then sell back) at $100, $1,000 and $10,000.",
+   "Green and small is cheap to trade. Amber and large means a big part of your money is lost just getting in and out."
+  ],
+  "e": "If a $1,000 round trip shows 2%, you lose about $20 just entering and leaving, before the price moves at all."
+ },
+ "page:token": {
+  "t": "How to use a token page",
+  "w": "Everything you need to decide whether to trade this token, and how much: the cost to get in and out, how much you can sell later, the risks, and a safe way to swap.",
+  "s": [
+   "Pick your trade size in the toll box at the top (for example $1,000).",
+   "Read Trade readiness: one verdict with the reasons.",
+   "Check How much can you sell? before buying a large amount.",
+   "Scroll down to Trade with the toll in view to get a live quote and swap with your wallet."
+  ],
+  "r": [
+   "Every panel has its own Guide button that explains it in plain words.",
+   "Numbers in amber are costs you pay. Red flags are risks to read before you buy."
+  ],
+  "e": "A token can look cheap to buy but cost 10% to sell at $5,000. The exit panel shows that before you are stuck."
+ },
+ "page:wallet": {
+  "t": "How to use the wallet check",
+  "w": "Paste any Solana wallet address, or connect yours. The page has the same five tabs as the Telegram bot: Holdings (what it holds and the cash it would get by selling now), Trade costs (what its trades really cost), Profit (its profit if it sold now), Pool deposits and Daily risk.",
+  "s": [
+   "Paste a wallet address in the box, or press Connect wallet at the top.",
+   "Use the tabs under the wallet's name. Holdings, Trade costs and Profit jump to their part of this page; Pool deposits and Daily risk open their desk with this wallet already filled in.",
+   "Choose 7 or 30 days for the trade costs.",
+   "Open any trade in the table to see each pool it went through."
+  ],
+  "r": [
+   "Hidden cost (the toll) is money lost against the fair price at the moment of the trade.",
+   "Bots means a sandwich bot traded right before and after the wallet and took a cut."
+  ],
+  "e": "A wallet that lost $40 of hidden cost on $4,000 of trades lost 1%, often more than its trading fees."
+ },
+ "page:funding": {
+  "t": "How to use the funding desk",
+  "w": "Perpetual futures (perps) are contracts that track a token's price. Every few hours, one side pays the other a small fee called funding. This desk shows that fee for Solana tokens on every exchange, as a yearly rate.",
+  "s": [
+   "Find a token in the table (SOL, JUP, BONK...).",
+   "Click it to see every exchange that lists it.",
+   "Use the carry calculator to see if earning funding beats the costs.",
+   "Set an alert if you want to know when the rate moves."
+  ],
+  "r": [
+   "Positive (amber) means people betting on a rise pay people betting on a fall.",
+   "APR is the fee if it stayed the same for a year. It changes every few hours."
+  ],
+  "e": "SOL funding at +10% a year on $10,000 pays about $2.70 a day to whoever is short, while it lasts."
+ },
+ "page:stocks": {
+  "t": "How to use the stock desk",
+  "w": "Real company shares (NVIDIA, Tesla...), ETFs and gold now trade as tokens on Solana, every day and night. This desk compares each token's price with the real share price, and shows what it costs to trade.",
+  "s": [
+   "Find the stock you care about in the table.",
+   "Look at Premium: how far the token is from the real share price.",
+   "Check Round trip: what buying and selling it back costs.",
+   "On weekends, read Weekend gaps to see what the tokens say about Monday."
+  ],
+  "r": [
+   "A premium of -2% means the token is 2% cheaper than the real share right now.",
+   "A gap only matters if it is bigger than the round trip cost."
+  ],
+  "e": "If NVDAx is 3% below NVIDIA's last close on Sunday, the tokens are guessing Monday opens lower."
+ },
+ "page:treasury": {
+  "t": "How to use the treasury desk",
+  "w": "For people moving large amounts: what it costs to sell $10,000 up to $1,000,000 of each stablecoin, or a large amount of staked SOL, on Solana right now.",
+  "s": [
+   "Look at the stablecoin table: each column is a sale size.",
+   "Find the size you need and read the cost.",
+   "Check Stablecoin depegs for how stable each coin was in the last 90 days."
+  ],
+  "r": [
+   "0.05% at $1M means selling $1,000,000 returns about $999,500.",
+   "A big number at $1M means the pools are too thin for that size."
+  ],
+  "e": "Some stablecoins cost over 10% to exit at $1M on Solana even though their price is $1.00."
+ },
+ "page:compare": {
+  "t": "How to compare tokens",
+  "w": "See the round-trip cost of up to four tokens side by side, at every size, on one chart.",
+  "s": [
+   "Type a token name in the box and pick it from the list.",
+   "Add up to four tokens.",
+   "Read the chart from left (small trades) to right (large trades)."
+  ],
+  "r": [
+   "A line that climbs fast means the token gets expensive to trade at larger sizes.",
+   "The lowest line is the cheapest token to trade."
+  ],
+  "e": "Two tokens can both cost 0.2% at $100 while one costs 0.5% and the other 8% at $50,000."
+ },
+ "page:watchlist": {
+  "t": "How to use the watchlist",
+  "w": "Track tokens you hold without connecting a wallet. You see their value and, more usefully, what selling them right now would actually return.",
+  "s": [
+   "Add a position: pick a token and type how many you hold.",
+   "Optionally add the price you paid to see your profit after the exit cost.",
+   "Turn on an alert to be told when selling gets expensive."
+  ],
+  "r": [
+   "Value at the market midpoint is the chart value.",
+   "What selling returns is what you would really get.",
+   "The stress test shows your positions if SOL dropped 10%, 20% or 30%."
+  ],
+  "e": "A bag worth $5,000 on the chart may only return $4,600 if the pool is thin."
+ },
+ "page:journal": {
+  "t": "How to use the fill journal",
+  "w": "Every swap you sign through Tolltale is saved here: the quote you saw, what actually arrived, and the cost you paid. It stays in this browser only.",
+  "s": [
+   "Open a token, get a live quote and sign the swap with your wallet.",
+   "Come back here to see the result of each trade.",
+   "Export the list as CSV for your records or taxes."
+  ],
+  "r": [
+   "vs quote compares what arrived with what the quote promised. Close to 0% is good.",
+   "Toll vs market is what the trade cost you against the fair price."
+  ],
+  "e": "If the quote said 100 JUP and 99.8 arrived, vs quote shows -0.2%."
+ },
+ "page:docs": {
+  "t": "How to use the docs",
+  "w": "For builders: every number on Tolltale is also available as a free API, an MCP server for AI assistants like Claude, a command line tool and Solana Blinks.",
+  "s": [
+   "Copy any curl example and run it in a terminal.",
+   "To use Tolltale inside Claude, copy the MCP command.",
+   "Download the CLI if you prefer the terminal."
+  ],
+  "r": [
+   "Every API answer is JSON.",
+   "Numbers that are percentages are fractions: 0.012 means 1.2%."
+  ],
+  "e": "curl /api/token/{mint}/tolls returns the same round trips as the token page."
+ },
+ "page:method": {
+  "t": "How to read the method page",
+  "w": "Every formula Tolltale uses, written out so anyone can check the numbers. You do not need it to use the site; it is here so nothing is a black box.",
+  "s": [
+   "Pick a topic from the list at the top.",
+   "Read the formula and the note on its limits."
+  ],
+  "r": [
+   "Each section says where the data comes from and what it cannot see."
+  ],
+  "e": "The round trip section shows exactly how a buy and a sell quote become one cost."
+ },
+ "page:cohort": {
+  "t": "How to use the cohort backtest",
+  "w": "Test a simple trading rule on brand-new tokens, including the ones that died. Most backtests only look at tokens that survived, which makes every rule look good. This one counts the dead ones as a total loss.",
+  "s": [
+   "Pick a launchpad (for example PumpSwap) and how many days ago they launched.",
+   "Set the rule: when to buy, how much trading it needed first, and when to sell.",
+   "Press Run the cohort and read the results."
+  ],
+  "r": [
+   "Median result is the typical outcome, not the best one.",
+   "Still trading after 1, 3, 7 days shows how many new tokens are still alive."
+  ],
+  "e": "If only 25% of new tokens still trade after a day, buying them blindly loses most of the time."
+ },
+ "page:lp": {
+  "t": "How to use the LP planner",
+  "w": "Providing liquidity (LP) means putting two tokens into a pool so others can trade; you earn a share of their fees. But if the price moves, you can end up worse than just holding (impermanent loss). This planner compares every pool for a pair over the last 30 days.",
+  "s": [
+   "Pick a token and what it is paired with (for example SOL with USDC).",
+   "Enter how much you would put in.",
+   "Compare the pools: fees earned against impermanent loss."
+  ],
+  "r": [
+   "Net is fees minus impermanent loss over 30 days.",
+   "Fee yield is the yearly rate at the last month's volume."
+  ],
+  "e": "A pool may pay $780 in fees but lose $240 to price moves, a net of +$540 on $10,000."
+ },
+ "page:screener": {
+  "t": "How to use the screener",
+  "w": "Set simple rules (maximum trading cost, minimum liquidity, no dangerous token powers) and see which tokens pass. Every run is saved so you can see what changed.",
+  "s": [
+   "Set your rules in the box.",
+   "Press Screen and log.",
+   "Read the Decision and Why columns.",
+   "Export the log as CSV if you keep records."
+  ],
+  "r": [
+   "Pass clears every rule, Watch fails a cost or depth rule, Avoid cannot be sold or has a risky power.",
+   "Since last run shows tokens that changed decision."
+  ],
+  "e": "A token can move from Pass to Watch when its pools get thinner."
+ },
+ "page:pulse": {
+  "t": "How to use Pulse",
+  "w": "Pulse shows new Solana tokens as they launch, tokens about to graduate from their launch curve, and tokens that just moved to a real pool. It is the fastest and riskiest part of the market, so every card shows how much money really stands behind the price.",
+  "s": [
+   "Pick a column (on phones use the tabs).",
+   "Filter by launchpad or minimum liquidity.",
+   "Press Check toll on any card before buying it."
+  ],
+  "r": [
+   "Exit depth: how much of the market cap could actually be paid out to sellers. Under 10% is thin.",
+   "Graduation: how full the launch curve is. At 100% the token moves to a normal pool."
+  ],
+  "e": "A token with a $100k market cap and $5k exit depth can only pay out a fraction of what it shows."
+ },
+ "page:radar": {
+  "t": "How to use Radar",
+  "w": "Radar shows what everyone is looking at: the biggest movers, new listings, trending tokens and hot sectors. Next to each one is what it would cost you to actually trade it.",
+  "s": [
+   "Pick a tab: Movers, New listings, Attention or Sectors.",
+   "Look at the round trip next to each token.",
+   "Press Check on any token for a live cost."
+  ],
+  "r": [
+   "Toll share is how much of the price move the trading cost would eat.",
+   "Turnover above 20x means the pool is being churned far beyond its size."
+  ],
+  "e": "A token up 200% that costs 15% to trade is a much smaller win than the chart says."
+ },
+ "page:status": {
+  "t": "How to read data status",
+  "w": "This page shows where Tolltale's numbers come from and how fresh they are. It is here for transparency.",
+  "s": [
+   "Check Freshness by desk to see when each part was last updated."
+  ],
+  "r": [
+   "Calls today counts requests to CoinGecko.",
+   "Every desk shows its time; nothing is presented as fresher than it is."
+  ],
+  "e": "If the toll board says 2 min ago, the quotes are two minutes old."
+ },
+ "page:risk": {
+  "t": "How to use portfolio risk",
+  "w": "See how much your whole portfolio could lose on a bad day, and what selling everything would cost. It works for crypto, tokenized stocks and gold together.",
+  "s": [
+   "Choose where your positions come from: your watchlist, a wallet, or type them in.",
+   "Press Measure the risk.",
+   "Read the cards, then see which position carries the most risk.",
+   "The Daily risk tab of a wallet opens this page with that wallet already read and measured."
+  ],
+  "r": [
+   "One-day VaR 99%: on 99 days out of 100, you should not lose more than this in one day.",
+   "Risk share bigger than weight means that position is riskier than its size suggests."
+  ],
+  "e": "If VaR 99% is $3,300 on $33,000, a really bad day could cost about 10%."
+ },
+ "page:learn": {
+  "t": "How to use this guide",
+  "w": "A plain-language walk through Tolltale and the words it uses. Read it once and every page will make sense.",
+  "s": [
+   "Read the four steps from top to bottom.",
+   "Use the word list whenever a term is unclear."
+  ],
+  "r": [
+   "Every page also has its own Guide buttons."
+  ],
+  "e": ""
+ },
+ "toll-h": {
+  "t": "The toll at your size",
+  "w": "What you would lose if you bought this token and sold it straight back, at the size you pick. This is the hidden cost of trading: pool fees and price impact, measured with real Jupiter quotes.",
+  "s": [
+   "Pick a size with the buttons ($100, $1,000, $10,000...).",
+   "Read the toll in dollars and percent."
+  ],
+  "r": [
+   "Small is cheap to trade. Above 1% at your size is expensive.",
+   "Break-even move: how much the price must rise just to cover this cost."
+  ],
+  "e": "A toll of 0.5% on $1,000 means about $5 lost to get in and out."
+ },
+ "verdict-h": {
+  "t": "Trade readiness",
+  "w": "One plain verdict for your size: Clear to size, Size down or Avoid, with the reasons behind it.",
+  "s": [
+   "Pick your size in the toll box above.",
+   "Read the verdict and each reason."
+  ],
+  "r": [
+   "Clear: cheap to trade and you can get out.",
+   "Size down: fine smaller, risky at your size.",
+   "Avoid: a serious problem, such as no way to sell."
+  ],
+  "e": "A token can be Clear at $500 and Size down at $10,000."
+ },
+ "unwind-h": {
+  "t": "Entry and exit planner",
+  "w": "Buying or selling a large amount all at once moves the price against you. This planner compares doing it in one go with splitting it into smaller pieces (tranches).",
+  "s": [
+   "Choose Sell (exit) or Buy (entry).",
+   "Enter the size in dollars and the most you accept to lose per piece.",
+   "Press Plan, then read how much splitting saves.",
+   "Optionally set it up as a Jupiter recurring order with your wallet."
+  ],
+  "r": [
+   "Tranches: how many pieces, and how big each one is.",
+   "Time needed: at 10% of daily volume, so the pool can refill between pieces."
+  ],
+  "e": "Selling $250,000 at once might cost 4%; five pieces of $50,000 might cost 0.7%."
+ },
+ "rt-h": {
+  "t": "Round trip by size",
+  "w": "The cost of buying and selling straight back, at seven sizes from $100 to $50,000, from live Jupiter quotes taken in the same second.",
+  "s": [
+   "Find the row closest to your trade size.",
+   "Read You get back and Toll."
+  ],
+  "r": [
+   "You get back: dollars returned after buying and selling.",
+   "Break-even move: how much the price must rise to cover the toll.",
+   "Buy vs CoinGecko: how the real buy price compares with the listed price."
+  ],
+  "e": "If $10,000 gets back $9,940, the toll is $60 (0.6%)."
+ },
+ "exit-h": {
+  "t": "How much can you sell?",
+  "w": "The largest amount you could sell right now while losing at most 1%, 3% or 10% to price impact. Check this before you buy: it is your way out.",
+  "s": [
+   "Read the three numbers: 1%, 3% and 10%.",
+   "Compare them with how much you plan to hold."
+  ],
+  "r": [
+   "If you plan to hold more than the 3% number, getting out fast will hurt.",
+   "The curve shows loss growing with size."
+  ],
+  "e": "If the 3% exit is $40,000 and you hold $100,000, a quick exit costs much more than 3%."
+ },
+ "pools-h": {
+  "t": "Where it trades",
+  "w": "Every pool where this token trades, with its liquidity and volume. More pools and more liquidity mean easier trading.",
+  "s": [
+   "Look at the biggest pools first."
+  ],
+  "r": [
+   "Liquidity: money in the pool. Volume: trading in 24 hours.",
+   "Doubtful marks pools whose numbers do not add up.",
+   "LP columns show the fee yield for providing liquidity there."
+  ],
+  "e": "A token whose only pool holds $8,000 is easy to push around."
+ },
+ "cex-h": {
+  "t": "Solana pools against exchanges",
+  "w": "How much money it takes to move the price 2% on Solana compared with big centralized exchanges like Binance. It tells you where a large order is cheaper.",
+  "s": [
+   "Compare the yellow bar (Solana) with the grey bars (exchanges).",
+   "Read the price gap line under the bars."
+  ],
+  "r": [
+   "A longer bar means deeper: you can trade more before the price moves.",
+   "A price gap above 0.5% means one market is lagging the other."
+  ],
+  "e": "If an exchange takes 10x more selling than Solana, a big exit is cheaper there."
+ },
+ "flags-h": {
+  "t": "Risk flags",
+  "w": "Warnings read straight from the token itself and from CoinGecko: can the creator print more, freeze your tokens, or move them? Do a few wallets hold most of it?",
+  "s": [
+   "Read every Fail first, then Watch."
+  ],
+  "r": [
+   "Mint authority: someone can create more tokens.",
+   "Freeze authority: someone can lock your tokens.",
+   "Permanent delegate: someone can move tokens out of your wallet."
+  ],
+  "e": "Stock tokens often keep these powers by law; meme tokens should not."
+ },
+ "bots-h": {
+  "t": "Bots in the main pool",
+  "w": "Checks the last 300 trades for sandwich attacks: a bot buys right before someone, then sells right after, taking a cut of their trade.",
+  "s": [
+   "Read Likely sandwiches and Taken by bots."
+  ],
+  "r": [
+   "Busy wallets are usually trading bots, not attackers.",
+   "If sandwiches are common, keep your slippage limit low."
+  ],
+  "e": "Taken by bots $3.32 means attackers made that much from people's trades in this window."
+ },
+ "whale-h": {
+  "t": "Whale exit drill",
+  "w": "What would happen if the biggest holders sold everything right now. If the price could not absorb their bags, the token is fragile.",
+  "s": [
+   "Read the two lines: largest holder, and top five together."
+  ],
+  "r": [
+   "A big loss means the pools are far too small for the supply that exists.",
+   "Pools themselves are left out: they cannot dump."
+  ],
+  "e": "If the top holder selling $16M would get back $85k, the price is not backed by real liquidity."
+ },
+ "hedge-h": {
+  "t": "Hedge finder",
+  "w": "How closely this token follows SOL, and how to cancel part of that risk by shorting SOL perps.",
+  "s": [
+   "Read beta and correlation.",
+   "Use the hedge size if you want to reduce SOL risk."
+  ],
+  "r": [
+   "Beta 1.5 means the token moves 1.5% when SOL moves 1%.",
+   "Correlation close to 1 means a SOL hedge works well."
+  ],
+  "e": "Short $15,000 of SOL to hedge $10,000 of a token with beta 1.5."
+ },
+ "traders-h": {
+  "t": "Smart money check",
+  "w": "The traders who made the most profit on this token: what they paid on average and what they sold at, against today's price.",
+  "s": [
+   "Compare their average buy with today's price."
+  ],
+  "r": [
+   "If top traders bought far below today, they may be sellers soon.",
+   "Realized profit is money they already took."
+  ],
+  "e": "If the best traders sold at $0.30 and the price is $0.19, they left much higher."
+ },
+ "htrend-h": {
+  "t": "Holder trend",
+  "w": "How many wallets hold this token each day over the last 30 days, next to the price.",
+  "s": [
+   "Compare the holder change with the price change."
+  ],
+  "r": [
+   "Price up and holders down: fewer people carry the rally.",
+   "Price down and holders up: new buyers are coming in."
+  ],
+  "e": "Holders steady while price fell 20% usually means holders are waiting, not leaving."
+ },
+ "flow-h": {
+  "t": "Trade tape: who is buying",
+  "w": "Real trades from the last 24 hours, split by size: small traders, mid size and whales above $10,000. It shows who is buying and who is selling.",
+  "s": [
+   "Compare green (bought) and red (sold) bars in each row.",
+   "Read the net number on the right."
+  ],
+  "r": [
+   "Each row says the time window it covers.",
+   "Whales selling while small traders buy is a common warning sign."
+  ],
+  "e": "Whales net -$40k while mid traders net +$87k means big holders are selling into smaller buyers."
+ },
+ "supply-h": {
+  "t": "Supply not circulating yet",
+  "w": "Tokens that exist but are not trading yet, usually held by the team or in vesting. When they unlock, they can be sold.",
+  "s": [
+   "Look at the amber part of the bar.",
+   "Read how it compares with the largest sale the pools can take."
+  ],
+  "r": [
+   "Issued, not circulating: can reach the market.",
+   "234x the 10% exit means the pools could never absorb it all at once."
+  ],
+  "e": "$97M waiting to circulate against pools that take $400k at 10% loss is a lot of potential selling."
+ },
+ "cgv-h": {
+  "t": "News and what the price did",
+  "w": "Recent news and CoinGecko insights about this coin, with what the price did after each one.",
+  "s": [
+   "Read the headline, then the price reaction under it."
+  ],
+  "r": [
+   "Price 24h later shows if the news moved anything.",
+   "Since then shows the move up to now."
+  ],
+  "e": "Big headlines often move the price less than you would expect."
+ },
+ "vol-h": {
+  "t": "Volatility and position size",
+  "w": "How much this token's price usually moves, and how big a position you can take for the risk you accept.",
+  "s": [
+   "Enter your account size and how much of it you accept to lose.",
+   "Choose a stop (a price where you would sell to cut the loss).",
+   "Read the suggested position size."
+  ],
+  "r": [
+   "ATR: the typical move in one period.",
+   "The size counts the trading cost as part of the loss."
+  ],
+  "e": "Risking 1% of $10,000 with a 10% stop gives about a $1,000 position."
+ },
+ "bt-h": {
+  "t": "Backtest with the real toll",
+  "w": "Test simple strategies on the last 30 days of prices, where every trade pays the real cost of trading at your size.",
+  "s": [
+   "Pick a strategy and a trade size.",
+   "Press Run and compare with simply holding.",
+   "Press Run this live on the demo account to test the strategy forward with test money and live quotes."
+  ],
+  "r": [
+   "Return after tolls is what you would have kept.",
+   "Beat the toll shows how many trades earned more than they cost."
+  ],
+  "e": "A strategy with many small trades often loses everything to tolls."
+ },
+ "live-h": {
+  "t": "Live tape",
+  "w": "Every trade in the main pool the moment it happens, streamed from CoinGecko. Use it while deciding when to place an order.",
+  "s": [
+   "Press Watch live.",
+   "Watch the trades arrive; newest is on top.",
+   "Press Pause when done. It pauses on its own after 3 minutes."
+  ],
+  "r": [
+   "Bought and Sold add up the trades since you started.",
+   "A burst of sells right before your buy is a price you should not chase."
+  ],
+  "e": "If ten sells in a row arrive, waiting a minute may get you a better price."
+ },
+ "trade-h": {
+  "t": "Trade with the toll in view",
+  "w": "Swap this token through Jupiter with every cost shown before you sign. Tolltale never holds your money: your wallet signs and sends.",
+  "s": [
+   "Choose Buy or Sell, and what you pay with.",
+   "Enter an amount and press Get a live quote.",
+   "Read the toll, the minimum you receive and the worst case.",
+   "Press Sign: the transaction is simulated first, then your wallet asks you to approve."
+  ],
+  "r": [
+   "Minimum received: the least you get if the price moves within your slippage limit.",
+   "Slippage limit: how far the price may move before the swap cancels itself."
+  ],
+  "e": "With a 1% slippage limit, a quote of 100 JUP guarantees at least 99 JUP or nothing happens."
+ },
+ "ladder-h": {
+  "t": "Take-profit ladder",
+  "w": "Sell a position in steps as the price rises, using limit orders. Each step (rung) sells part of your tokens at a higher price, automatically.",
+  "s": [
+   "Enter how many tokens to sell and how many rungs.",
+   "Set the first and last rung as a percentage above today's price.",
+   "Press Plan the ladder and read the table.",
+   "Connect your wallet and press Place on each rung you want."
+  ],
+  "r": [
+   "Fits the exit: the rung is small enough to sell close to its price.",
+   "Orders stay open until the price is reached or you cancel."
+  ],
+  "e": "4 rungs from +5% to +25% sells a quarter of your tokens at each step up."
+ },
+ "rec-h": {
+  "t": "How fast the pool recovers",
+  "w": "After someone makes a big trade, the price jumps and then slowly comes back. This shows how long that takes, so you know how long to wait between pieces of a big order.",
+  "s": [
+   "Read the median minutes and the suggested spacing."
+  ],
+  "r": [
+   "Back halfway: minutes until half the price jump went away.",
+   "No dent: the pool absorbed the trade easily."
+  ],
+  "e": "If the pool needs 30 minutes to recover, space your sells about an hour apart."
+ },
+ "fund-h": {
+  "t": "Funding by token",
+  "w": "The funding fee for each token's perps, combined across exchanges and weighted by how much money is open on each.",
+  "s": [
+   "Click a token to see each exchange."
+  ],
+  "r": [
+   "Positive: longs pay shorts. Negative: shorts pay longs.",
+   "Highest and lowest venue show where the extremes are."
+  ],
+  "e": "+12% APR means a $10,000 short would collect about $3.30 a day at today's rate."
+ },
+ "carry-h": {
+  "t": "Carry calculator",
+  "w": "A carry trade: buy the token on Solana and short the same amount as a perp. Price moves cancel, and you collect the funding. This shows if it is worth the costs.",
+  "s": [
+   "Pick a token and exchange.",
+   "Enter the amount, days and leverage.",
+   "Read Net after tolls."
+  ],
+  "r": [
+   "The Solana round trip and perp fees are the costs.",
+   "Funding changes every few hours; the result assumes today's rate."
+  ],
+  "e": "If costs are $25 and funding pays $3 a day, it takes about 8 days to break even."
+ },
+ "alert-h": {
+  "t": "Funding alerts",
+  "w": "Get told when funding crosses a level or when one exchange pays very differently from the rest.",
+  "s": [
+   "Pick a token and a rule.",
+   "Enter the level and press Add alert.",
+   "Keep a Tolltale tab open; allow notifications to get them in the background."
+  ],
+  "r": [
+   "Alerts live in this browser only."
+  ],
+  "e": "Alert me when SOL funding is above 20% a year."
+ },
+ "stk-h": {
+  "t": "Premium or discount by token",
+  "w": "Each stock token's real fill price compared with the real share price. Several companies issue tokens for the same stock.",
+  "s": [
+   "Find your stock and compare its issuers.",
+   "Check Round trip before chasing a premium."
+  ],
+  "r": [
+   "Premium -2%: the token is 2% cheaper than the share.",
+   "After hours shows the comparison with the latest extended-hours price."
+  ],
+  "e": "A 0.5% discount is not a bargain if the round trip costs 1%."
+ },
+ "xiss-h": {
+  "t": "Same asset, different issuer",
+  "w": "When two companies issue tokens for the same stock, their prices can differ. This shows if switching from the expensive one to the cheap one is worth it after costs.",
+  "s": [
+   "Read the Switch gain column."
+  ],
+  "r": [
+   "Below tolls means the difference is smaller than the cost to switch.",
+   "A positive switch gain is what you keep by switching."
+  ],
+  "e": "+0.19% on $10,000 is about $19 kept by switching issuers."
+ },
+ "sperp-h": {
+  "t": "Perps on the same asset",
+  "w": "Perpetual contracts on the same stock or gold, from futures exchanges. Compare them with the Solana token.",
+  "s": [
+   "Compare Perp price and Token vs perp."
+  ],
+  "r": [
+   "Token vs perp below 0 means the Solana token is cheaper than the perp.",
+   "Funding a year is what shorts earn when positive."
+  ],
+  "e": "If the token is 1% below the perp, buying the token and shorting the perp captures that gap if it closes."
+ },
+ "gap-h": {
+  "t": "Weekend gaps",
+  "w": "Stock markets close on weekends, but stock tokens on Solana keep trading. Their weekend price hints where Monday will open. This shows the hint now, and how often it was right before.",
+  "s": [
+   "On a weekend, read the implied open for each stock.",
+   "Check the track record to see how reliable the hint has been."
+  ],
+  "r": [
+   "Direction right: how often the token pointed the right way.",
+   "Average miss: how far off the size of the move was."
+  ],
+  "e": "If NVDA tokens are 3.8% below Friday's close on Sunday, they expect Monday to open lower."
+ },
+ "scarry-h": {
+  "t": "Stock token carry",
+  "w": "Hold a stock token and short the same stock as a perp. Price moves cancel, and you collect funding if it is positive.",
+  "s": [
+   "Pick an asset, amount and days.",
+   "Read Net carry."
+  ],
+  "r": [
+   "Costs are the token round trip and the perp fees.",
+   "The token's gap to the perp can help or hurt when it closes."
+  ],
+  "e": "Low funding often does not cover the costs; check Funding covers the costs after."
+ },
+ "salert-h": {
+  "t": "Premium alerts",
+  "w": "Get told when a stock token drifts too far from the real share price.",
+  "s": [
+   "Pick a token and a gap size, then Add alert."
+  ],
+  "r": [
+   "Alerts live in this browser and need a Tolltale tab open."
+  ],
+  "e": "Alert me when TSLAx is more than 2% away from Tesla."
+ },
+ "st-h": {
+  "t": "Stablecoins into USDC",
+  "w": "What selling $10,000, $100,000 and $1,000,000 of each stablecoin into USDC costs on Solana right now.",
+  "s": [
+   "Find your coin and the size you need."
+  ],
+  "r": [
+   "Small numbers are good. Several percent means the pools are too thin for that size."
+  ],
+  "e": "12% at $1M means selling a million returns about $880,000."
+ },
+ "treasury/lst-h": {
+  "t": "Liquid staking tokens into SOL",
+  "w": "Staked SOL tokens (JitoSOL, mSOL...) earn staking rewards. This shows what selling large amounts of them back into SOL costs right now.",
+  "s": [
+   "Find your token and the size in tokens."
+  ],
+  "r": [
+   "The cost is against the price of a small sale of the same token."
+  ],
+  "e": "0.1% on 10,000 JitoSOL means about 10 SOL lost to exit."
+ },
+ "dp-h": {
+  "t": "Stablecoin depegs",
+  "w": "A stablecoin should always be worth $1. This shows how far each one slipped below $1 in the last 90 days, and for how long.",
+  "s": [
+   "Read the lowest price and the hours below $0.995."
+  ],
+  "r": [
+   "Many hours below $0.995 means the peg is weak.",
+   "Exit $1M shows the cost to get out at size on Solana."
+  ],
+  "e": "A coin that spent 257 hours under $0.995 is less stable than its name suggests."
+ },
+ "treasury/co-h": {
+  "t": "Public companies holding SOL",
+  "w": "Listed companies that hold SOL on their balance sheet, and how long it would take them to sell it on Solana.",
+  "s": [
+   "Read Days at 10% of DEX volume."
+  ],
+  "r": [
+   "Selling faster than that would push the price down hard.",
+   "They can also sell elsewhere; this is the on-chain exit only."
+  ],
+  "e": "A company needing 2 days at 10% of all SOL trading has a large stack."
+ },
+ "cohort/co-h": {
+  "t": "The rule",
+  "w": "Set the rule you want to test on new tokens: which launchpad, when they launched, when to buy, and when to sell.",
+  "s": [
+   "Pick the launchpad and how many days ago.",
+   "Set Buy after and the minimum trading before buying.",
+   "Set Sell after, fee and slippage, then run."
+  ],
+  "r": [
+   "Fee and slippage are your assumptions, applied to every trade."
+  ],
+  "e": "Buy 1 hour after launch if it traded $10,000, sell 24 hours later."
+ },
+ "cor-h": {
+  "t": "Every pool in the cohort",
+  "w": "Every token the rule bought, with the result before and after costs.",
+  "s": [
+   "Scroll the list from best to worst."
+  ],
+  "r": [
+   "Dead means nobody was trading at your exit: counted as -100%.",
+   "After costs includes your fee and slippage both ways."
+  ],
+  "e": "A few big winners can hide that most trades lost."
+ },
+ "lpf-h": {
+  "t": "Pair and position",
+  "w": "Choose the pair and how much you would put in as a liquidity provider.",
+  "s": [
+   "Type the token and pick it.",
+   "Choose what it is paired with.",
+   "Enter your amount and press Compare pools."
+  ],
+  "r": [
+   "The planner looks back 30 days."
+  ],
+  "e": "SOL paired with USDC, $10,000."
+ },
+ "lpr-h": {
+  "t": "Pools for this pair",
+  "w": "Every pool for the pair, side by side: fees you would have earned and the loss from price moves.",
+  "s": [
+   "Read Net from top to bottom; the best pool is first."
+  ],
+  "r": [
+   "Concentrated pools show the average provider's yield.",
+   "Fee tier is the fee each trade pays the pool."
+  ],
+  "e": "Orca at 0.04% netting +$540 beat Raydium at 0.25% netting +$43."
+ },
+ "scr-h": {
+  "t": "Rules",
+  "w": "The rules every token must pass. Change them to match how careful you want to be.",
+  "s": [
+   "Set the maximum trading costs and minimum liquidity.",
+   "Tick the token powers you refuse.",
+   "Press Screen and log."
+  ],
+  "r": [
+   "Lower costs and higher liquidity make the screen stricter."
+  ],
+  "e": "Max 1% at $1,000 and at least $250,000 of liquidity."
+ },
+ "scd-h": {
+  "t": "Decisions",
+  "w": "The result for every token, with the reason, and what changed since your last run.",
+  "s": [
+   "Read Decision and Why.",
+   "Export the log for your records."
+  ],
+  "r": [
+   "Pass, Watch, Avoid.",
+   "Since last run highlights changes."
+  ],
+  "e": "Pass to Watch means a token got more expensive to trade since last time."
+ },
+ "audit-h": {
+  "t": "What its trades really cost",
+  "w": "The total hidden cost of the wallet's recent trades, split into pool costs, bots and network fees.",
+  "s": [
+   "Pick 7 or 30 days.",
+   "Read the total and its parts."
+  ],
+  "r": [
+   "Pool fees and price moves: paid to pools and to the price moving.",
+   "Taken by sandwich bots: lost to bots.",
+   "Network fees and Jito tips: paid to Solana validators."
+  ],
+  "e": "$40 of hidden cost on $4,000 traded is 1%."
+ },
+ "exitv-h": {
+  "t": "Cash if it sold everything now",
+  "w": "What selling every holding in this wallet right now would really return, compared with what it is worth on paper.",
+  "s": [
+   "Compare Worth on paper with Cash if it sold now."
+  ],
+  "r": [
+   "Lost by selling it all is the gap: money lost to selling everything at once (the exit toll)."
+  ],
+  "e": "A $10,000 wallet that sells for $9,600 loses $400 by selling it all."
+ },
+ "advice-h": {
+  "t": "What would have saved money",
+  "w": "Plain tips based on this wallet's own trades.",
+  "s": [
+   "Read each tip and try it on your next trade."
+  ],
+  "r": [
+   "Tips come from the numbers above, not from a script."
+  ],
+  "e": "Use a lower slippage limit on tokens where bots are active."
+ },
+ "size-h": {
+  "t": "Cost by trade size",
+  "w": "How much the wallet paid per trade size group.",
+  "s": [
+   "Compare the rate (bps) across sizes."
+  ],
+  "r": [
+   "bps means hundredths of a percent: 50 bps is 0.5%."
+  ],
+  "e": "If big trades cost far more per dollar, split them."
+ },
+ "dex-h": {
+  "t": "Cost by exchange",
+  "w": "How much the wallet paid on each exchange (DEX) it used.",
+  "s": [
+   "Compare the rate per exchange."
+  ],
+  "r": [
+   "An exchange with a much higher rate is costing money."
+  ],
+  "e": "Routing through Jupiter often picks a cheaper path."
+ },
+ "fills-h": {
+  "t": "Every trade checked",
+  "w": "Each trade, compared with the fair price in the same pool at that moment.",
+  "s": [
+   "Click a row to see each pool it went through.",
+   "Press Replay on a pool to see the price around the trade."
+  ],
+  "r": [
+   "Cost: what the trade lost against the fair price.",
+   "Bots: whether a sandwich bot caught it."
+  ],
+  "e": "A $375 trade that cost $2.51 paid 0.67%."
+ },
+ "hold-h": {
+  "t": "What this wallet holds",
+  "w": "Each holding with what it is worth on paper and the cash selling it would bring now.",
+  "s": [
+   "Compare Worth with Sells for now."
+  ],
+  "r": [
+   "Loses shows the share lost to selling that holding."
+  ],
+  "e": "A meme token worth $500 may only sell for $430."
+ },
+ "uw-h": {
+  "t": "How to sell the hardest ones",
+  "w": "For the holdings that would lose most if sold at once, a plan to sell them in smaller pieces.",
+  "s": [
+   "Read the plan for each holding.",
+   "Open the planner for details."
+  ],
+  "r": [
+   "Tranches each stay under 1% loss."
+  ],
+  "e": "Sell in 5 pieces and keep $300 more than selling at once."
+ },
+ "xpnl-h": {
+  "t": "Profit if it sold now",
+  "w": "Profit or loss on what the wallet holds now, before and after the cost of actually selling.",
+  "s": [
+   "Compare Profit or loss on paper with What it could take home."
+  ],
+  "r": [
+   "On paper: value now minus what was paid.",
+   "What it could take home (exit PnL): what it would really bank if it sold today."
+  ],
+  "e": "+$200 on paper may be only +$120 after selling."
+ },
+ "pnl-h": {
+  "t": "Profit and loss on Solana, all time",
+  "w": "Total profit and loss from all of this wallet's trades on Solana, from CoinGecko.",
+  "s": [
+   "Read profit already taken (realized) and profit on paper now (unrealized)."
+  ],
+  "r": [
+   "Realized profit is already in the wallet as other tokens or cash."
+  ],
+  "e": ""
+ },
+ "wl-add-h": {
+  "t": "Add a position",
+  "w": "Add a token you hold, without connecting a wallet.",
+  "s": [
+   "Type the token name and pick it.",
+   "Enter how many tokens you hold.",
+   "Optionally add your entry price and an alert."
+  ],
+  "r": [
+   "Everything is saved in this browser only."
+  ],
+  "e": ""
+ },
+ "wl-h": {
+  "t": "Positions",
+  "w": "Each position with its value and what selling it now would return.",
+  "s": [
+   "Compare value with what selling returns."
+  ],
+  "r": [
+   "Profit after exit uses your entry price, if you gave one."
+  ],
+  "e": ""
+ },
+ "wl-total-h": {
+  "t": "All positions",
+  "w": "The totals and a stress test: what your positions return if SOL falls.",
+  "s": [
+   "Read the stress test rows."
+  ],
+  "r": [
+   "Each token falls by its own beta to SOL, and selling then costs more."
+  ],
+  "e": "If SOL falls 20%, a high-beta token can fall 30%."
+ },
+ "cmp-h": {
+  "t": "Round trip by size",
+  "w": "The cost of buying and selling back each token, from small to large sizes.",
+  "s": [
+   "Read from left to right."
+  ],
+  "r": [
+   "The lower the line, the cheaper to trade."
+  ],
+  "e": ""
+ },
+ "rsrc-h": {
+  "t": "Positions",
+  "w": "Where your positions come from: your watchlist, any wallet, or typed in by hand.",
+  "s": [
+   "Pick a source.",
+   "Check the list, remove anything you do not want.",
+   "Press Measure the risk."
+  ],
+  "r": [
+   "Up to 12 positions. A wallet gives its 8 largest tokens above $1, stablecoins left out, the same as the Daily risk tab in the Telegram bot."
+  ],
+  "e": ""
+ },
+ "rpos-h": {
+  "t": "Where the risk sits",
+  "w": "Each position's share of the money and its share of the risk, and what selling it would cost.",
+  "s": [
+   "Compare Weight with Risk share."
+  ],
+  "r": [
+   "Risk share much bigger than weight: that position is riskier than its size.",
+   "Equal-risk weight: how much to hold so each position carries the same risk."
+  ],
+  "e": "JUP at 45% of the money but 58% of the risk is the main risk driver."
+ },
+ "rcorr-h": {
+  "t": "How they move together",
+  "w": "Whether your tokens rise and fall together. If they all move together, owning several does not spread your risk.",
+  "s": [
+   "Look at the numbers between your tokens."
+  ],
+  "r": [
+   "Close to 1: they move together. Close to 0: unrelated. Below 0: opposite."
+  ],
+  "e": "BONK and JUP at 0.75 mostly fall together; a stock token at 0.45 spreads risk better."
+ },
+ "gain-h": {
+  "t": "Gainers on Solana",
+  "w": "The biggest price risers on CoinGecko that live on Solana, with what trading them really costs.",
+  "s": [
+   "Read the move, then the round trip."
+  ],
+  "r": [
+   "Toll share: how much of the move the cost would eat.",
+   "Fill gap: Jupiter's price compared with CoinGecko's."
+  ],
+  "e": "A +200% gainer with a 6% round trip and a 5% fill gap is harder to profit from than it looks."
+ },
+ "lose-h": {
+  "t": "Losers on Solana",
+  "w": "The biggest price fallers that live on Solana, with what trading them costs.",
+  "s": [
+   "Read the move and the round trip."
+  ],
+  "r": [
+   "High round trips on losers mean exits are getting expensive."
+  ],
+  "e": ""
+ },
+ "radar/lst-h": {
+  "t": "Fresh on CoinGecko",
+  "w": "Tokens CoinGecko listed most recently that live on Solana, with how much real money stands behind each.",
+  "s": [
+   "Check Exit depth before anything else.",
+   "Press Check for a live round trip."
+  ],
+  "r": [
+   "Exit depth under 10% is thin.",
+   "Origin shows if it came from a launch curve."
+  ],
+  "e": ""
+ },
+ "att-h": {
+  "t": "Attention against depth",
+  "w": "Tokens people are searching for and trading most right now, compared with the depth of their pools.",
+  "s": [
+   "Read why each is watched, then turnover and depth."
+  ],
+  "r": [
+   "Turnover above 20x: the pool is churned far beyond its size, prices jump easily."
+  ],
+  "e": ""
+ },
+ "sec-h": {
+  "t": "Solana sectors",
+  "w": "Groups of related tokens (memes, launchpads...) and how their total value changed today.",
+  "s": [
+   "Read the 24h change per sector."
+  ],
+  "r": [
+   "Turnover shows how actively a sector trades."
+  ],
+  "e": ""
+ },
+ "nar-h": {
+  "t": "On-chain narratives",
+  "w": "Themes where trading is speeding up fastest, with their busiest Solana tokens.",
+  "s": [
+   "Read the volume change and the tokens listed."
+  ],
+  "r": [
+   "Fast-heating themes in thin pools are where trading costs are highest."
+  ],
+  "e": ""
+ },
+ "ste-h": {
+  "t": "CoinGecko endpoints in use",
+  "w": "Every CoinGecko data source Tolltale reads, what it is for, and how often it was used today.",
+  "s": [],
+  "r": [],
+  "e": ""
+ },
+ "std-h": {
+  "t": "Freshness by desk",
+  "w": "When each part of Tolltale was last updated.",
+  "s": [],
+  "r": [],
+  "e": ""
+ },
+ "quick-h": {
+  "t": "Quick start",
+  "w": "The fastest way to try Tolltale from code.",
+  "s": [
+   "Copy the first curl line and run it."
+  ],
+  "r": [],
+  "e": ""
+ },
+ "api-h": {
+  "t": "JSON API",
+  "w": "Every endpoint with a ready-to-run example.",
+  "s": [
+   "Find the data you need and copy its curl line."
+  ],
+  "r": [
+   "Percentages are fractions: 0.01 is 1%."
+  ],
+  "e": ""
+ },
+ "mcp-h": {
+  "t": "MCP server",
+  "w": "Lets AI assistants like Claude call Tolltale directly and answer questions such as what does a $5,000 trade in WIF cost.",
+  "s": [
+   "Copy the command for your assistant.",
+   "Ask it a question about a token."
+  ],
+  "r": [],
+  "e": ""
+ },
+ "cli-h": {
+  "t": "Command line",
+  "w": "A one-file tool to check tolls from your terminal.",
+  "s": [
+   "Download the file and run php tolltale.php toll JUP."
+  ],
+  "r": [],
+  "e": ""
+ },
+ "blinks-h": {
+  "t": "Blinks",
+  "w": "A shareable link that shows a token's toll and buy buttons anywhere links unfurl, such as X.",
+  "s": [
+   "Copy the Blink link for any token."
+  ],
+  "r": [],
+  "e": ""
+ },
+ "limits-h": {
+  "t": "Limits and attribution",
+  "w": "Fair use limits and where the data comes from.",
+  "s": [],
+  "r": [],
+  "e": ""
+ },
+ "brand-h": {
+  "t": "Brand kit",
+  "w": "Logos and images to use when writing about Tolltale.",
+  "s": [],
+  "r": [],
+  "e": ""
+ },
+ "pread-h": {
+  "t": "How to read a card",
+  "w": "What the numbers on a Pulse card mean.",
+  "s": [],
+  "r": [],
+  "e": ""
+ },
+ "j-h": {
+  "t": "Fills",
+  "w": "Every swap you signed through Tolltale, with the quote, what arrived and the cost.",
+  "s": [
+   "Make a swap from any token page.",
+   "Press Open on a row to go back to that token."
+  ],
+  "r": [
+   "vs quote close to 0% is a good fill.",
+   "Toll vs market is the full cost of that trade."
+  ],
+  "e": ""
+ },
+ "pc-new": {
+  "t": "New pairs",
+  "w": "Pools opened on Solana in the last minutes, on every DEX and launchpad. Most are tiny and many die within hours.",
+  "s": [
+   "Raise Min liquidity to hide dust pools.",
+   "Press Check toll before buying anything here."
+  ],
+  "r": [
+   "Age shows how long ago the pool opened.",
+   "Buys and sells show the last hour of trading; a few wallets can fake activity."
+  ],
+  "e": "A pool 2 minutes old with $1,500 of liquidity can move 50% on a $100 buy."
+ },
+ "pc-stretch": {
+  "t": "Final stretch",
+  "w": "Tokens still on their launch curve, sorted by how close they are to graduating. Graduation moves the token to a normal pool, often with a big price swing.",
+  "s": [
+   "Read the graduation bar.",
+   "Check exit depth and the toll before buying."
+  ],
+  "r": [
+   "Graduation is reported by the launchpad itself to CoinGecko.",
+   "Some curves cannot be traded through Jupiter until they graduate."
+  ],
+  "e": "A token at 95% to graduation is close to moving to PumpSwap."
+ },
+ "pc-migrated": {
+  "t": "Migrated",
+  "w": "Tokens whose launch curve just finished and that now trade in a normal pool (PumpSwap, Meteora, Raydium).",
+  "s": [
+   "Look at how long ago it graduated and its exit depth."
+  ],
+  "r": [
+   "Right after graduation, prices swing hard and pools are still small."
+  ],
+  "e": "Graduated 5 minutes ago with 26% exit depth: tradeable, but volatile."
+ },
+ "venue-h": {
+  "t": "Venues for a token",
+  "w": "Every exchange that lists a perp on this token, with its funding rate, how often it is paid, and how much money is open there.",
+  "s": [
+   "Find the exchange you use.",
+   "Use it in the carry calculator below."
+  ],
+  "r": [
+   "Interval: how often funding is paid. Assumed means the exchange does not publish it.",
+   "Basis: the perp price against that exchange's index, only for perps priced at $10 or more."
+  ],
+  "e": "A venue paying 15% while the median is 2% is either an opportunity or a thin market."
+ },
+ "page:profile": {
+  "t": "How to use your profile",
+  "w": "Everything that is yours on Tolltale: your wallet, a demo account to practise with, your watchlist, alerts, fills and settings. It is all stored in this browser, not on a server.",
+  "s": [
+   "New? Switch on the demo account and make a practice trade with test money.",
+   "Ready to trade for real? Create a wallet here in one click, or connect Phantom.",
+   "Export your data now and then to keep a copy."
+  ],
+  "r": [
+   "Demo trades use real prices and real costs, so the result shows what trading would have done.",
+   "Nothing here leaves your browser unless you export it."
+  ],
+  "e": "Start the demo, buy $100 of JUP, and see the toll you paid in Recent fills."
+ },
+ "pw-h": {
+  "t": "Wallet",
+  "w": "The wallet you trade with. You can make a new Solana wallet right here (the Tolltale wallet) or connect one you already have, like Phantom.",
+  "s": [
+   "Press Create a new wallet, choose a password, and download the backup file.",
+   "Send a little SOL to the address to trade for real.",
+   "Use Back up, Set a password and Lock now to keep it safe."
+  ],
+  "r": [
+   "Backup saved: you can restore the wallet in any browser with the file.",
+   "Password on: the key is stored encrypted, and each new tab asks for it before a trade."
+  ],
+  "e": "Lose the backup and clear the browser, and the wallet is gone for good. Save the file."
+ },
+ "pd-h": {
+  "t": "Demo account",
+  "w": "Practise with test money. Every account starts with 10 SOL and 1,000 USDC. Swaps use live Jupiter prices and real costs, but nothing is signed or sent to Solana.",
+  "s": [
+   "Switch Demo on.",
+   "Open any token and press Get a live quote, then Swap in demo mode.",
+   "Come back here to see your balances and how you did.",
+   "Run a backtested strategy live: on a token page press Run this live on the demo account; its trades show here under Paper bots."
+  ],
+  "r": [
+   "Trading result against just holding: what your trades gained or lost compared with keeping the starting 10 SOL and 1,000 USDC.",
+   "Switch Demo off to trade with your real wallet again."
+  ],
+  "e": "Buy and sell the same token ten times and watch the tolls eat into the balance."
+ },
+ "ph-h": {
+  "t": "What your wallet holds",
+  "w": "Every token in the connected wallet, its value and what selling it right now would return.",
+  "s": [
+   "Compare Value with If sold now."
+  ],
+  "r": [
+   "Toll is the share you would lose selling that holding at once."
+  ],
+  "e": ""
+ },
+ "pwatch-h": {
+  "t": "Watchlist and alerts",
+  "w": "The positions you watch and the alerts you set, in one list.",
+  "s": [
+   "Remove alerts you no longer need.",
+   "Open the watchlist to add positions."
+  ],
+  "r": [
+   "Triggered means the alert's condition happened."
+  ],
+  "e": ""
+ },
+ "pfill-h": {
+  "t": "Recent fills",
+  "w": "Your latest swaps, real and demo, with the cost of each.",
+  "s": [
+   "Open the fill journal for the full list and CSV export."
+  ],
+  "r": [
+   "The toll is what that swap cost against the fair price."
+  ],
+  "e": ""
+ },
+ "pset-h": {
+  "t": "Settings",
+  "w": "Your defaults: the slippage limit every swap starts with, and light or dark mode.",
+  "s": [
+   "Enter a slippage limit and press Save."
+  ],
+  "r": [
+   "A lower limit protects you from bots; too low and swaps fail more often."
+  ],
+  "e": "1% is a sensible start for most tokens; 0.5% for big ones like SOL."
+ },
+ "pdata-h": {
+  "t": "Your data",
+  "w": "Everything Tolltale keeps for you, saved in this browser. Export it to keep a copy or move it to another browser.",
+  "s": [
+   "Press Export everything and keep the file.",
+   "On another browser, use Import a copy.",
+   "Tick the box only if you want the wallet key in the file too."
+  ],
+  "r": [
+   "Clearing this browser keeps your Tolltale wallet unless you remove it in the Wallet panel."
+  ],
+  "e": ""
+ },
+ "lpp-h": {
+  "t": "Pool deposits (LP positions)",
+  "w": "The pool deposits (liquidity positions) a wallet holds on Orca and Raydium, read straight from Solana: what each one is worth now, whether it is earning, and how it compares with simply holding the tokens.",
+  "s": [
+   "Connect your wallet, or paste any wallet address, and press Check positions.",
+   "Look at the Range column first: a red marker outside the yellow band means the position earns nothing right now.",
+   "Press Alert me to hear when a position leaves its range."
+  ],
+  "r": [
+   "In range: the current price sits inside your range, so your liquidity is used and earns fees.",
+   "To the edges: how far the price can fall or rise before the position stops earning.",
+   "Earning now: fees per day at the last 24 hours of volume, from your share of the active liquidity.",
+   "Against holding: what the position is worth compared with keeping the tokens you put in. Negative is impermanent loss."
+  ],
+  "e": "A SOL/USDC position from $120 to $160 while SOL is $58 is out of range below: it holds only SOL, earns nothing, and SOL must rise 107% to earn again."
+ },
+ "ppos-h": {
+  "t": "Positions from your fills",
+  "w": "Every token you bought or sold here, added up from your fill journal: what it cost you, what you already took out, and what the rest returns if you sell it now.",
+  "s": [
+   "Trade on any token page, real or in demo mode; each fill lands here.",
+   "Read the Unrealized column: it is already after the cost of selling."
+  ],
+  "r": [
+   "Cost: the dollars you paid for what you still hold, at your average price.",
+   "If sold now: a live sell quote for the whole amount, so a large or thin position shows its real exit value, not the chart price.",
+   "Realized: profit or loss already taken by selling.",
+   "Tolls paid: what the swaps cost you against the fair price."
+  ],
+  "e": "You bought $500 of a token in two fills. The chart says it is worth $540, but selling all of it now returns $528: your real gain is $28, not $40."
+ },
+ "stop-h": {
+  "t": "Stop-loss",
+  "w": "A stop sells your position automatically if the price falls to a level you pick, so one bad day cannot take more than you decided. This panel shows what the stop would really sell for, and whether it is set too close.",
+  "s": [
+   "Enter your position in dollars and how far below today's price the stop should be.",
+   "Press Check the stop and read the warning line, if there is one.",
+   "Set an alert, or place the stop on Jupiter so it runs even when you are offline."
+  ],
+  "r": [
+   "Sells for once triggered: the stop price times your tokens, minus the cost of selling that size.",
+   "Worst fill: the slippage limit. If the price drops through it too fast, the stop does not fill at all.",
+   "Last 30 days: how many days fell that far. A stop hit on many days mostly catches noise, not crashes.",
+   "Trailing: the stop moves up when the price rises, and stays put when it falls."
+  ],
+  "e": "JUP moves about 12% on a typical day. A 5% stop would have sold you out on most bad mornings; a 20% stop on a smaller position risks the same dollars with far fewer false exits."
+ },
+ "ptg-h": {
+  "t": "Alerts on Telegram",
+  "w": "Your alerts, sent to Telegram by the server, so you hear about a stop, a funding swing or an LP range even when no Tolltale tab is open.",
+  "s": [
+   "Press Link Telegram; the Tolltale bot opens.",
+   "Press Start in the bot, then come back here.",
+   "Set alerts anywhere on the site: they are copied to the server automatically."
+  ],
+  "r": [
+   "Linked to: the Telegram account that receives your alerts.",
+   "Each alert sends one message when its condition starts, not again until it clears and starts again."
+  ],
+  "e": "Set a stop alert on JUP at 10% below, close the laptop, and get a Telegram message the moment JUP gets there."
+ }
+}

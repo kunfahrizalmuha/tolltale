@@ -1,0 +1,14 @@
+{
+  "name": "Tolltale",
+  "short_name": "Tolltale",
+  "description": "What a Solana trade really costs, before and after you click.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#15120f",
+  "theme_color": "#15120f",
+  "icons": [
+    { "src": "/assets/brand/tolltale-icon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "/assets/brand/tolltale-icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/assets/brand/tolltale-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

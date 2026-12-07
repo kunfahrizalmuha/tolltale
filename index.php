@@ -1,0 +1,68 @@
+<?php
+// Front controller. Every request that is not a real file lands here (see .htaccess).
+// Also works as the router of PHP's built-in server: php -S 127.0.0.1:8000 index.php
+
+if (PHP_SAPI === 'cli-server') {
+    // Serve static files here: "return false" does not reach them on every PHP version when this router sits in the docroot.
+    $static = (string) parse_url(isset($_SERVER['REQUEST_URI']) ? $_SERVER['REQUEST_URI'] : '/', PHP_URL_PATH);
+    $file = __DIR__ . $static;
+    if ((strpos($static, '/assets/') === 0 || $static === '/favicon.ico') && strpos($static, '..') === false && is_file($file)) {
+        $types = array('js' => 'application/javascript', 'css' => 'text/css', 'svg' => 'image/svg+xml', 'png' => 'image/png', 'jpg' => 'image/jpeg',
+            'ico' => 'image/x-icon', 'woff2' => 'font/woff2', 'webmanifest' => 'application/manifest+json', 'json' => 'application/json', 'txt' => 'text/plain');
+        $ext = strtolower(pathinfo($file, PATHINFO_EXTENSION));
+        header('Content-Type: ' . (isset($types[$ext]) ? $types[$ext] : 'application/octet-stream'));
+        header('Content-Length: ' . filesize($file));
+        header('Cache-Control: public, max-age=3600');
+        readfile($file);
+        return true;
+    }
+}
+
+require __DIR__ . '/app/bootstrap.php';
+// A parameter sent as an array (?q[]=x) reaches no code as an array: it becomes an empty string.
+foreach ($_GET as $k => $v) {
+    if (is_array($v)) {
+        $_GET[$k] = '';
+    }
+}
+tt_note_public_base();
+
+$uri = isset($_SERVER['REQUEST_URI']) ? $_SERVER['REQUEST_URI'] : '/';
+$path = rawurldecode((string) parse_url($uri, PHP_URL_PATH));
+$base = tt_base();
+if ($base !== '' && strpos($path, $base) === 0) {
+    $path = substr($path, strlen($base));
+}
+$path = '/' . trim($path, '/');
+if ($path === '/index.php') {
+    $path = '/';
+}
+
+try {
+    Router::dispatch($path);
+} catch (BudgetError $ex) {
+    $limited = $ex instanceof RateLimited;
+    if (strpos($path, '/api/') === 0) {
+        tt_json(array('error' => $ex->getMessage(), 'code' => $limited ? 'rate' : 'budget'), $limited ? 429 : 503);
+    }
+    http_response_code($limited ? 429 : 503);
+    View::page('error', array('message' => $ex->getMessage()), array('title' => ($limited ? 'Slow down a little' : 'Busy for today') . ' | Tolltale', 'noindex' => true));
+} catch (UpstreamError $ex) {
+    // A data source failed and no earlier copy was cached: say which and what to do.
+    tt_log('upstream on ' . $path . ': ' . $ex->getMessage());
+    if (strpos($path, '/api/') === 0) {
+        tt_json(array('error' => $ex->getMessage(), 'code' => 'upstream'), 503);
+    }
+    http_response_code(503);
+    View::page('error', array('message' => $ex->getMessage()), array('title' => 'Data source busy | Tolltale', 'noindex' => true));
+} catch (Exception $ex) {
+    tt_log('web error on ' . $path . ': ' . $ex->getMessage());
+    if (strpos($path, '/api/') === 0) {
+        tt_json(array('error' => 'Something failed on our side. Try again in a minute.'), 500);
+    }
+    http_response_code(500);
+    View::page('error', array('message' => 'Something failed on our side while building this page. Try again in a minute.'), array(
+        'title' => 'Something went wrong | Tolltale',
+        'noindex' => true,
+    ));
+}

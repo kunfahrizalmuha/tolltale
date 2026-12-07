@@ -1,0 +1,52 @@
+Options -Indexes
+DirectoryIndex index.php
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Pass the Authorization header through (Solana Actions clients may send it).
+  RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+  # Never serve private folders or dotfiles, in any letter case (Windows file systems ignore case).
+  RewriteRule ^index\.php$ - [L]
+  RewriteRule ^(app|bin|data|notes|docker|tests)(/|$) - [F,L,NC]
+  RewriteRule (^|/)\. - [F,L]
+  RewriteRule ^(README\.md|AUDIT\.md|need_this\.txt|Dockerfile|railway\.json)$ - [F,L,NC]
+  RewriteRule \.(php|vbs|sqlite|log|lock|md|sh|py|mjs)$ - [F,L,NC]
+
+  # Real static files are served directly.
+  RewriteCond %{REQUEST_FILENAME} -f
+  RewriteRule ^ - [L]
+
+  # Everything else goes to the front controller.
+  RewriteRule ^ index.php [QSA,L]
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  # No page may be framed by another site (a framed swap button could be clicked through), no device APIs, and
+  # https only once a visitor has come over https (behind Railway's edge the request arrives as plain http).
+  Header always set X-Frame-Options "DENY"
+  Header always set Content-Security-Policy "frame-ancestors 'none'; base-uri 'self'; object-src 'none'"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+  SetEnvIf X-Forwarded-Proto "^https$" TT_HTTPS
+  Header always set Strict-Transport-Security "max-age=31536000" env=TT_HTTPS
+  <FilesMatch "\.(woff2|svg|png|ico|webp)$">
+    Header set Cache-Control "public, max-age=2592000, immutable"
+  </FilesMatch>
+  <FilesMatch "\.(css|js)$">
+    Header set Cache-Control "public, max-age=604800"
+  </FilesMatch>
+</IfModule>
+
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css application/javascript text/javascript application/json image/svg+xml text/plain application/xml application/manifest+json
+</IfModule>
+
+<IfModule mod_mime.c>
+  AddType font/woff2 .woff2
+  AddType image/svg+xml .svg
+  AddType application/manifest+json .webmanifest
+  AddType text/javascript .js
+</IfModule>
