@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/brand/tolltale-banner-1500x500.png" alt="Tolltale: what a Solana trade really costs, before and after you click. Live round trips, exit sizes and fill audits, built on CoinGecko data." width="100%">
+  <img src="assets/brand/tolltale-banner.gif" alt="Tolltale: what a Solana trade really costs. A toll slip prints three real round trips from the live toll board on 9 December 2026: $1,000 of SOL costs $0.13 (0.013%) to buy and sell straight back, JUP $2.00 (0.20%), and the dearest token on the board $215.28 (21.5%)." width="100%">
 </p>
 
 <h1 align="center">Tolltale</h1>
@@ -23,6 +23,7 @@
   <img src="https://img.shields.io/badge/version-1.2.0-535861?style=flat-square" alt="Version 1.2.0">
   <a href="AUDIT.md"><img src="https://img.shields.io/badge/Audit-every_claim_tested-0a924b?style=flat-square" alt="Audit: every claim tested"></a>
   <a href="AUDIT.md#security-review"><img src="https://img.shields.io/badge/Security_review-17_findings_fixed-0a924b?style=flat-square" alt="Security review: 17 findings fixed"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-535861?style=flat-square" alt="License: MIT"></a>
 </p>
 
 ## At a glance
@@ -36,7 +37,7 @@
 | **Data** | 44 CoinGecko endpoints plus the CoinGecko WebSocket, Jupiter quotes and orders, Solana RPC. A free JSON API (64 paths in the OpenAPI spec), an MCP server with 28 tools, a one-file CLI, Solana Actions and Blinks. |
 | **Telegram** | [@tolltalebot](https://t.me/tolltalebot): the whole site with buttons that edit one card in place. Paste a token for its scan, tap any holder or first buyer to open that wallet's card, set alerts that arrive with every tab closed. |
 | **Built with** | PHP and plain JavaScript, no database, no framework, no build step. One Docker container on Railway runs the site, the Telegram alerts every 2 minutes and the cache warm every 10 minutes. |
-| **Proof** | [AUDIT.md](AUDIT.md): every claim with its evidence and the command to check it again. On December 7, 2026, against the live site: `bin/verify.php` passed 109 of 112 checks and failed none, 132 of 132 API, MCP and page checks passed, 48 of 48 page loads at desktop and phone width were clean, 40 of 40 transaction paths were simulated on mainnet with nothing signed, two transfers signed in the page landed on Solana devnet through the relay, and a security review found 17 issues, all fixed and live, each proved by a test. The test scripts are in [tests/](tests/), and `bin/verify.php` recomputes the numbers from the raw sources. |
+| **Proof** | [AUDIT.md](AUDIT.md): every claim with its evidence and the command to check it again. On December 9, 2026, against the live site: `bin/verify.php` passed 112 of 113 checks and failed none, 132 of 132 API, MCP and page checks passed, 48 of 48 page loads at desktop and phone width were clean, 40 of 40 transaction paths were simulated on mainnet with nothing signed, two transfers signed in the page landed on Solana devnet through the relay, and a security review found 17 issues, all fixed and live, each proved by a test. The test scripts are in [tests/](tests/), and `bin/verify.php` recomputes the numbers from the raw sources. |
 | **Code** | https://github.com/kunfahrizalmuha/tolltale |
 
 ## Contents
@@ -65,7 +66,8 @@
 14. [Brand](#brand)
 15. [Project layout](#project-layout)
 16. [Versions](#versions)
-17. [Notes](#notes)
+17. [License](#license)
+18. [Notes](#notes)
 
 ## What it is
 
@@ -391,7 +393,7 @@ railway up
 
 ## Brand
 
-A toll rate sign for Solana trades. The look comes from the road, not from a trading terminal: rows of trade sizes with a price per size like a toll plaza sign, Overpass (an open descendant of the Highway Gothic road sign face) as the one type family, and the amber of road paint, which is reserved for the toll itself: amber means "what you pay" and nothing decorative is amber. The signature element is the toll slip, an itemized receipt with a dashed tear line and one total. Dark by default (asphalt at night) with a light theme like the white panel of a road sign. The full design contract is in `notes/DESIGN.md`; the brand kit is in `assets/brand/` and on `/docs#brand`: logos for dark and light backgrounds, the app icon, the 1500 x 500 banner, a brand sheet, and the Telegram bot's avatar, menu banner and description picture.
+A toll rate sign for Solana trades. The look comes from the road, not from a trading terminal: rows of trade sizes with a price per size like a toll plaza sign, Overpass (an open descendant of the Highway Gothic road sign face) as the one type family, and the amber of road paint, which is reserved for the toll itself: amber means "what you pay" and nothing decorative is amber. The signature element is the toll slip, an itemized receipt with a dashed tear line and one total. Dark by default (asphalt at night) with a light theme like the white panel of a road sign. The full design contract is in `notes/DESIGN.md`; the brand kit is in `assets/brand/` and on `/docs#brand`: logos for dark and light backgrounds, the app icon, the 1500 x 500 banner and its animated version (`tolltale-banner.gif`, a toll slip printing three real round trips from the live toll board of 9 December 2026, drawn frame by frame so it loops without a seam), a brand sheet, and the Telegram bot's avatar, menu banner and description picture.
 
 ## Project layout
 
@@ -410,6 +412,7 @@ Dockerfile, docker/  the one-container deploy (Apache, PHP, alerts and warm loop
 tests/               the audit scripts: API, pages, flows, bot, dry run, security
 data/                caches, alerts and the log (not committed)
 notes/               design contract and screenshots
+LICENSE              MIT; the fonts (SIL OFL 1.1) and tweetnacl (public domain) keep their own licenses
 ```
 
 No framework, no build step, no client-side dependencies (tweetnacl is vendored for the browser wallet).
@@ -419,6 +422,13 @@ No framework, no build step, no client-side dependencies (tweetnacl is vendored 
 - **1.2.0** (December 7, 2026): Meteora DLMM pool deposits. A wallet's DLMM positions are found on Solana (extended positions wider than 70 bins included) and valued from each bin's share, next to its Orca and Raydium positions, on the web, in the bot's Pool deposits tab, in the MCP tool and in out-of-range alerts. `bin/verify.php` recomputes them from raw accounts. Full-range Orca and Raydium positions read as "full range".
 - **1.1.0** (December 7, 2026): live on Railway in one Docker container, with the Telegram alerts and the cache warm running inside it. The wallet check gets the bot's five tabs (Holdings, Trade costs, Profit, Pool deposits, Daily risk) with the same numbers as the bot; the risk desk reads a wallet exactly as the bot does. Every transaction path is simulated before the wallet signs, the relay checks every signature, and a wallet with no SOL is told so. Holders of brand new tokens are read from the wallets that traded them. The bot's scan and wallet cards are rewritten in everyday words, and every holder, creator and buyer in a scan opens that wallet. Audit and security review ([AUDIT.md](AUDIT.md)): each visitor gets its own share of CoinGecko, Jupiter, MCP, the transaction relay and live tapes, which a forged header cannot reset; the background jobs keep a reserve of the daily CoinGecko budget and of every Jupiter minute; Telegram alerts are validated and capped; the stop order proxy needs the wallet login; links and the webhook never come from X-Forwarded-Host; a token name cannot run script through a broken logo; frame protection and HSTS; private files refused in any letter case; share cards fetch only from CoinGecko's image hosts; a CSV formula guard; old files are cleaned up.
 - **1.0.0** (December 6, 2026): the toll board, token check, token scan, wallet audit, guarded swap, Tolltale wallet, demo account, stop-loss and Trigger V2 orders, take-profit ladder, LP positions, funding, stock tokens, treasury desk, Pulse, Radar, cohort backtest, portfolio risk, the Telegram bot, the API, the MCP server, the CLI and Blinks.
+
+## License
+
+Tolltale is released under the [MIT License](LICENSE). Two parts of it come from others, under their own licenses:
+
+- **Overpass and Overpass Mono** (`assets/fonts/`, and the instanced TrueType files in `app/fonts/` for the share cards), by Delve Withrington and Red Hat: SIL Open Font License 1.1, in `assets/fonts/OFL.txt`.
+- **tweetnacl** (`assets/js/vendor/`), used by the browser wallet to sign: public domain, in `assets/js/vendor/LICENSE-tweetnacl.txt`.
 
 ## Notes
 

@@ -7,7 +7,7 @@ transaction.
 Setup: PHP 7.2+ (with `curl`), Python 3 (standard library only), Node 18+ with `npm install puppeteer-core` for the
 browser scripts, and Chrome (set `CHROME` to its path if it is not in the Windows default location).
 
-| Script | What it checks | Last result (December 7, 2026) |
+| Script | What it checks | Last result (December 9, 2026) |
 | --- | --- | --- |
 | `api_check.py` | Every GET endpoint with real inputs (JSON that parses, is not empty, has no NaN or "undefined"), the POST routes that build, measure or refuse, bad input answered with a 4xx and never a 500, every MCP tool called with arguments built from its own schema, every page in the sitemap and every internal link on those pages. | 132 of 132, live |
 | `browser/pages.js` | Every page in the sitemap plus a token, a wallet, the LP desk and the risk desk opened for a wallet, in Chrome at 1280 px and 390 px, scrolled to the bottom: no JavaScript error, no failed request to the site, no NaN or "undefined" on screen, no sideways scrolling. | 48 of 48, live |
@@ -17,13 +17,13 @@ browser scripts, and Chrome (set `CHROME` to its path if it is not in the Window
 | `browser/straight_answer.js` | The straight answer on the home page: a typed custom amount ($2,500), the quick amount buttons, an out-of-range amount refused with a message; on a token page the answer follows the size picked there ($25,000). | 5 of 5, live |
 | `browser/xss_and_csv.js` | Hostile token symbols in the logo fallback run no script; a token name that starts like a spreadsheet formula exports from the journal as text. | 4 of 4, live and local |
 | `browser/devnet_send.js` | On a Tolltale copy pointed at Solana devnet: a wallet restored in the page signs a transfer, the relay sends it, it lands, it is read back, a second send of the same transaction is refused and an overdraft is refused with a reason. Needs `DEVNET_KEY_FILE`, a devnet-only key that never goes in the repo. | 9 of 9 (December 6) |
-| `dry_run.php` | Every path that builds a transaction (swaps, limit orders, the ladder, recurring orders, the Blink buy, the relay), each run through mainnet `simulateTransaction` as public wallets that hold the tokens, plus a brand new wallet with no SOL. | 40 of 40, live |
+| `dry_run.php` | Every path that builds a transaction (swaps, limit orders, the ladder, recurring orders, the Blink buy, the relay), each run through mainnet `simulateTransaction` as public wallets that hold the tokens, plus a brand new wallet with no SOL. | 40 of 40, live (run alone; right after the browser tests a full Jupiter minute refused 2 quotes) |
 | `trigger_v2.php` | Jupiter Trigger V2 through Tolltale's proxy: challenge, sign-in, vault and deposit for a fresh keypair, and the refusals (wrong signature, deposit for another wallet). | 9 of 9 (December 7) |
 | `bot/bot_check.php` | Every bot route (99 steps: menus, token cards and their 17 screens, wallets, demo account, alerts, commands, deep links) against `bot/tg_mock.php`, a stand-in for Telegram, checking every card against Telegram's limits (HTML, 100 formatted pieces, 4096 characters, 64-byte buttons). Run the stand-in first: `php -S 127.0.0.1:8199 tests/bot/tg_mock.php`, then `TELEGRAM_API_BASE=http://127.0.0.1:8199 php tests/bot/bot_check.php`. | 99 steps, 0 problems |
 | `bot/bot_cards.php` | The token scan and wallet cards: every holder share, the creator and every buyer dot opens a wallet, within Telegram's limits. | every card OK |
 | `security_unit.php` | The security rules on the app code, no network: the visitor's address cannot be forged, X-Forwarded-Host never reaches a link, JSON-LD cannot close its tag, Telegram alerts are validated, share cards fetch only from CoinGecko's image hosts, UTF-8 survives, one log entry is one line, old files are cleaned up. | 31 of 31 |
 | `security_http.py` | Over HTTP against a local copy served by Apache from this folder (it pre-fills a made-up visitor's limits in `data/limits`): limits hold whatever a client puts in X-Forwarded-For and refusals make no upstream call, MCP batches are capped, the Trigger proxy needs a login, the warm route takes its secret in a header, the webhook needs its secret, array parameters, private paths in any letter case, security headers. | 22 of 22 local, 14 of 14 live |
-| `../bin/verify.php` | Tolltale's numbers recomputed from the raw sources (CoinGecko, Jupiter, Solana RPC, Yahoo Finance), loading no Tolltale code. | 109 passed, 0 failed, 3 warnings, live |
+| `../bin/verify.php` | Tolltale's numbers recomputed from the raw sources (CoinGecko, Jupiter, Solana RPC, Yahoo Finance), loading no Tolltale code. | 112 passed, 0 failed, 1 warning, live |
 
 ```bash
 TT_BASE=https://tolltale-production.up.railway.app python tests/api_check.py
