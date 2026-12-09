@@ -187,7 +187,7 @@
       return '<tr><td class="t-left"><button class="exp" type="button" aria-expanded="false" data-exp="' + i + '">' + pair(tx) + '</button></td>' +
         '<td>' + TT.usd(tx.volumeUsd) + '</td><td>' + toll + '</td><td class="hide-sm">' + (tx.measured ? TT.usd(tx.poolUsd, { fine: Math.abs(tx.poolUsd) < 1 }) : '<span class="muted">n/a</span>') + '</td>' +
         '<td class="hide-sm">' + bots + '</td><td class="hide-md">' + (tx.feeUsd == null ? '<span class="muted">n/a</span>' : TT.usd((tx.feeUsd || 0) + (tx.tipUsd || 0), { fine: true })) + '</td>' +
-        '<td class="t-left hide-md"><a href="https://solscan.io/tx/' + tx.sig + '" target="_blank" rel="noopener">' + TT.when(tx.ts) + '</a></td></tr>' + legs;
+        '<td class="t-left hide-md"><a href="https://solscan.io/tx/' + encodeURIComponent(tx.sig) + '\" target="_blank" rel="noopener">' + TT.when(tx.ts) + '</a></td></tr>' + legs;
     }).join('');
     $$('[data-exp]', body).forEach(function (b) {
       b.addEventListener('click', function () {

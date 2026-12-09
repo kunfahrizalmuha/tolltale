@@ -16,6 +16,8 @@ class Rpc
 
     public static function call($method, $params, $timeout = 12)
     {
+        // The node is shared by the whole site (and its free plans are small): each web read counts for the visitor.
+        Limit::take('rpc');
         self::$lastError = null;
         for ($try = 0; ; $try++) {
             try {
@@ -41,6 +43,7 @@ class Rpc
     /** Parallel single calls. $calls: key => array(method, params). Returns key => result or null. */
     public static function many($calls, $concurrency = 4)
     {
+        Limit::take('rpc', count($calls));
         $reqs = array();
         foreach ($calls as $k => $c) {
             $reqs[$k] = array(

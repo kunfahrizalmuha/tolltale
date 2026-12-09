@@ -5,7 +5,8 @@ class Search
 {
     public static function query($q)
     {
-        $q = trim((string) $q);
+        // No ticker, name or address is longer than 100 characters; a longer query never reaches CoinGecko whole.
+        $q = trim(mb_substr((string) $q, 0, 100));
         if ($q === '') {
             return array('results' => array());
         }

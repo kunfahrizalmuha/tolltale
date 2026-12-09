@@ -98,6 +98,8 @@ class Wallet
                     }
                 } else {
                     $r['status'] = 'skipped';
+                    $r['exitUsd'] = null;
+                    $r['toll'] = null;
                 }
                 unset($r['raw']);
             }
@@ -259,6 +261,10 @@ class Wallet
     {
         $page = max(1, (int) $page);
         $all = self::trades($addr, $days);
+        $pages = max(1, (int) ceil($all['txCount'] / self::AUDIT_PAGE));
+        if ($page > $pages) {
+            throw new UpstreamError('This wallet has ' . $pages . ' page' . ($pages > 1 ? 's' : '') . ' of trades to audit.', 422);
+        }
         $key = 'wal:audit3:' . $addr . ':' . $all['days'] . ':' . $page;
         // Keep a complete audit for 30 minutes; one with fees still missing only for 5, so a revisit fills them.
         $hit = Cache::read($key);
@@ -269,7 +275,7 @@ class Wallet
             }
         }
         $v = Wallet::runAudit($addr, $all, $page);
-        Cache::put($key, $v);
+        Cache::put($key, $v, 2400);
         return $v;
     }
 
@@ -648,7 +654,7 @@ class Wallet
                 }
             }
             $v = array('feeLamports' => (int) $r['meta']['fee'], 'tipLamports' => $tip);
-            Cache::put('rpc:fee:' . $s, $v);
+            Cache::put('rpc:fee:' . $s, $v, 31 * 86400);
             $out[$s] = $v;
         }
         return $out;

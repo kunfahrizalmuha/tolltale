@@ -32,7 +32,7 @@ const ok = (pass, name, detail) => { res.push(pass); console.log((pass ? 'PASS '
   // The journal export, captured before it becomes a download.
   await p.evaluate(() => {
     localStorage.setItem('tt-journal', JSON.stringify([{ ts: 1765000000, side: 'buy', symbol: '=HYPERLINK("https://evil.example","claim")', mint: 'JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN',
-      inAmount: 1, inMint: 'So11111111111111111111111111111111111111112', outExpected: 10, outReceived: 9.9, vsQuote: -0.01, toll: 0.002, sig: '+SUM(1,2)' }]));
+      inAmount: 1, inMint: 'So11111111111111111111111111111111111111112', outExpected: 10, outReceived: 9.9, vsQuote: -0.01, toll: 0.002, sig: "+1+cmd|' /C calc'!A0" }]));
   });
   await p.reload({ waitUntil: 'domcontentloaded' });
   await p.waitForSelector('[data-export]', { timeout: 60000 });
@@ -44,8 +44,12 @@ const ok = (pass, name, detail) => { res.push(pass); console.log((pass ? 'PASS '
   await p.waitForFunction(() => window.__csv !== null, { timeout: 10000 });
   const csv = await p.evaluate(() => window.__csv);
   const row = csv.split('\n')[1] || '';
-  ok(row.includes('"\'=HYPERLINK') && row.includes('"\'+SUM'), 'formula-like cells export as text', row.slice(0, 110));
+  ok(row.includes('"\'=HYPERLINK') && row.includes('"\'+1+cmd'), 'formula-like cells export as text, even one that starts with a digit', row.slice(0, 110));
   ok(row.includes('"-0.01"'), 'negative numbers are left as numbers', 'vs_quote cell kept');
+
+  // Links from upstream data (token websites, news) become links only when they are plain http(s).
+  const urls = await p.evaluate(() => [TT.httpUrl('javascript:alert(1)'), TT.httpUrl('data:text/html,x'), TT.httpUrl(' https://ok.example/a '), TT.httpUrl('https://x.example/"onmouseover=1')]);
+  ok(urls[0] === null && urls[1] === null && urls[2] === 'https://ok.example/a' && urls[3] === null, 'only plain http(s) links from upstream data become links', JSON.stringify(urls));
 
   console.log('\nXSS AND CSV TOTAL PASS ' + res.filter(Boolean).length + ', FAIL ' + res.filter(x => !x).length);
   await b.close();

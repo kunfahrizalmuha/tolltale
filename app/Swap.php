@@ -24,11 +24,11 @@ class Swap
         return (int) $i['decimals'];
     }
 
-    public static function prices($mints)
+    public static function prices($mints, $ttl = 30)
     {
         $mints = array_values(array_unique($mints));
         sort($mints);
-        $d = CG::get('/onchain/simple/networks/solana/token_price/' . implode(',', $mints), array(), 30);
+        $d = CG::get('/onchain/simple/networks/solana/token_price/' . implode(',', $mints), array(), $ttl);
         $out = array();
         foreach ($mints as $m) {
             $out[$m] = tt_num(tt_get($d ? $d : array(), 'data.attributes.token_prices.' . $m));

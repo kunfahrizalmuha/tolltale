@@ -28,7 +28,7 @@
     // Pools
     $('[data-pools-body]').innerHTML = (ov.pools || []).slice(0, 12).map(function (p) {
       var age = p.createdAt ? Math.max(0, (Date.now() / 1000 - p.createdAt) / 86400) : null;
-      return '<tr><td class="t-left"><a href="https://www.geckoterminal.com/solana/pools/' + p.address + '" target="_blank" rel="noopener">' + TT.esc(p.name) + '</a>' +
+      return '<tr><td class="t-left"><a href="https://www.geckoterminal.com/solana/pools/' + encodeURIComponent(p.address) + '\" target="_blank" rel="noopener">' + TT.esc(p.name) + '</a>' +
         (p.warn ? '<br><span class="small lv-watch" title="' + TT.esc(p.warn) + '">Doubtful numbers</span>' : '') + '</td>' +
         '<td class="t-left">' + TT.esc(p.dex) + '</td><td>' + TT.usd(p.reserveUsd, { compact: true }) + '</td><td>' + TT.usd(p.volume24h, { compact: true }) + '</td>' +
         '<td class="hide-sm">' + (p.lp && p.lp.feePct != null ? '<b class="up">' + TT.pct(p.lp.feeApr, 1) + '</b><br><span class="small muted">' + p.lp.feePct + '% fee</span>' : '<span class="muted small">fee tier not published</span>') + '</td>' +
@@ -183,7 +183,7 @@
     if (b.list && b.list.length) {
       html += '<div class="table-wrap" style="margin-top:14px"><table class="data"><thead><tr><th class="t-left">Victim trade</th><th>Size</th><th>Bot took</th><th class="t-left hide-sm">Bot</th></tr></thead><tbody>' +
         b.list.map(function (s) {
-          return '<tr><td class="t-left"><a href="https://solscan.io/tx/' + s.victimTx + '" target="_blank" rel="noopener">' + TT.when(s.time) + '</a></td><td>' + TT.usd(s.victimUsd) + '</td><td class="toll">' + TT.usd(s.profitUsd, { fine: true }) + '</td><td class="t-left hide-sm mono small">' + TT.short(s.attacker) + '</td></tr>';
+          return '<tr><td class="t-left"><a href="https://solscan.io/tx/' + encodeURIComponent(s.victimTx) + '\" target="_blank" rel="noopener">' + TT.when(s.time) + '</a></td><td>' + TT.usd(s.victimUsd) + '</td><td class="toll">' + TT.usd(s.profitUsd, { fine: true }) + '</td><td class="t-left hide-sm mono small">' + TT.short(s.attacker) + '</td></tr>';
         }).join('') + '</tbody></table></div>';
     } else {
       html += '<p class="slip-note">No sandwich in this window. Busy wallets are usually arbitrage and market-making bots, not attackers.</p>';
@@ -379,7 +379,7 @@
         outPriceUsd: d.out.priceUsd, outFair: d.out.fair, wallet: TT.wallet.address, state: 'pending', protected: protect, jitoTip: tip
       };
       TT.journal.add(entry);
-      out.insertAdjacentHTML('beforeend', '<p class="loading-note" data-confirm>Sent' + (protect ? ' privately through Jito' : '') + '. Waiting for Solana to confirm <a href="https://solscan.io/tx/' + sig + '" target="_blank" rel="noopener">' + TT.short(sig) + '</a>.</p>');
+      out.insertAdjacentHTML('beforeend', '<p class="loading-note" data-confirm>Sent' + (protect ? ' privately through Jito' : '') + '. Waiting for Solana to confirm <a href="https://solscan.io/tx/' + encodeURIComponent(sig) + '\" target="_blank" rel="noopener">' + TT.esc(TT.short(sig)) + '</a>.</p>');
       b.remove();
       poll(sig, entry, 0);
     }).catch(function (e) {
@@ -472,7 +472,7 @@
       S.skipSim = false;
       return (skip ? Promise.resolve() : simulateFirst(o.transaction, out, function () { placeRung(b, r); })).then(function () { return TT.signAndSend(o.transaction); });
     }).then(function (sig) {
-      b.outerHTML = '<a class="small" href="https://solscan.io/tx/' + sig + '" target="_blank" rel="noopener">placed</a>';
+      b.outerHTML = '<a class="small" href="https://solscan.io/tx/' + encodeURIComponent(sig) + '\" target="_blank" rel="noopener">placed</a>';
       TT.toast('Limit order sent. It fills when the price reaches ' + TT.pricePlain(r.price) + '.');
       setTimeout(openOrders, 4000);
     }).catch(function (err) {
@@ -509,7 +509,7 @@
     host.innerHTML = (d.medianHalfMinutes != null ? '<div class="intel-top"><div><b class="big">' + (d.medianHalfMinutes < 1 ? 'under 1' : Math.round(d.medianHalfMinutes)) + ' min</b><span class="muted small"> median to recover half</span></div>' +
       '<div class="intel-kv"><span>Space tranches at least</span><b>' + d.spacingMinutes + ' min</b></div><div class="intel-kv"><span>Trades measured</span><b>' + d.measured + '</b></div></div>' : '<p class="muted small">The largest trades moved the price less than 0.1%: the pool absorbs them without a visible dent.</p>') +
       '<div class="table-wrap"><table class="data"><thead><tr><th class="t-left">Trade</th><th>Size</th><th>Price move</th><th>Back halfway</th></tr></thead><tbody>' + d.trades.map(function (t) {
-        return '<tr><td class="t-left"><span class="chip ' + (t.kind === 'buy' ? 'chip-ok' : 'chip-fail') + '">' + t.kind + '</span> <span class="small muted">' + TT.ago(t.ts) + ' on ' + TT.esc(t.dex) + '</span></td><td>' + TT.usd(t.usd, { cents: false }) + '</td>' +
+        return '<tr><td class="t-left"><span class="chip ' + (t.kind === 'buy' ? 'chip-ok' : 'chip-fail') + '">' + TT.esc(t.kind) + '</span> <span class="small muted">' + TT.ago(t.ts) + ' on ' + TT.esc(t.dex) + '</span></td><td>' + TT.usd(t.usd, { cents: false }) + '</td>' +
           '<td class="' + TT.signCls(t.move) + '">' + (t.move == null ? 'n/a' : TT.pct(t.move, 2, true)) + '</td><td>' + (t.move != null && Math.abs(t.move) < 0.001 ? '<span class="muted small">no dent</span>' : t.halfMinutes != null ? t.halfMinutes + ' min' : '<span class="muted small">not within ' + t.watched + ' min</span>') + '</td></tr>';
       }).join('') + '</tbody></table></div><p class="src">1 minute pool candles and token trades from the CoinGecko API.</p>';
   }
@@ -521,7 +521,7 @@
         if (n > 40) {
           if (note) note.innerHTML = entry.protected
             ? 'Jito did not land it within 80 seconds: the tip lost the auction or the quote expired. A bundle that does not land costs nothing. Get a fresh quote and try again, or switch off private sending.'
-            : 'Still not confirmed after 80 seconds. Check <a href="https://solscan.io/tx/' + sig + '" target="_blank" rel="noopener">Solscan</a>; the journal will show it once it lands.';
+            : 'Still not confirmed after 80 seconds. Check <a href="https://solscan.io/tx/' + encodeURIComponent(sig) + '\" target="_blank" rel="noopener">Solscan</a>; the journal will show it once it lands.';
           if (entry.protected) TT.journal.update(sig, { state: 'dropped' });
           return;
         }
@@ -757,14 +757,14 @@
     w.innerHTML = '<div class="slip slip-sm"><dl class="slip-lines">' + drillLine(dr.one, 'If the largest non-pool holder sold now') + drillLine(dr.five, 'If the top five sold together') + '</dl></div>' +
       '<div class="table-wrap" style="margin-top:12px"><table class="data"><thead><tr><th class="t-left">Holder</th><th>Share</th><th>Value</th></tr></thead><tbody>' +
       d.holders.map(function (h) {
-        return '<tr><td class="t-left"><a class="mono small" href="https://solscan.io/account/' + h.address + '" target="_blank" rel="noopener">#' + h.rank + ' ' + TT.short(h.address) + '</a>' + (h.label ? ' <span class="tag">' + TT.esc(h.label) + '</span>' : '') + (h.isPool ? ' <span class="tag">pool, left out of the drill</span>' : '') + '</td><td>' + TT.pct(h.share, 2) + '</td><td>' + TT.usd(h.valueUsd, { compact: true }) + '</td></tr>';
+        return '<tr><td class="t-left"><a class="mono small" href="https://solscan.io/account/' + encodeURIComponent(h.address) + '\" target="_blank" rel="noopener">#' + h.rank + ' ' + TT.short(h.address) + '</a>' + (h.label ? ' <span class="tag">' + TT.esc(h.label) + '</span>' : '') + (h.isPool ? ' <span class="tag">pool, left out of the drill</span>' : '') + '</td><td>' + TT.pct(h.share, 2) + '</td><td>' + TT.usd(h.valueUsd, { compact: true }) + '</td></tr>';
       }).join('') + '</tbody></table></div>';
     if (!d.traders || !d.traders.length) { tr.innerHTML = '<p class="muted">CoinGecko has no top trader data for this token.</p>'; return; }
     var px = d.priceUsd;
     tr.innerHTML = '<div class="table-wrap"><table class="data"><thead><tr><th class="t-left">Trader</th><th>Realized profit</th><th>Avg buy</th><th>Avg sell</th><th class="hide-sm">Now vs their sells</th><th class="hide-sm">Still holds</th></tr></thead><tbody>' +
       d.traders.map(function (t) {
         var vs = px && t.avgSell ? px / t.avgSell - 1 : null;
-        return '<tr><td class="t-left"><a class="mono small" href="https://solscan.io/account/' + t.address + '" target="_blank" rel="noopener">' + TT.short(t.address) + '</a>' + (t.label ? ' <span class="tag">' + TT.esc(t.label) + '</span>' : '') + '</td>' +
+        return '<tr><td class="t-left"><a class="mono small" href="https://solscan.io/account/' + encodeURIComponent(t.address) + '\" target="_blank" rel="noopener">' + TT.short(t.address) + '</a>' + (t.label ? ' <span class="tag">' + TT.esc(t.label) + '</span>' : '') + '</td>' +
           '<td class="' + TT.signCls(t.realizedUsd) + '">' + TT.usd(t.realizedUsd, { compact: true, signed: true }) + '</td><td>' + TT.price(t.avgBuy) + '</td><td>' + TT.price(t.avgSell) + '</td>' +
           '<td class="hide-sm ' + TT.signCls(vs) + '">' + TT.pct(vs, 1, true) + '</td><td class="hide-sm">' + (t.balance == null ? '<span class="muted">n/a</span>' : TT.amount(t.balance) + ' ' + sym) + '</td></tr>';
       }).join('') + '</tbody></table></div><p class="slip-note">If the most profitable wallets sold well above today\'s price and hold little now, the people who made money here have already left.</p>';
@@ -811,7 +811,7 @@
         return TT.signAndSend(o.transaction);
       });
     }).then(function (sig) {
-      b.outerHTML = '<p class="slip-note">Recurring order sent: <a href="https://solscan.io/tx/' + sig + '" target="_blank" rel="noopener">' + TT.short(sig) + '</a>. Manage or cancel it on <a href="https://jup.ag/recurring" target="_blank" rel="noopener">jup.ag</a>.</p>';
+      b.outerHTML = '<p class="slip-note">Recurring order sent: <a href="https://solscan.io/tx/' + encodeURIComponent(sig) + '\" target="_blank" rel="noopener">' + TT.esc(TT.short(sig)) + '</a>. Manage or cancel it on <a href="https://jup.ag/recurring" target="_blank" rel="noopener">jup.ag</a>.</p>';
     }).catch(function (e) {
       b.removeAttribute('aria-busy');
       if (e && e.sim) return; // the simulation box already says why
@@ -993,7 +993,7 @@
     var rows = tr.slice(-40).reverse();
     $('[data-live-out]').innerHTML = '<p class="muted small" data-live-note>' + ($('[data-live-btn]').classList.contains('on') ? 'Live' : 'Paused') + ', newest first.</p><div class="table-wrap live-table"><table class="data"><tbody>' + rows.map(function (t, i) {
       return '<tr class="' + (i === 0 ? 'fresh-row' : '') + '"><td class="t-left small">' + new Date(t.ts * 1000).toLocaleTimeString('en-US', { hour12: false }) + '</td><td><span class="chip ' + (t.side === 'buy' ? 'chip-ok' : 'chip-fail') + '">' + t.side + '</span></td>' +
-        '<td><b>' + TT.usd(t.usd) + '</b></td><td class="hide-sm">' + TT.price(t.price) + '</td><td class="t-left hide-md"><a class="mono small" href="' + TT.url('/wallet/' + t.wallet) + '">' + TT.short(t.wallet) + '</a></td></tr>';
+        '<td><b>' + TT.usd(t.usd) + '</b></td><td class="hide-sm">' + TT.price(t.price) + '</td><td class="t-left hide-md"><a class="mono small" href="' + TT.url('/wallet/' + encodeURIComponent(t.wallet)) + '">' + TT.short(t.wallet) + '</a></td></tr>';
     }).join('') + '</tbody></table></div>';
   }
   function liveStart() {
@@ -1067,15 +1067,15 @@
     var max = d.buckets.reduce(function (m, b) { return Math.max(m, b.buyUsd, b.sellUsd); }, 1);
     host.innerHTML = '<div class="flow-rows">' + d.buckets.map(function (b) {
       var win = !b.from ? 'no trades' : b.full ? 'last ' + span(b.to - b.from) : 'all of the last 24 hours';
-      return '<div class="flow-row"><div class="flow-lbl"><b>' + b.label + '</b><small>' + win + ', ' + b.buyers + ' buyers, ' + b.sellers + ' sellers</small></div>' +
+      return '<div class="flow-row"><div class="flow-lbl"><b>' + TT.esc(b.label) + '</b><small>' + win + ', ' + b.buyers + ' buyers, ' + b.sellers + ' sellers</small></div>' +
         '<div class="flow-bars"><span class="fb buy"><i style="width:' + (b.buyUsd / max * 100).toFixed(1) + '%"></i><em>' + TT.usd(b.buyUsd, { compact: true }) + ' bought</em></span>' +
         '<span class="fb sell"><i style="width:' + (b.sellUsd / max * 100).toFixed(1) + '%"></i><em>' + TT.usd(b.sellUsd, { compact: true }) + ' sold</em></span></div>' +
         '<b class="flow-net ' + TT.signCls(b.netUsd) + '">' + TT.usd(b.netUsd, { compact: true, signed: true }) + '</b></div>';
     }).join('') + '</div>' +
       (d.top.length ? '<h3 class="h3-ic">Largest trades today</h3><div class="table-wrap"><table class="data"><tbody>' + d.top.map(function (t) {
-        return '<tr><td class="t-left"><span class="chip ' + (t.kind === 'buy' ? 'chip-ok' : 'chip-fail') + '">' + t.kind + '</span></td><td><b>' + TT.usd(t.usd, { cents: false }) + '</b></td>' +
-          '<td class="t-left hide-sm"><a class="mono small" href="' + TT.url('/wallet/' + t.wallet) + '">' + TT.short(t.wallet) + '</a></td><td class="hide-md small muted">' + TT.esc(t.dex) + '</td>' +
-          '<td class="t-left small"><a href="https://solscan.io/tx/' + t.tx + '" target="_blank" rel="noopener">' + TT.ago(t.ts) + '</a></td></tr>';
+        return '<tr><td class="t-left"><span class="chip ' + (t.kind === 'buy' ? 'chip-ok' : 'chip-fail') + '">' + TT.esc(t.kind) + '</span></td><td><b>' + TT.usd(t.usd, { cents: false }) + '</b></td>' +
+          '<td class="t-left hide-sm"><a class="mono small" href="' + TT.url('/wallet/' + encodeURIComponent(t.wallet)) + '">' + TT.short(t.wallet) + '</a></td><td class="hide-md small muted">' + TT.esc(t.dex) + '</td>' +
+          '<td class="t-left small"><a href="https://solscan.io/tx/' + encodeURIComponent(t.tx) + '\" target="_blank" rel="noopener">' + TT.ago(t.ts) + '</a></td></tr>';
       }).join('') + '</tbody></table></div>' : '') +
       (d.dexes.length ? '<p class="src">Where it trades: ' + d.dexes.map(function (x) { return TT.esc(x.dex) + ' ' + TT.pct(x.share, 0); }).join(', ') + '. Trades from CoinGecko on-chain data.</p>' : '');
   }
@@ -1105,8 +1105,8 @@
     host.innerHTML = (chips.length ? '<div class="pc-foot cg-chips">' + chips.map(function (c) { return '<span class="chip chip-dex">' + TT.esc(c) + '</span>'; }).join('') + '</div>' : '') +
       (p && p.categories.length ? '<p class="small muted">' + p.categories.map(TT.esc).join(', ') + '</p>' : '') +
       (d.items.length ? '<ul class="news">' + d.items.map(function (n) {
-        var t = n.url ? '<a href="' + TT.esc(n.url) + '" target="_blank" rel="noopener">' + TT.esc(n.title) + '</a>' : TT.esc(n.title);
-        return '<li><div class="news-h"><span class="chip chip-dex">' + n.kind + '</span><span class="muted small">' + TT.esc(n.source) + ', ' + TT.ago(n.ts) + '</span></div><p class="news-t">' + t + '</p>' +
+        var t = TT.httpUrl(n.url) ? '<a href="' + TT.esc(n.url) + '" target="_blank" rel="noopener">' + TT.esc(n.title) + '</a>' : TT.esc(n.title);
+        return '<li><div class="news-h"><span class="chip chip-dex">' + TT.esc(n.kind) + '</span><span class="muted small">' + TT.esc(n.source) + ', ' + TT.ago(n.ts) + '</span></div><p class="news-t">' + t + '</p>' +
           '<p class="small">Price 24h later: ' + (n.after24h == null ? '<span class="muted">not yet</span>' : '<b class="' + TT.signCls(n.after24h) + '">' + TT.pct(n.after24h, 1, true) + '</b>') +
           ', since then: ' + (n.sinceThen == null ? '<span class="muted">n/a</span>' : '<b class="' + TT.signCls(n.sinceThen) + '">' + TT.pct(n.sinceThen, 1, true) + '</b>') + '</p></li>';
       }).join('') + '</ul>' : '<p class="muted">No news or insights on CoinGecko for this coin.</p>');
@@ -1157,7 +1157,7 @@
     if (d) {
       var what = { out: 'sold it all', part: 'sold part', hold: 'still holds', add: 'bought more' };
       cards.push('<div class="scan-card"><h3>Developer</h3><dl class="scan-dl">' +
-        row('Wallet', '<a href="' + TT.url('/wallet/' + d.address) + '" class="mono" title="Open this wallet">' + esc(TT.short(d.address)) + '</a>') +
+        row('Wallet', '<a href="' + TT.url('/wallet/' + encodeURIComponent(d.address)) + '" class="mono" title="Open this wallet">' + esc(TT.short(d.address)) + '</a>') +
         row('Holds now', pc(d.holdingPct)) +
         (d.sol != null ? row('SOL in wallet', d.sol >= 1 ? d.sol.toFixed(2) : String(Math.round(d.sol * 10000) / 10000)) : '') +
         (d.boughtPct != null ? row('At launch', 'bought ' + pc(d.boughtPct) + ', ' + what[d.status]) : '') +
@@ -1170,7 +1170,7 @@
       cards.push('<div class="scan-card"><h3>Top 10 holders <span class="muted small">' + (h.count ? TT.num(h.count) + ' holders' : '') + '</span></h3>' +
         '<p class="scan-big"><b class="' + (h.top10PeoplePct > 30 ? 'down' : '') + '">' + pc(h.top10PeoplePct) + '</b> <span class="muted small">of supply, pools and exchanges left out</span></p>' +
         '<ol class="scan-bars">' + h.top.map(function (x) {
-          return '<li><a href="' + TT.url('/wallet/' + x.address) + '" class="mono small" title="Open this wallet">' + esc(TT.short(x.address)) + '</a><span class="rbar"><i style="width:' + Math.max(2, x.pct / max * 100).toFixed(1) + '%"></i></span><b class="small">' + pc(x.pct) + '</b></li>';
+          return '<li><a href="' + TT.url('/wallet/' + encodeURIComponent(x.address)) + '" class="mono small" title="Open this wallet">' + esc(TT.short(x.address)) + '</a><span class="rbar"><i style="width:' + Math.max(2, x.pct / max * 100).toFixed(1) + '%"></i></span><b class="small">' + pc(x.pct) + '</b></li>';
         }).join('') + '</ol>' +
         (h.labelledPct > 0 ? '<p class="small muted">Pools and exchanges hold ' + pc(h.labelledPct) + ' more.</p>' : '') +
         (h.source === 'traders' ? '<p class="small muted">Too new for CoinGecko\'s holder list: these are the wallets that traded it, ranked by what they hold now. A holder that never traded is not counted.</p>' : '') +
@@ -1193,7 +1193,8 @@
 
     var tr = s.traders, so = s.socials, socials = [];
     [['x', 'X'], ['telegram', 'Telegram'], ['website', 'Website'], ['discord', 'Discord']].forEach(function (k) {
-      socials.push(so[k[0]] ? '<a href="' + esc(so[k[0]]) + '" target="_blank" rel="noopener nofollow">' + k[1] + '</a>' : '<span class="muted">no ' + k[1] + '</span>');
+      var u = TT.httpUrl(so[k[0]]);
+      socials.push(u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener nofollow">' + k[1] + '</a>' : '<span class="muted">no ' + k[1] + '</span>');
     });
     var links = [];
     if (s.mainPool) links.push('<a href="https://www.geckoterminal.com/solana/pools/' + esc(s.mainPool) + '" target="_blank" rel="noopener">GeckoTerminal chart</a>');

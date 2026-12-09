@@ -35,7 +35,13 @@ class Stops
         if (empty($t['found'])) {
             throw new UpstreamError('No live quotes for this token.');
         }
+        if (!empty($t['na'])) {
+            throw new UpstreamError($t['na'] . ' A stop on it has nothing to measure.');
+        }
         $px = $t['refPrice'] ?: $t['priceUsd'];
+        if (!is_numeric($px) || $px <= 0 || !is_finite((float) $usd) || $usd <= 0 || $usd > 1e9) {
+            throw new UpstreamError(!is_numeric($px) || $px <= 0 ? 'No live price for this token right now, so no stop can be set.' : 'Enter a position from $1 to $1,000,000,000.');
+        }
         $stopPrice = $px * (1 - $stop);
         $tokens = $usd / $px;
         $atStop = $tokens * $stopPrice;

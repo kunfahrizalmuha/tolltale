@@ -19,6 +19,7 @@ class Stream
             tt_json(array('error' => 'Bad pool address.'), 422);
         }
         Limit::take('live');
+        Budget::$scope = 'live';
         @set_time_limit(self::MAX_SECONDS + 30);
         // The loop checks connection_aborted() itself, so the socket and the session slot are always released.
         ignore_user_abort(true);
@@ -293,6 +294,14 @@ class Stream
                 $gl = @fopen($dir . '/spawn.lock', 'c');
                 if ($gl) {
                     flock($gl, LOCK_EX);
+                }
+                // Another request may have started this pool's collector while this one waited for the lock.
+                if (time() - (int) @file_get_contents($lock) <= 20) {
+                    if ($gl) {
+                        flock($gl, LOCK_UN);
+                        fclose($gl);
+                    }
+                    tt_json(array('state' => 'connecting', 'trades' => array(), 'seq' => is_array($s) ? (int) $s['seq'] : 0));
                 }
                 $running = 0;
                 foreach ((array) glob($dir . '/*.json') as $f) {

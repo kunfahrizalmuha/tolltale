@@ -84,8 +84,11 @@ class Answer
      */
     public static function token($mint, $usd = 1000)
     {
-        $usd = is_numeric($usd) ? (float) $usd : 1000.0;
-        $usd = $usd >= 1 ? min(1000000.0, round($usd, 2)) : 1000.0;
+        $usd = is_numeric($usd) ? (float) $usd : null;
+        if ($usd === null || !is_finite($usd) || $usd < 1 || $usd > 1000000) {
+            throw new UpstreamError('Enter an amount from $1 to $1,000,000.');
+        }
+        $usd = round($usd, 2);
         $ov = Token::overview($mint);
         if (empty($ov['found'])) {
             throw new UpstreamError('No Solana token found at that address.');

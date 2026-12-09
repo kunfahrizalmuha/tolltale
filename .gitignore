@@ -10,3 +10,4 @@ tests/bot/*.txt
 tests/**/*.png
 package.json
 package-lock.json
+__pycache__/

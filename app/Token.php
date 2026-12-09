@@ -14,6 +14,10 @@ class Token
                 'pools' => array('/onchain/networks/solana/tokens/' . $mint . '/pools', array('include' => 'base_token,quote_token,dex', 'page' => 1), 180),
             ));
             if (empty($r['tok']['data'])) {
+                if (isset(CG::$errors['tok'])) {
+                    // A failed call (not a 404) must not be cached as "this token does not exist".
+                    throw new UpstreamError('CoinGecko did not answer for this token. Try again in a moment.');
+                }
                 return array('found' => false);
             }
             // Without the pools answer every token would look illiquid; fail loudly instead of caching that.

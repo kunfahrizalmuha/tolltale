@@ -4,6 +4,8 @@
 class CG
 {
     public static $errors = array();
+    /** Per request key: how long its answer stays of use on disk (twice its TTL, at least a day, as a stale fallback). */
+    private static $keep = array();
 
     public static function isPro()
     {
@@ -73,6 +75,8 @@ class CG
             $labels[$k] = Budget::label($s[0]);
             $url = self::url($s[0], isset($s[1]) ? $s[1] : array());
             $ttl = isset($s[2]) ? $s[2] : 60;
+            self::$keep[$k] = max(86400, 2 * (int) $ttl);
+            unset(self::$errors[$k]);
             $hit = Cache::get('cg:' . $url, $ttl);
             if ($hit !== null) {
                 $out[$k] = isset($hit['__missing']) ? null : $hit;
@@ -121,13 +125,13 @@ class CG
     private static function settle($k, $url, $status, $body)
     {
         if ($status === 404) {
-            Cache::put('cg:' . $url, array('__missing' => true));
+            Cache::put('cg:' . $url, array('__missing' => true), 86400);
             return null;
         }
         if ($status >= 200 && $status < 300) {
             $d = json_decode($body, true);
             if (is_array($d)) {
-                Cache::put('cg:' . $url, $d);
+                Cache::put('cg:' . $url, $d, isset(self::$keep[$k]) ? self::$keep[$k] : 86400);
                 return $d;
             }
         }

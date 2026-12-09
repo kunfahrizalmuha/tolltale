@@ -89,6 +89,15 @@ function tt_note_public_base()
     if (PHP_SAPI === 'cli' || PHP_SAPI === 'cli-server' || tt_env('APP_URL') !== '') {
         return;
     }
+    // Only a request that came through the site's own proxy (a tunnel on this machine, or the host's edge on
+    // 100.64.0.0/10) may name the public address: a client reaching the server directly can send any Host header, and
+    // this address becomes the Telegram webhook.
+    $remote = isset($_SERVER['REMOTE_ADDR']) ? (string) $_SERVER['REMOTE_ADDR'] : '';
+    $long = filter_var($remote, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4) ? ip2long($remote) : false;
+    $viaProxy = $remote === '::1' || ($long !== false && ((($long >> 24) & 255) === 127 || ($long & 0xFFC00000) === (ip2long('100.64.0.0') & 0xFFC00000)));
+    if (!$viaProxy) {
+        return;
+    }
     $host = tt_request_host();
     $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
         || (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https')
@@ -101,6 +110,13 @@ function tt_note_public_base()
     if (!is_file($f) || trim((string) file_get_contents($f)) !== $base) {
         @file_put_contents($f, $base, LOCK_EX);
     }
+}
+
+/** A link from upstream data, kept only when it is a plain http(s) address (never javascript: or data:). */
+function tt_http_url($u)
+{
+    $u = trim((string) $u);
+    return preg_match('#^https?://[^\s"\'<>`]{1,500}$#i', $u) ? $u : null;
 }
 
 function tt_log($msg)

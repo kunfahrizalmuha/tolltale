@@ -29,7 +29,7 @@
       return '<tr><td class="t-left">' + TT.when(r.ts) + (r.demo ? '<br><span class="chip chip-demo">demo</span>' : '') + '</td><td class="t-left"><span class="pair">' + TT.logo(r.mint, r.symbol, null, 20) + '<b>' + (r.side === 'buy' ? 'Buy ' : 'Sell ') + TT.esc(r.symbol) + '</b></span><br><span class="small muted">' + TT.amount(r.inAmount) + ' ' + TT.esc(inSym) + '</span></td>' +
         '<td>' + TT.amount(r.outExpected) + ' ' + TT.esc(outSym) + '</td><td>' + (r.outReceived == null ? '<span class="muted">n/a</span>' : TT.amount(r.outReceived) + ' ' + TT.esc(outSym)) + state + '</td>' +
         '<td>' + TT.pct(r.vsQuote, 2, true) + '</td><td class="toll">' + TT.pct(r.toll, 2) + '</td>' +
-        '<td class="t-left">' + (r.demo ? '<span class="muted small">test, not on chain</span>' : '<a class="mono small" href="https://solscan.io/tx/' + r.sig + '" target="_blank" rel="noopener">' + TT.short(r.sig) + '</a>') + '</td>' +
+        '<td class="t-left">' + (r.demo ? '<span class="muted small">test, not on chain</span>' : '<a class="mono small" href="https://solscan.io/tx/' + encodeURIComponent(r.sig) + '" target="_blank" rel="noopener">' + TT.esc(TT.short(r.sig)) + '</a>') + '</td>' +
         '<td><a class="btn btn-line btn-sm" href="' + TT.url('/token/' + r.mint) + '">Open</a></td></tr>';
     }).join('');
   }
@@ -40,7 +40,7 @@
     var rows = list.map(function (r) {
       return [new Date(r.ts * 1000).toISOString(), r.side, r.symbol, r.mint, r.inAmount, r.inMint, r.outExpected, r.outReceived, r.vsQuote, r.toll, r.sig].map(function (v) {
         var s = v == null ? '' : String(v);
-        if (/^[=+\-@\t\r]/.test(s) && !/^[+-]?\d/.test(s)) s = "'" + s; // =HYPERLINK(...) in a token name stays text
+        if (/^[=+\-@\t\r]/.test(s) && !/^[+-]?\d+(\.\d+)?(e[+-]?\d+)?%?$/i.test(s)) s = "'" + s; // =HYPERLINK(...) or +1+cmd|... stays text
         return v == null ? '' : '"' + s.replace(/"/g, '""') + '"';
       }).join(',');
     });

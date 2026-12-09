@@ -100,7 +100,9 @@ class Alerts
                 'link' => self::link('/token/' . $a['mint']));
         }
         if ($k === 'price') {
-            $px = isset($ctx['prices']) && array_key_exists($a['mint'], $ctx['prices']) ? $ctx['prices'] : Swap::prices(array($a['mint']));
+            // Only the round's batch prices count: a mint left out of it (past the cap, or in a batch that failed)
+            // waits for the next round instead of costing a call of its own.
+            $px = isset($ctx['prices']) ? $ctx['prices'] : Swap::prices(array($a['mint']));
             $p = isset($px[$a['mint']]) ? $px[$a['mint']] : null;
             if ($p === null) {
                 return null;

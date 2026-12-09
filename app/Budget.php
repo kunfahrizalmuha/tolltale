@@ -3,6 +3,12 @@
 
 class Budget
 {
+    /** Set by a feature that runs on its own (live tapes, Telegram alerts): its calls also count toward its daily share. */
+    public static $scope = null;
+
+    /** scope => array(setting, default daily calls) */
+    private static $scopes = array('live' => array('TT_LIVE_CALLS', 1000), 'alerts' => array('TT_ALERT_CALLS', 1500));
+
     private static function file()
     {
         return TT_DATA . '/usage-' . gmdate('Y-m-d') . '.json';
@@ -49,7 +55,7 @@ class Budget
         $f = self::file();
         $fp = @fopen($f, 'c+');
         if (!$fp) {
-            return;
+            throw new BudgetError('Tolltale cannot record its data use right now. Cached results still load; try a new lookup in a few minutes.');
         }
         flock($fp, LOCK_EX);
         $raw = stream_get_contents($fp);
@@ -63,6 +69,22 @@ class Budget
             fclose($fp);
             throw new BudgetError('Tolltale has used today\'s CoinGecko data budget. Cached results still load; new lookups resume at 00:00 UTC.');
         }
+        $sc = self::$scope;
+        if ($sc !== null && isset(self::$scopes[$sc])) {
+            $scap = max(10, (int) tt_env(self::$scopes[$sc][0], (string) self::$scopes[$sc][1]));
+            if (!isset($d['scope']) || !is_array($d['scope'])) {
+                $d['scope'] = array();
+            }
+            $used = isset($d['scope'][$sc]) ? (int) $d['scope'][$sc] : 0;
+            if ($used + $n > $scap) {
+                flock($fp, LOCK_UN);
+                fclose($fp);
+                throw new BudgetError($sc === 'live'
+                    ? 'Live tapes have used their share of today\'s CoinGecko budget. They resume at 00:00 UTC; every other page still works.'
+                    : 'Alerts have used their share of today\'s CoinGecko budget. Checks resume at 00:00 UTC.');
+            }
+            $d['scope'][$sc] = $used + $n;
+        }
         $d['calls'] = $calls + $n;
         if ($label !== null) {
             if (!isset($d['by']) || !is_array($d['by'])) {
@@ -72,7 +94,12 @@ class Budget
         }
         ftruncate($fp, 0);
         rewind($fp);
-        fwrite($fp, json_encode($d));
+        if (fwrite($fp, json_encode($d)) === false) {
+            // A full disk must not reset the count to zero: refuse instead.
+            flock($fp, LOCK_UN);
+            fclose($fp);
+            throw new BudgetError('Tolltale cannot record its data use right now. Cached results still load; try a new lookup in a few minutes.');
+        }
         fflush($fp);
         flock($fp, LOCK_UN);
         fclose($fp);

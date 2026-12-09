@@ -19,6 +19,16 @@ if (PHP_SAPI === 'cli-server') {
 }
 
 require __DIR__ . '/app/bootstrap.php';
+// Only the methods the site uses; every other one (PUT, DELETE, PATCH...) is refused instead of read as a GET.
+$verb = isset($_SERVER['REQUEST_METHOD']) ? strtoupper($_SERVER['REQUEST_METHOD']) : 'GET';
+if (!in_array($verb, array('GET', 'HEAD', 'POST', 'OPTIONS'), true)) {
+    header('Allow: GET, HEAD, POST, OPTIONS');
+    tt_json(array('error' => 'Method not allowed.'), 405);
+}
+// No request the site understands is bigger than a few kilobytes: refuse large bodies before anything reads them.
+if (isset($_SERVER['CONTENT_LENGTH']) && (int) $_SERVER['CONTENT_LENGTH'] > 262144) {
+    tt_json(array('error' => 'Request too large.'), 413);
+}
 // A parameter sent as an array (?q[]=x) reaches no code as an array: it becomes an empty string.
 foreach ($_GET as $k => $v) {
     if (is_array($v)) {

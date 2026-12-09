@@ -1,4 +1,6 @@
 Options -Indexes
+# No request the site understands is bigger than 256 KB, chunked or not.
+LimitRequestBody 262144
 DirectoryIndex index.php
 
 <IfModule mod_rewrite.c>

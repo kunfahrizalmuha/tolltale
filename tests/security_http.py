@@ -6,12 +6,14 @@ It pre-fills one made-up visitor's rate limit buckets in data/limits, which is w
 shares this data folder. The visitor is told apart by X-Forwarded-For, as behind Railway's proxy. Standard library only.
 """
 import hashlib
+import http.client
 import json
 import os
 import random
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 
 BASE = (os.environ.get('TT_BASE') or 'http://127.0.0.1:8117').rstrip('/')
@@ -94,6 +96,11 @@ def limits():
     code, _, _ = call('/api/live-poll/%s' % pool, headers={'X-Forwarded-For': VISITOR})
     rep(code == 429 and not os.path.exists(os.path.join(DATA, 'live', pool + '.json')), 'live tape refused past the visitor share, no collector started', str(code))
 
+    # ---------- Finding 23: Solana node reads count against the visitor ----------
+    fill('rpc', VISITOR, 600)
+    code, body, _ = call('/api/wallet/%s/lp' % addr(), headers={'X-Forwarded-For': VISITOR})
+    rep(code == 429 and 'Solana node' in body, 'a visitor past its share of Solana node reads is refused', '%d %s' % (code, body[:80]))
+
 
 if LIVE:
     print('live mode: the limit checks that pre-fill data/limits are skipped')
@@ -163,7 +170,52 @@ else:
     code, _, h = call('/learn', headers={'Accept': 'text/html', 'X-Forwarded-Proto': 'https'})
     rep('max-age' in {k.lower(): v for k, v in h.items()}.get('strict-transport-security', ''), 'HSTS sent once the visitor came over https')
 
-for b in ([] if LIVE else ['cg', 'jup', 'send', 'live']):
+# ---------- Finding 25: methods and request sizes ----------
+got = []
+for m in ('PUT', 'DELETE', 'PATCH'):
+    code, _, h = call('/api/health', method=m)
+    got.append('%s %d' % (m, code))
+rep(all(x.endswith('405') for x in got), 'PUT, DELETE and PATCH are refused, not answered as GET', ', '.join(got))
+code, _, _ = call('/mcp', b'{"jsonrpc":"2.0","id":1,"method":"tools/list","pad":"' + b'x' * 300000 + b'"}', headers={'X-Forwarded-For': OTHER})
+rep(code == 413, 'a 300 KB body is refused before it is read', str(code))
+u = urllib.parse.urlsplit(BASE)
+conn = (http.client.HTTPSConnection if u.scheme == 'https' else http.client.HTTPConnection)(u.hostname, u.port, timeout=60)
+try:
+    conn.putrequest('POST', (u.path or '') + '/mcp')
+    conn.putheader('Content-Type', 'application/json')
+    conn.putheader('Transfer-Encoding', 'chunked')
+    conn.endheaders()
+    chunk = b'x' * 65536
+    for _ in range(6):
+        conn.send(b'%x\r\n' % len(chunk) + chunk + b'\r\n')
+    conn.send(b'0\r\n\r\n')
+    code = conn.getresponse().status
+except (OSError, http.client.HTTPException) as e:
+    code = 'closed (%s)' % e.__class__.__name__
+rep(code == 413 or str(code).startswith('closed'), 'a 384 KB chunked body is refused too', str(code))
+
+# ---------- Findings 19 and 30: a request past the data is refused, not answered with a guess ----------
+code, body, _ = call('/api/wallet/%s/audit?page=999' % addr(), headers={'X-Forwarded-For': OTHER}, timeout=120)
+rep(code == 422, 'an audit page past the last one is refused (and not cached)', '%d %s' % (code, body[:90]))
+code, body, _ = call('/api/answer?q=JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN&usd=0.5', headers={'X-Forwarded-For': OTHER})
+rep(code == 422 and '$1' in body, 'an amount under $1 is refused with the range, not answered as $1,000', '%d %s' % (code, body[:90]))
+code, body, _ = call('/api/token/EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v/stop?usd=1000&stop=0.1', headers={'X-Forwarded-For': OTHER}, timeout=120)
+rep(code != 500, 'a stop check on USDC answers without a server error', '%d %s' % (code, body[:90]))
+
+# ---------- Finding 18: behind the host's proxy, a new forged X-Forwarded-For on every request still hits the limit ----------
+# Live only (it spends this machine's relay share for 10 minutes); a local copy without a proxy trusts that header by design.
+if LIVE:
+    codes = []
+    for i in range(45):
+        fake = '%d.%d.%d.%d' % (random.randint(11, 200), random.randint(1, 250), random.randint(1, 250), random.randint(1, 250))
+        code, _, _ = call('/api/tx/send', {'transaction': 'AAAA'}, headers={'X-Forwarded-For': fake, 'X-Real-IP': fake})
+        codes.append(code)
+        if code == 429:
+            break
+    rep(codes[-1] == 429 and len(codes) <= 41, 'the relay share holds with a new forged X-Forwarded-For and X-Real-IP on every call',
+        '429 after %d calls' % len(codes) if codes[-1] == 429 else 'never limited in %d calls' % len(codes))
+
+for b in ([] if LIVE else ['cg', 'jup', 'send', 'live', 'rpc']):
     try:
         os.remove(os.path.join(DATA, 'limits', '%s-%s.json' % (b, hashlib.md5(VISITOR.encode()).hexdigest())))
     except OSError:

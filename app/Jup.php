@@ -92,16 +92,50 @@ class Jup
      */
     public static function acquire($need, $deadline)
     {
-        Limit::take('jup', $need);
+        // The visitor needs room for the whole request, but only the slots granted below are counted against them,
+        // so a request split over two minutes is not charged twice.
+        Limit::room('jup', $need);
         $cap = max(10, (int) tt_env('JUPITER_RPM', '60'));
         if (PHP_SAPI === 'cli') {
             // Background jobs (warm, alerts) use at most 70% of each minute, so visitors always have the rest.
             $cap = max(5, (int) floor($cap * 0.7));
         }
         $file = TT_DATA . '/jupiter-window.json';
+        $parked = null;
+        try {
+            return self::grant($file, $need, $cap, $deadline, $parked);
+        } finally {
+            if ($parked) {
+                flock($parked, LOCK_UN);
+                fclose($parked);
+            }
+        }
+    }
+
+    /**
+     * A web request that waits for the next minute holds one of the server's few workers. At most six wait at once;
+     * the rest hear at once that Jupiter is busy, so a burst of requests cannot tie up the whole site.
+     */
+    private static function park()
+    {
+        for ($i = 0; $i < 6; $i++) {
+            $fp = @fopen(TT_DATA . '/jupiter-wait-' . $i . '.lock', 'c');
+            if ($fp && flock($fp, LOCK_EX | LOCK_NB)) {
+                return $fp;
+            }
+            if ($fp) {
+                fclose($fp);
+            }
+        }
+        return false;
+    }
+
+    private static function grant($file, $need, $cap, $deadline, &$parked)
+    {
         while (true) {
             $fp = @fopen($file, 'c+');
             if (!$fp) {
+                Limit::take('jup', $need);
                 return $need;
             }
             flock($fp, LOCK_EX);
@@ -120,11 +154,18 @@ class Jup
             flock($fp, LOCK_UN);
             fclose($fp);
             if ($take > 0) {
+                Limit::take('jup', $take);
                 return $take;
             }
             $wait = ($win + 1) * 60 - time() + 1;
             if (time() + $wait > $deadline) {
                 return 0;
+            }
+            if (PHP_SAPI !== 'cli' && $parked === null) {
+                $parked = self::park();
+                if ($parked === false) {
+                    return 0;
+                }
             }
             sleep($wait);
         }
@@ -171,7 +212,7 @@ class Jup
         $d = json_decode($body, true);
         if ($status >= 200 && $status < 300 && is_array($d) && isset($d['outAmount'])) {
             $r = array('ok' => true, 'q' => $d, 'at' => time());
-            Cache::put('jq:' . $url, $r);
+            Cache::put('jq:' . $url, $r, 600);
             return $r;
         }
         $msg = 'Jupiter could not quote this trade.';
@@ -184,7 +225,7 @@ class Jup
                 $msg = 'Jupiter: ' . (isset($d['error']) ? $d['error'] : $d['errorCode']);
             }
             $r = array('ok' => false, 'error' => $msg, 'code' => $d['errorCode']);
-            Cache::put('jq:' . $url, $r);
+            Cache::put('jq:' . $url, $r, 600);
             return $r;
         }
         if ($status === 429 || $status === 0) {

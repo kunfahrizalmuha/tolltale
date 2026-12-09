@@ -106,8 +106,36 @@ class Tg
     private static function save($name, $data)
     {
         $f = self::dir() . '/' . $name . '.json';
-        file_put_contents($f . '.tmp', json_encode($data), LOCK_EX);
-        @rename($f . '.tmp', $f);
+        // A temporary name of its own per write, so two writers never rename each other's half written file.
+        $tmp = $f . '.' . getmypid() . '.' . bin2hex(random_bytes(4)) . '.tmp';
+        if (@file_put_contents($tmp, json_encode($data), LOCK_EX) === false || !@rename($tmp, $f)) {
+            @unlink($tmp);
+        }
+    }
+
+    /**
+     * Reads, changes and saves one browser's alerts under a lock, so the alert round, the browser's sync and the bot's
+     * buttons never overwrite each other's changes. $fn gets the stored file (or null) and returns what to save, or
+     * null to leave it as it is.
+     */
+    private static function alter($code, $fn)
+    {
+        $lk = @fopen(self::dir() . '/alerts/' . $code . '.lock', 'c');
+        if ($lk) {
+            flock($lk, LOCK_EX);
+        }
+        try {
+            $new = $fn(self::load('alerts/' . $code, null));
+            if (is_array($new)) {
+                self::save('alerts/' . $code, $new);
+            }
+            return $new;
+        } finally {
+            if ($lk) {
+                flock($lk, LOCK_UN);
+                fclose($lk);
+            }
+        }
     }
 
     public static function validCode($c)
@@ -294,12 +322,14 @@ class Tg
             $links[$code] = array('chat' => $chat, 'name' => 'this chat', 'linked' => time(), 'bot' => true);
             self::save('links', $links);
         }
-        $f = self::load('alerts/' . $code, array('alerts' => array(), 'watch' => array()));
         $a['id'] = base_convert((string) time(), 10, 36) . substr(md5(json_encode($a) . mt_rand()), 0, 4);
         $a['srvHit'] = false;
-        $f['alerts'][] = $a;
-        $f['alerts'] = array_slice($f['alerts'], -50);
-        self::save('alerts/' . $code, $f);
+        self::alter($code, function ($f) use ($a) {
+            $f = $f ? $f : array('alerts' => array(), 'watch' => array());
+            $f['alerts'][] = $a;
+            $f['alerts'] = array_slice($f['alerts'], -50);
+            return $f;
+        });
         return $a;
     }
 
@@ -311,9 +341,13 @@ class Tg
     public static function delChatAlert($chat, $id)
     {
         $code = self::chatCode($chat);
-        $f = self::load('alerts/' . $code, array('alerts' => array(), 'watch' => array()));
-        $f['alerts'] = array_values(array_filter($f['alerts'], function ($a) use ($id) { return $a['id'] !== $id; }));
-        self::save('alerts/' . $code, $f);
+        self::alter($code, function ($f) use ($id) {
+            if (!$f || !isset($f['alerts'])) {
+                return null;
+            }
+            $f['alerts'] = array_values(array_filter($f['alerts'], function ($a) use ($id) { return $a['id'] !== $id; }));
+            return $f;
+        });
     }
 
     /** Codes of browsers linked to this chat (alerts set in the bot not included). */
@@ -386,18 +420,19 @@ class Tg
             if (strpos($code, $pre) !== 0) {
                 continue;
             }
-            $f = self::load('alerts/' . $code, null);
-            if (!$f) {
-                continue;
-            }
-            foreach (array('alerts', 'watch') as $g) {
-                foreach ($f[$g] as $i => $a) {
-                    if (self::muteKey($code, $a) === $pre . ':' . $h) {
-                        $f[$g][$i]['muted'] = true;
-                        self::save('alerts/' . $code, $f);
-                        return true;
+            $done = self::alter($code, function ($f) use ($code, $pre, $h) {
+                foreach (array('alerts', 'watch') as $g) {
+                    foreach ($f && isset($f[$g]) ? $f[$g] : array() as $i => $a) {
+                        if (self::muteKey($code, $a) === $pre . ':' . $h) {
+                            $f[$g][$i]['muted'] = true;
+                            return $f;
+                        }
                     }
                 }
+                return null;
+            });
+            if ($done !== null) {
+                return true;
             }
         }
         return false;
@@ -455,7 +490,7 @@ class Tg
     /** An alert a browser may sync: a known kind with the fields that kind needs, addresses and numbers checked. */
     private static function validAlert($a)
     {
-        if (!is_array($a) || !isset($a['id'], $a['kind']) || !is_scalar($a['id']) || strlen((string) $a['id']) > 40) {
+        if (!is_array($a) || !isset($a['id'], $a['kind']) || !is_scalar($a['id']) || strlen((string) $a['id']) > 40 || !is_string($a['kind'])) {
             return false;
         }
         $num = function ($k) use ($a) {
@@ -486,38 +521,50 @@ class Tg
         if (!self::status($code)) {
             return array('linked' => false);
         }
-        $old = self::load('alerts/' . $code, array('alerts' => array(), 'watch' => array()));
-        $was = array();
-        foreach ($old['alerts'] as $a) {
-            $was['a' . $a['id']] = $a;
-        }
-        foreach ($old['watch'] as $w) {
-            $was['w' . $w['mint']] = $w;
-        }
-        $keep = array('id', 'kind', 'coin', 'dir', 'level', 'mint', 'symbol', 'usd', 'wallet', 'out', 'amount', 'alert');
-        $clean = function ($x, $k) use ($keep, $was) {
-            $o = array_intersect_key(is_array($x) ? $x : array(), array_flip($keep));
-            $o['srvHit'] = isset($was[$k]) ? !empty($was[$k]['srvHit']) : !empty($x['hit']);
-            if (!empty($was[$k]['muted'])) {
-                $o['muted'] = true;
+        $n = 0;
+        self::alter($code, function ($old) use ($alerts, $watch, &$n) {
+            $old = $old ? $old : array('alerts' => array(), 'watch' => array());
+            $was = array();
+            foreach ($old['alerts'] as $a) {
+                $was['a' . $a['id']] = $a;
             }
-            return $o;
-        };
-        $a2 = array();
-        foreach (is_array($alerts) ? $alerts : array() as $a) {
-            if (count($a2) < 30 && self::validAlert($a)) {
-                $a2[] = $clean($a, 'a' . $a['id']);
+            foreach ($old['watch'] as $w) {
+                $was['w' . $w['mint']] = $w;
             }
-        }
-        $w2 = array();
-        foreach (is_array($watch) ? $watch : array() as $w) {
-            if (count($w2) < 30 && is_array($w) && isset($w['mint'], $w['alert'], $w['amount']) && tt_is_address((string) $w['mint'])
-                && is_numeric($w['alert']) && $w['alert'] > 0 && is_numeric($w['amount']) && $w['amount'] > 0) {
-                $w2[] = $clean($w, 'w' . $w['mint']);
+            $keep = array('id', 'kind', 'coin', 'dir', 'level', 'mint', 'symbol', 'usd', 'wallet', 'out', 'amount', 'alert');
+            $clean = function ($x, $k) use ($keep, $was) {
+                $o = array_intersect_key(is_array($x) ? $x : array(), array_flip($keep));
+                foreach ($o as $f => $v) {
+                    // Plain values only, and short: the symbol is shown in Telegram messages.
+                    if (!is_scalar($v)) {
+                        unset($o[$f]);
+                    } elseif (is_string($v)) {
+                        $o[$f] = mb_substr($v, 0, $f === 'symbol' ? 24 : 64);
+                    }
+                }
+                $o['srvHit'] = isset($was[$k]) ? !empty($was[$k]['srvHit']) : !empty($x['hit']);
+                if (!empty($was[$k]['muted'])) {
+                    $o['muted'] = true;
+                }
+                return $o;
+            };
+            $a2 = array();
+            foreach (is_array($alerts) ? $alerts : array() as $a) {
+                if (count($a2) < 30 && self::validAlert($a)) {
+                    $a2[] = $clean($a, 'a' . $a['id']);
+                }
             }
-        }
-        self::save('alerts/' . $code, array('alerts' => $a2, 'watch' => $w2, 'updated' => time()));
-        return array('linked' => true, 'alerts' => count($a2) + count($w2));
+            $w2 = array();
+            foreach (is_array($watch) ? $watch : array() as $w) {
+                if (count($w2) < 30 && is_array($w) && isset($w['mint'], $w['alert'], $w['amount']) && tt_is_address((string) $w['mint'])
+                    && is_numeric($w['alert']) && $w['alert'] > 0 && is_numeric($w['amount']) && $w['amount'] > 0) {
+                    $w2[] = $clean($w, 'w' . $w['mint']);
+                }
+            }
+            $n = count($a2) + count($w2);
+            return array('alerts' => $a2, 'watch' => $w2, 'updated' => time());
+        });
+        return array('linked' => true, 'alerts' => $n);
     }
 
     public static function unlink($code)
@@ -564,6 +611,8 @@ class Tg
     public static function run()
     {
         $out = array('browsers' => 0, 'checked' => 0, 'sent' => 0, 'errors' => 0);
+        $scope = Budget::$scope;
+        Budget::$scope = 'alerts';
         try {
             self::ensureHook();
         } catch (Exception $e) {
@@ -577,20 +626,25 @@ class Tg
         }
         $ctx = array();
         $chats = self::load('chats', array());
-        // Every price alert of every browser is priced in batches of 30 mints, one CoinGecko call per batch.
+        // Price alerts are priced in batches of 30 mints, one CoinGecko call per batch, at most 90 mints a round (the
+        // ones the most alerts watch first, so made-up mints cannot crowd real ones out or run up the bill), and a
+        // price is fetched again once it is four minutes old.
         $mints = array();
         foreach (self::load('links', array()) as $code => $l) {
             $f = self::load('alerts/' . $code, null);
             foreach ($f && isset($f['alerts']) ? $f['alerts'] : array() as $a) {
                 if (isset($a['kind'], $a['mint']) && $a['kind'] === 'price' && empty($a['muted']) && tt_is_address((string) $a['mint'])) {
-                    $mints[$a['mint']] = true;
+                    $mints[$a['mint']] = (isset($mints[$a['mint']]) ? $mints[$a['mint']] : 0) + 1;
                 }
             }
         }
+        uksort($mints, function ($x, $y) use ($mints) {
+            return $mints[$y] - $mints[$x] ?: strcmp($x, $y);
+        });
         $ctx['prices'] = array();
-        foreach (array_chunk(array_slice(array_keys($mints), 0, 300), 30) as $chunk) {
+        foreach (array_chunk(array_slice(array_keys($mints), 0, 90), 30) as $chunk) {
             try {
-                $ctx['prices'] += Swap::prices($chunk);
+                $ctx['prices'] += Swap::prices($chunk, 240);
             } catch (Exception $e) {
                 $out['errors']++;
             }
@@ -639,8 +693,28 @@ class Tg
                 unset($a);
             }
             if ($changed) {
-                $f['checked'] = time();
-                self::save('alerts/' . $code, $f);
+                // The rules may have changed while the checks ran: write back only the hit flags, onto what is stored.
+                $hits = array();
+                foreach (array('alerts', 'watch') as $g) {
+                    foreach ($f[$g] as $a) {
+                        $hits[$g . ':' . ($g === 'watch' ? (isset($a['mint']) ? $a['mint'] : '') : (isset($a['id']) ? $a['id'] : ''))] = !empty($a['srvHit']);
+                    }
+                }
+                self::alter($code, function ($cur) use ($hits) {
+                    if (!$cur) {
+                        return null;
+                    }
+                    foreach (array('alerts', 'watch') as $g) {
+                        foreach (isset($cur[$g]) ? $cur[$g] : array() as $i => $a) {
+                            $k = $g . ':' . ($g === 'watch' ? (isset($a['mint']) ? $a['mint'] : '') : (isset($a['id']) ? $a['id'] : ''));
+                            if (isset($hits[$k])) {
+                                $cur[$g][$i]['srvHit'] = $hits[$k];
+                            }
+                        }
+                    }
+                    $cur['checked'] = time();
+                    return $cur;
+                });
             }
         }
         // Paper bots on the bot's demo accounts trade on new 4 hour candles; each trade is reported in its chat.
@@ -658,6 +732,7 @@ class Tg
         } catch (Exception $e) {
             tt_log('telegram paper bots failed: ' . $e->getMessage());
         }
+        Budget::$scope = $scope;
         return $out;
     }
 }

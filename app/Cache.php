@@ -1,5 +1,7 @@
 <?php
-// File cache with freshness and stale fallback. Values are JSON encoded.
+// File cache with freshness and stale fallback. Values are JSON encoded. Each file's modification time is set to
+// when the entry stops being useful (its TTL or its stale window), so prune() can delete every expired file without
+// reading it: a quote kept for 40 seconds no longer sits on the disk for weeks.
 
 class Cache
 {
@@ -51,8 +53,19 @@ class Cache
         }
     }
 
-    public static function put($key, $value)
+    /** True while the data folder has room; below 32 MB free, the cache stops writing so counters and state still fit. */
+    public static function roomy()
     {
+        $free = @disk_free_space(TT_DATA);
+        return $free === false || $free > 32 * 1048576;
+    }
+
+    /** Stores a value; $keep is how many seconds it can still be of use (fresh or as a stale fallback). */
+    public static function put($key, $value, $keep = 86400)
+    {
+        if (!self::roomy()) {
+            return;
+        }
         $f = self::file($key);
         $tmp = $f . '.' . getmypid() . '.tmp';
         $json = json_encode(array('t' => time(), 'v' => $value), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRESERVE_ZERO_FRACTION);
@@ -61,24 +74,45 @@ class Cache
                 @copy($tmp, $f);
                 @unlink($tmp);
             }
+            @touch($f, time() + max(60, (int) $keep));
         }
     }
 
     /**
-     * Deletes empty lock files older than an hour and cache entries untouched for 35 days (longer than any TTL), so random
-     * lookups cannot fill the disk over time. Run by the warm job. Returns the number of files removed.
+     * Deletes expired entries (modification time in the past), lock files left for six hours, stray temporary files,
+     * share cards older than a day, finished live tapes and spent rate limit buckets, and keeps the app log under
+     * 5 MB. Run by the warm job every 10 minutes. Returns the number of files removed.
      */
     public static function prune()
     {
+        clearstatcache();
         $n = 0;
         $now = time();
         foreach ((array) glob(TT_DATA . '/cache/*', GLOB_ONLYDIR) as $dir) {
             foreach ((array) glob($dir . '/*') as $f) {
-                $age = $now - (int) @filemtime($f);
-                // Lock files are the empty ones (Cache::remember opens them only to hold a lock).
-                if (($age > 3600 && (int) @filesize($f) === 0) || $age > 35 * 86400) {
+                $mt = (int) @filemtime($f);
+                // Lock files are the empty ones (Cache::remember opens them only to hold a lock); an entry's mtime is
+                // its expiry; a .tmp file is a write that never finished.
+                $empty = (int) @filesize($f) === 0;
+                $tmp = substr($f, -4) === '.tmp';
+                if (($empty && $now - $mt > 21600) || ($tmp && $now - $mt > 3600) || (!$empty && !$tmp && $mt < $now)) {
                     $n += @unlink($f) ? 1 : 0;
                 }
+            }
+        }
+        foreach ((array) glob(TT_DATA . '/og/*.png') as $f) {
+            if ($now - (int) @filemtime($f) > 86400) {
+                $n += @unlink($f) ? 1 : 0;
+            }
+        }
+        $log = TT_DATA . '/app.log';
+        if (is_file($log) && @filesize($log) > 5 * 1048576) {
+            $fp = @fopen($log, 'r');
+            if ($fp) {
+                fseek($fp, -1048576, SEEK_END);
+                $tail = stream_get_contents($fp);
+                fclose($fp);
+                @file_put_contents($log, substr($tail, (int) strpos($tail, "\n") + 1), LOCK_EX);
             }
         }
         foreach ((array) glob(TT_DATA . '/live/*.json*') as $f) {
@@ -120,7 +154,7 @@ class Cache
         }
         try {
             $v = call_user_func($fn);
-            self::put($key, $v);
+            self::put($key, $v, max($ttl, $staleMax) + 600);
             return $v;
         } catch (Exception $e) {
             if ($d !== null && (time() - $d['t']) < $staleMax) {

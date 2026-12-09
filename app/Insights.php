@@ -210,12 +210,12 @@ class Insights
             $d = CG::get('/onchain/networks/solana/tokens/multi/' . implode(',', $chunk), array(), 86400);
             $found = array();
             foreach (($d && isset($d['data']) ? $d['data'] : array()) as $t) {
-                $u = isset($t['attributes']['image_url']) ? (string) $t['attributes']['image_url'] : '';
+                $u = isset($t['attributes']['image_url']) ? (string) tt_http_url($t['attributes']['image_url']) : '';
                 $found[$t['attributes']['address']] = ($u !== '' && strpos($u, 'missing') === false) ? $u : '';
             }
             foreach ($chunk as $m) {
                 $v = isset($found[$m]) ? $found[$m] : '';
-                Cache::put('logo:' . $m, $v);
+                Cache::put('logo:' . $m, $v, 8 * 86400);
                 $out[$m] = $v === '' ? null : $v;
             }
         }

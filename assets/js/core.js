@@ -1153,13 +1153,15 @@
     if (u) return '<img class="logo" src="' + TT.esc(u) + '" alt="" width="' + size + '" height="' + size + '" loading="lazy" decoding="async" data-sym="' + TT.esc(sym) + '" data-mint="' + TT.esc(mint || '') + '" onerror="TT.logoFailed(this)">';
     return TT.monogram(sym, mint, size, mint && logoCache[mint] !== null);
   };
+  /** A link from upstream data, kept only when it is a plain http(s) address (never javascript: or data:). */
+  TT.httpUrl = function (u) { return typeof u === 'string' && /^https?:\/\/[^\s"'<>`]{1,500}$/i.test(u.trim()) ? u.trim() : null; };
   TT.logoFailed = function (img) {
     img.replaceWith(TT.monogramEl(img.getAttribute('data-sym') || '?', img.getAttribute('data-mint') || '', +img.getAttribute('width') || 26));
   };
   function hue(s) { var h = 0; for (var i = 0; i < (s || '').length; i++) h = (h * 31 + s.charCodeAt(i)) % 360; return h; }
   TT.monogram = function (sym, mint, size, pending) {
     var t = String(sym || '?').replace(/[^A-Za-z0-9]/g, '').slice(0, 2).toUpperCase() || '?';
-    return '<span class="logo mono" style="--h:' + hue(mint || sym) + ';width:' + size + 'px;height:' + size + 'px;font-size:' + Math.round(size * 0.38) + 'px"' + (pending && mint ? ' data-logo="' + mint + '"' : '') + ' aria-hidden="true">' + TT.esc(t) + '</span>';
+    return '<span class="logo mono" style="--h:' + hue(mint || sym) + ';width:' + size + 'px;height:' + size + 'px;font-size:' + Math.round(size * 0.38) + 'px"' + (pending && mint ? ' data-logo=\"' + TT.esc(mint) + '\"' : '') + ' aria-hidden="true">' + TT.esc(t) + '</span>';
   };
   TT.monogramEl = function (sym, mint, size) {
     var d = document.createElement('span');

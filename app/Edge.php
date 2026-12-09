@@ -253,6 +253,7 @@ class Edge
     public static function riskFit($positions)
     {
         $u = function ($p) { return isset($p['usd']) ? (float) $p['usd'] : 0.0; };
+        $positions = array_slice(array_values(array_filter((array) $positions, 'is_array')), 0, 50);
         usort($positions, function ($a, $b) use ($u) { return $u($b) <=> $u($a); });
         for ($k = count($positions); $k >= 1; $k--) {
             try {
@@ -273,7 +274,10 @@ class Edge
     {
         // Each position as dollars, or as a token amount valued at the live price.
         $raw = array();
-        foreach ((array) $positions as $p) {
+        foreach (array_slice((array) $positions, 0, 50) as $p) {
+            if (!is_array($p)) {
+                continue;
+            }
             $m = isset($p['mint']) ? (string) $p['mint'] : '';
             $usd = isset($p['usd']) ? (float) $p['usd'] : 0;
             $amt = isset($p['amount']) ? (float) $p['amount'] : 0;
@@ -491,8 +495,9 @@ class Edge
                 $avg = tt_num($t['average_buy_price_usd']);
                 $cost = ($avg !== null && $avg > 0 && !empty($x['balance'])) ? (float) $x['balance'] * $avg : null;
                 $u = $cost !== null ? $x['valueUsd'] - $cost : null;
-                $quoted = $x['exitUsd'] !== null && $x['status'] === 'quoted';
-                $toll = $quoted ? max(0.0, $x['valueUsd'] - $x['exitUsd']) : ($x['status'] === 'cash' ? 0.0 : null);
+                $exit = isset($x['exitUsd']) ? $x['exitUsd'] : null;
+                $quoted = $exit !== null && $x['status'] === 'quoted';
+                $toll = $quoted ? max(0.0, $x['valueUsd'] - $exit) : ($x['status'] === 'cash' ? 0.0 : null);
                 $after = ($u !== null && $toll !== null) ? $u - $toll : null;
                 // Totals over the same holdings on every line, so paper minus toll equals exit PnL.
                 if ($after !== null) {

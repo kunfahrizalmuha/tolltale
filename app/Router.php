@@ -538,7 +538,7 @@ class Router
             }
         }
         if ($path === '/api/logos') {
-            $ms = isset($_GET['m']) ? explode(',', (string) $_GET['m']) : array();
+            $ms = isset($_GET['m']) ? explode(',', (string) $_GET['m'], 61) : array();
             tt_json(Insights::logos($ms), 200, 86400);
         }
         if ($path === '/api/plan/order' && $method === 'POST') {
@@ -602,7 +602,14 @@ class Router
                 tt_json(Wallet::tradesSummary($addr, $days));
             } elseif ($m[2] === 'audit') {
                 @set_time_limit(90);
-                tt_json(Wallet::audit($addr, $days, isset($_GET['page']) ? (int) $_GET['page'] : 1));
+                try {
+                    tt_json(Wallet::audit($addr, $days, isset($_GET['page']) ? (int) $_GET['page'] : 1));
+                } catch (UpstreamError $e) {
+                    if ($e->status !== 422) {
+                        throw $e;
+                    }
+                    tt_json(array('error' => $e->getMessage()), 422);
+                }
             } else {
                 $d = CG::get('/onchain/wallets/' . $addr . '/pnl', array('networks' => 'solana', 'per_page' => 10), 900);
                 tt_json(array('pnl' => $d ? tt_get($d, 'data.attributes') : null));

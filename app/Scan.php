@@ -316,10 +316,10 @@ class Scan
             'coingeckoId' => $tk['coingeckoId'],
             'categories' => isset($ia['categories']) ? array_slice($ia['categories'], 0, 3) : array(),
             'socials' => array(
-                'x' => !empty($ia['twitter_handle']) ? 'https://x.com/' . ltrim($ia['twitter_handle'], '@') : null,
+                'x' => !empty($ia['twitter_handle']) && preg_match('/^@?[A-Za-z0-9_]{1,30}$/', $ia['twitter_handle']) ? 'https://x.com/' . ltrim($ia['twitter_handle'], '@') : null,
                 'telegram' => !empty($ia['telegram_handle']) ? 'https://t.me/' . ltrim($ia['telegram_handle'], '@') : null,
-                'website' => !empty($ia['websites'][0]) ? $ia['websites'][0] : null,
-                'discord' => !empty($ia['discord_url']) ? $ia['discord_url'] : null,
+                'website' => !empty($ia['websites'][0]) ? tt_http_url($ia['websites'][0]) : null,
+                'discord' => !empty($ia['discord_url']) ? tt_http_url($ia['discord_url']) : null,
             ),
             'notes' => $notes,
             'updated' => time(),

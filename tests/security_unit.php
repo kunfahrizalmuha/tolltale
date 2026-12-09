@@ -34,7 +34,22 @@ check(Limit::ip() === '203.0.113.9', 'private hops added by inner proxies are sk
 $_SERVER['REMOTE_ADDR'] = '198.51.100.4';
 $_SERVER['HTTP_X_FORWARDED_FOR'] = '1.2.3.4';
 check(Limit::ip() === '198.51.100.4', 'a direct public client is its own address; its header is ignored', Limit::ip());
-unset($_SERVER['HTTP_X_FORWARDED_FOR'], $_SERVER['REMOTE_ADDR']);
+// Railway, as seen on the live site: the container is reached from 100.64.0.0/10, the edge sets X-Real-IP to the
+// visitor and appends its own public address to X-Forwarded-For, and drops whatever the client sent in either.
+check(Limit::isPrivate('100.64.3.7') && Limit::isPrivate('100.127.255.1') && !Limit::isPrivate('100.128.0.1'), 'the 100.64.0.0/10 proxy range counts as internal');
+putenv('TT_CLIENT_IP_HEADER=X-Real-IP');
+$_SERVER['REMOTE_ADDR'] = '100.64.12.9';
+$_SERVER['HTTP_X_REAL_IP'] = '203.0.113.77';
+$_SERVER['HTTP_X_FORWARDED_FOR'] = '203.0.113.77, 152.233.10.20';
+check(Limit::ip() === '203.0.113.77', 'behind Railway the visitor is the X-Real-IP its edge set, not the edge or the proxy', Limit::ip());
+$_SERVER['REMOTE_ADDR'] = '198.51.100.4';
+$_SERVER['HTTP_X_REAL_IP'] = '6.6.6.6';
+check(Limit::ip() === '198.51.100.4', 'a client reaching the server directly cannot name itself with X-Real-IP', Limit::ip());
+putenv('TT_CLIENT_IP_HEADER=X-Evil: 1');
+$_SERVER['REMOTE_ADDR'] = '100.64.12.9';
+check(Limit::ip() !== '6.6.6.6', 'a malformed header setting is ignored', Limit::ip());
+putenv('TT_CLIENT_IP_HEADER');
+unset($_SERVER['HTTP_X_FORWARDED_FOR'], $_SERVER['HTTP_X_REAL_IP'], $_SERVER['REMOTE_ADDR']);
 
 // ---------- Finding 4: links and the webhook never come from X-Forwarded-Host ----------
 $_SERVER['HTTP_HOST'] = 'tolltale.test';
@@ -89,18 +104,77 @@ $dir = TT_DATA . '/cache/zz';
 @mkdir($dir, 0775, true);
 $oldLock = $dir . '/' . md5('unit-lock') . '.json';
 $fresh = $dir . '/' . md5('unit-fresh') . '.json';
+$expired = $dir . '/' . md5('unit-expired') . '.json';
 file_put_contents($oldLock, '');
-touch($oldLock, time() - 7200);
+touch($oldLock, time() - 25000);
 file_put_contents($fresh, '{"t":1,"v":1}');
+touch($fresh, time() + 600);
+file_put_contents($expired, '{"t":1,"v":1}');
+touch($expired, time() - 5);
 Cache::prune();
-check(!is_file($oldLock), 'an empty lock file older than an hour is removed');
-check(is_file($fresh), 'a recent cache entry is kept');
+check(!is_file($oldLock), 'an empty lock file older than six hours is removed');
+check(is_file($fresh), 'an entry that is still of use is kept');
+check(!is_file($expired), 'an entry past its expiry is removed');
 @unlink($fresh);
 @rmdir($dir);
+
+// ---------- Finding 19: every cache entry carries its expiry, so the disk no longer fills ----------
+$cf = priv('Cache', 'file')->invoke(null, 'unit:expiry');
+Cache::put('unit:expiry', 1, 120);
+clearstatcache();
+check(is_file($cf) && filemtime($cf) > time() + 60 && filemtime($cf) <= time() + 121, 'a stored entry\'s file time is its expiry', (string) (filemtime($cf) - time()) . 's ahead');
+check(Cache::get('unit:expiry', 60) === 1, 'freshness still comes from the stored time, not the file time');
+touch($cf, time() - 1);
+Cache::prune();
+check(!is_file($cf), 'the cleanup deletes it once that time has passed');
 
 // ---------- Finding 1: limits apply to web requests only, and the background jobs keep a reserve ----------
 check(Limit::web() === false, 'the CLI (warm job, alerts, this test) is never rate limited');
 check(Budget::reserve() > 0 && Budget::reserve() < Budget::cap(), 'web traffic leaves a reserve of the daily CoinGecko cap', Budget::reserve() . ' of ' . Budget::cap());
+
+// ---------- Finding 18: one bucket per visitor network, and X-Forwarded-For is never trusted by name ----------
+putenv('TT_CLIENT_IP_HEADER=X-Real-IP');
+$_SERVER['REMOTE_ADDR'] = '100.64.12.9';
+$_SERVER['HTTP_X_REAL_IP'] = '2001:db8:abcd:12:1::5';
+$b1 = Limit::bucket();
+$_SERVER['HTTP_X_REAL_IP'] = '2001:db8:abcd:12:ffff:1:2:9';
+check($b1 === Limit::bucket(), 'two addresses in one IPv6 /64 share one bucket', $b1);
+$_SERVER['HTTP_X_REAL_IP'] = '2001:db8:abcd:13::5';
+check($b1 !== Limit::bucket(), 'the next /64 is another bucket', Limit::bucket());
+$_SERVER['HTTP_X_REAL_IP'] = '::ffff:203.0.113.5';
+check(Limit::bucket() === '203.0.113.5', 'an IPv4 address written as IPv6 is the same visitor', Limit::bucket());
+check(Limit::isPrivate('::ffff:10.1.2.3') && Limit::isPrivate('::ffff:100.64.0.1'), 'a private IPv4 address written as IPv6 stays internal');
+unset($_SERVER['HTTP_X_REAL_IP']);
+putenv('TT_CLIENT_IP_HEADER=X-Forwarded-For');
+$_SERVER['HTTP_X_FORWARDED_FOR'] = '6.6.6.6, 203.0.113.9';
+check(Limit::ip() === '203.0.113.9', 'X-Forwarded-For cannot be named as the trusted header: its first entry is the client\'s', Limit::ip());
+putenv('TT_CLIENT_IP_HEADER');
+unset($_SERVER['HTTP_X_FORWARDED_FOR'], $_SERVER['REMOTE_ADDR']);
+
+// ---------- Finding 21: an alert round prices only what it fetched, and a live tape or alert round has a share ----------
+$ctx = array('prices' => array());
+check(Alerts::check(array('kind' => 'price', 'mint' => 'JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN', 'dir' => 'above', 'level' => 1), $ctx) === null,
+    'a price alert whose mint was left out of the round makes no call of its own');
+putenv('TT_LIVE_CALLS=10');
+Budget::$scope = 'live';
+$refused = false;
+try {
+    Budget::take(11, 'unit scope probe');
+} catch (BudgetError $e) {
+    $refused = strpos($e->getMessage(), 'Live tapes') === 0;
+}
+Budget::$scope = null;
+putenv('TT_LIVE_CALLS');
+check($refused, 'live tapes stop at their own daily share of the CoinGecko budget');
+$va = priv('Tg', 'validAlert');
+check($va->invoke(null, array('id' => 'x1', 'kind' => true, 'mint' => 'JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN', 'dir' => 'above', 'level' => 1)) === false
+    && $va->invoke(null, array('id' => 'x1', 'kind' => 'price', 'mint' => 'JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN', 'dir' => 'above', 'level' => 1)) === true,
+    'an alert kind must be a word: JSON true no longer passes as a price alert');
+
+// ---------- Finding 26: links from upstream data are plain http(s) or nothing ----------
+check(tt_http_url('javascript:alert(1)') === null && tt_http_url('data:text/html,x') === null && tt_http_url('JaVaScRiPt:alert(1)') === null
+    && tt_http_url('https://x.example/"onmouseover=1') === null && tt_http_url(' https://ok.example/a?b=1 ') === 'https://ok.example/a?b=1',
+    'a website or Discord link is kept only when it is a plain http(s) address');
 
 echo "\nSECURITY UNIT TOTAL PASS $pass, FAIL $fail\n";
 exit($fail ? 1 : 0);

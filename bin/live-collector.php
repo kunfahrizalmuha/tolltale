@@ -17,6 +17,13 @@ if (!is_dir($dir)) {
     @mkdir($dir, 0775, true);
 }
 $file = $dir . '/' . $pool . '.json';
+// One collector per pool: a second one started in a race exits at once instead of opening a second socket.
+$run = @fopen($file . '.run', 'c');
+if (!$run || !flock($run, LOCK_EX | LOCK_NB)) {
+    exit(0);
+}
+@touch($file . '.run');
+Budget::$scope = 'live';
 $state = array('pool' => $pool, 'state' => 'connecting', 'started' => time(), 'beat' => time(), 'seq' => 0, 'trades' => array(), 'message' => null);
 $save = function () use (&$state, $file) {
     $state['beat'] = time();

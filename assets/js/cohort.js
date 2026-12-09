@@ -28,7 +28,7 @@
       if (!d.trades.length) { out.innerHTML = '<p class="muted">No pool in this window met the rule. Lower the volume threshold or pick another window.</p>'; return; }
       out.innerHTML = '<div class="table-wrap"><table class="data"><thead><tr><th class="t-left">Pool</th><th>Traded in first ' + p.entryH + 'h</th><th class="hide-sm">Before costs</th><th>After costs</th><th class="hide-sm">Status at exit</th><th class="hide-md">Liquidity now</th></tr></thead><tbody>' +
         d.trades.map(function (t) {
-          return '<tr><td class="t-left"><a href="https://www.geckoterminal.com/solana/pools/' + t.pool + '" target="_blank" rel="noopener">' + TT.esc(t.name) + '</a><br><span class="small muted">' + TT.when(t.created) + '</span></td>' +
+          return '<tr><td class="t-left"><a href="https://www.geckoterminal.com/solana/pools/' + encodeURIComponent(t.pool) + '\" target="_blank" rel="noopener">' + TT.esc(t.name) + '</a><br><span class="small muted">' + TT.when(t.created) + '</span></td>' +
             '<td>' + TT.usd(t.volFirst, { compact: true }) + '</td><td class="hide-sm ' + TT.signCls(t.gross) + '">' + TT.pct(t.gross, 1, true) + '</td><td class="' + TT.signCls(t.net) + '"><b>' + TT.pct(t.net, 1, true) + '</b></td>' +
             '<td class="hide-sm">' + (t.dead ? '<span class="chip chip-fail">dead, no buyers</span>' : '<span class="chip chip-ok">still trading</span>') + '</td><td class="hide-md">' + TT.usd(t.reserveNow, { compact: true }) + '</td></tr>';
         }).join('') + '</tbody></table></div>' +

@@ -15,7 +15,7 @@
         ['Connected with', TT.esc(w.w.name)],
         ['Address', '<span class="mono small">' + TT.esc(TT.short(w.address)) + '</span> <button class="link-btn inline small" type="button" data-pcopy>Copy</button>'],
         ['Balance', '<span data-pbal><i class="sk"></i></span>']
-      ]) + '<div class="acts"><a class="btn btn-line" href="' + TT.url('/wallet/' + w.address) + '">Audit my trades</a><a class="btn btn-line" href="https://solscan.io/account/' + w.address + '" target="_blank" rel="noopener">Solscan</a><button class="btn btn-line" type="button" data-pdisc>Disconnect</button></div>';
+      ]) + '<div class="acts"><a class="btn btn-line" href="' + TT.url('/wallet/' + encodeURIComponent(w.address)) + '">Audit my trades</a><a class="btn btn-line" href="https://solscan.io/account/' + encodeURIComponent(w.address) + '\" target="_blank" rel="noopener">Solscan</a><button class="btn btn-line" type="button" data-pdisc>Disconnect</button></div>';
     } else {
       html += '<p class="muted">No wallet connected. Create one in this browser in one click, connect Phantom, Solflare or Backpack, or practise first with the demo account.</p>' +
         '<div class="acts">' + (rec ? '<button class="btn btn-toll" type="button" data-puse>Use my Tolltale wallet</button>' : '<button class="btn btn-toll" type="button" data-pcreate>Create a new wallet</button>') +
