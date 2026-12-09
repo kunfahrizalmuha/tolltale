@@ -654,7 +654,12 @@ class Router
             Board::get();
             Funding::desk();
             Stocks::desk();
-            tt_json(array('ok' => true, 'budgetUsed' => Budget::used()));
+            // For the operator only: how full the data volume is, so the cleanup can be checked on the host.
+            $total = @disk_total_space(TT_DATA);
+            $free = @disk_free_space(TT_DATA);
+            tt_json(array('ok' => true, 'budgetUsed' => Budget::used(),
+                'diskUsedMB' => $total && $free !== false ? round(($total - $free) / 1048576, 1) : null,
+                'diskTotalMB' => $total ? round($total / 1048576, 1) : null));
         }
         tt_json(array('error' => 'Unknown endpoint.'), 404);
     }
