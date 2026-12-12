@@ -246,16 +246,33 @@
     }).join('') + '</div>';
     var i = 0;
     // One holding at a time: each plan quotes several sizes on Jupiter, and the shared limit is per IP.
+    function plan(h, el, tries) {
+      return TT.api('/api/token/' + h.mint + '/unwind?usd=' + Math.round(h.valueUsd) + '&maxLoss=0.01', { timeout: 90000 }).catch(function (e) {
+        // A full Jupiter minute clears within a minute: wait and ask once more before giving up on this holding.
+        if (tries < 1 && /rate limit|busy/i.test(e.message)) {
+          el.textContent = 'Jupiter is busy; trying again in 20 seconds.';
+          return new Promise(function (r) { setTimeout(r, 20000); }).then(function () { return plan(h, el, tries + 1); });
+        }
+        throw e;
+      });
+    }
     (function next() {
       if (i >= list.length) { var n = $('.loading-note', host); if (n) n.remove(); return; }
       var h = list[i++], el = $('[data-uw-m="' + h.mint + '"] p', host);
-      TT.api('/api/token/' + h.mint + '/unwind?usd=' + Math.round(h.valueUsd) + '&maxLoss=0.01', { timeout: 90000 }).then(function (u) {
+      plan(h, el, 0).then(function (u) {
         var s = u && u.split, link = ' <a href="' + TT.url('/token/' + h.mint + '#unwind') + '">Open the planner</a>';
         if (!u || !u.found || !s) { el.innerHTML = 'No plan: Jupiter could not quote this size.' + link; return; }
         var pace = u.pace && u.pace.days != null ? ', paced over ' + (u.pace.days < 1 ? Math.max(1, Math.round(u.pace.days * 24)) + ' hours' : u.pace.days.toFixed(1) + ' days') + ' at 10% of daily volume' : '';
         el.innerHTML = s.tranches <= 1 ? 'One sale is fine: it stays under 1% loss.' + link :
           'Sell in ' + s.tranches + ' tranches of about ' + TT.usd(s.trancheUsd, { cents: false }) + ', each under 1% loss' + pace + '. Keeps <b class="up">' + TT.usd(s.savedUsd) + '</b> that one sale would give away.' + link;
-      }).catch(function (e) { el.textContent = e.message; }).then(next);
+      }).catch(function (e) {
+        el.innerHTML = TT.esc(e.message) + ' <button class="btn btn-line btn-sm" type="button">Try again</button>';
+        var again = $('button', el);
+        again.addEventListener('click', function () {
+          el.innerHTML = '<i class="sk w80"></i>';
+          plan(h, el, 1).then(function () { unwindPlan(d); }, function (x) { el.textContent = x.message; });
+        });
+      }).then(next);
     })();
   }
 

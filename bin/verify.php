@@ -43,7 +43,36 @@ const JUP = 'JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN';
 const BONK = 'DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263';
 const WAL = '32FExDTGSrfQ7t2mNofMBnutVizX92uMLe1fkTfqEpqk';   // a small wallet with recent swaps
 const RICH = 'EXJHiMkj6NRFDfhWBMKccHNwdSpCT7tdvQeRf87yHm6T';  // holds SOL and JUP, for simulations
-const POOR = '32FExDTGSrfQ7t2mNofMBnutVizX92uMLe1fkTfqEpqk';  // nearly empty, a simulation must fail
+/**
+ * A wallet made for this run, so it has never held SOL and a swap from it must fail in simulation. (A public
+ * "nearly empty" wallet used here before was funded on December 12, 2026, and its simulation then passed.)
+ */
+function fresh_wallet()
+{
+    $bin = random_bytes(32);
+    $alpha = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
+    $digits = array(0);
+    for ($i = 0; $i < strlen($bin); $i++) {
+        $carry = ord($bin[$i]);
+        for ($j = 0; $j < count($digits); $j++) {
+            $carry += $digits[$j] << 8;
+            $digits[$j] = $carry % 58;
+            $carry = intdiv($carry, 58);
+        }
+        while ($carry > 0) {
+            $digits[] = $carry % 58;
+            $carry = intdiv($carry, 58);
+        }
+    }
+    $out = '';
+    for ($i = 0; $i < strlen($bin) && $bin[$i] === "\0"; $i++) {
+        $out .= '1';
+    }
+    for ($j = count($digits) - 1; $j >= 0; $j--) {
+        $out .= $alpha[$digits[$j]];
+    }
+    return $out;
+}
 const LPW = 'Hmv2kTAbwV9gNafx2L1aDHmUmP339KjasaVrFNujEBkJ';   // holds Orca Whirlpool and Raydium CLMM positions, in and out of range
 const LPW2 = '5EW5MA1X3dsUTAtBRUPFXKqt9t7TVjLTd8jznVvkr1er';  // holds Meteora DLMM and Orca positions
 
@@ -818,7 +847,7 @@ function c_orders()
         $sum += $r['tokens'];
     }
     rep($ok && abs($sum - 40000) < 1e-6 ? 'PASS' : 'FAIL', 'ladder rung prices and sizes', count($d['rungs']) . ' rungs, ' . $sum . ' tokens');
-    foreach (array(array(RICH, 0.02, true), array(POOR, 0.5, false)) as $c) {
+    foreach (array(array(RICH, 0.02, true), array(fresh_wallet(), 0.5, false)) as $c) {
         $q = ttd('/api/swap/quote?side=buy&mint=' . JUP . '&pay=' . SOL . '&amount=' . $c[1] . '&slippageBps=100');
         $b = ttd('/api/swap/build', array('quote' => $q['quote'], 'user' => $c[0]));
         $s = ttd('/api/swap/simulate', array('transaction' => $b['transaction']));
