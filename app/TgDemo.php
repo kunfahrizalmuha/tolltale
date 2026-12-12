@@ -195,7 +195,7 @@ class TgDemo
                         $b['tokens'] = $q['out']['amount'];
                         $b['cost'] = $b['usd'];
                         $b['status'] = 'Holding';
-                        $msg = '🤖 <b>Paper bot bought ' . TgFmt::e($b['symbol']) . '</b> for $' . number_format($b['usd']) . ' test USDC (' . TgFmt::amount($q['out']['amount']) . ' tokens), toll ' . TgFmt::usd($q['tollUsd']);
+                        $msg = '<b>Paper bot bought ' . TgFmt::e($b['symbol']) . '</b> for $' . number_format($b['usd']) . ' test USDC (' . TgFmt::amount($q['out']['amount']) . ' tokens), toll ' . TgFmt::usd($q['tollUsd']);
                     } else {
                         $amt = min($b['tokens'], isset($s['bal'][$b['mint']]) ? $s['bal'][$b['mint']] : 0);
                         $q = Swap::quote('sell', $b['mint'], MINT_USDC, $amt, 100);
@@ -207,7 +207,7 @@ class TgDemo
                         $b['tokens'] = 0;
                         $b['cost'] = 0;
                         $b['status'] = 'Waiting for a signal';
-                        $msg = '🤖 <b>Paper bot sold ' . TgFmt::e($b['symbol']) . '</b> for ' . TgFmt::usd($q['out']['amount']) . ' test USDC, result ' . TgFmt::signedUsd($res) . ', toll ' . TgFmt::usd($q['tollUsd']);
+                        $msg = '<b>Paper bot sold ' . TgFmt::e($b['symbol']) . '</b> for ' . TgFmt::usd($q['out']['amount']) . ' test USDC, result ' . TgFmt::signedUsd($res) . ', toll ' . TgFmt::usd($q['tollUsd']);
                     }
                     $b['tolls'] += max(0, $q['tollUsd']);
                     $b['trades']++;
@@ -259,9 +259,9 @@ class TgDemo
         usort($rows, function ($x, $y) { return ($y[2] ?: 0) <=> ($x[2] ?: 0); });
         foreach ($rows as $r) {
             $sym = isset($s['meta'][$r[0]]) ? $s['meta'][$r[0]] : substr($r[0], 0, 4);
-            $lines[] = '   🪙 <b>' . TgFmt::e($sym) . '</b> ' . TgFmt::amount($r[1]) . '  ' . TgFmt::usd($r[2]);
+            $lines[] = '   <b>' . TgFmt::e($sym) . '</b> ' . TgFmt::amount($r[1]) . '  ' . TgFmt::usd($r[2]);
             if ($r[0] !== MINT_USDC) {
-                $btns[] = TgFmt::btn('🔴 Sell ' . $sym, 'dm:sell:' . $r[0]);
+                $btns[] = TgFmt::btn('Sell ' . $sym, 'dm:sell:' . $r[0]);
             }
         }
         $solNow = isset($px[MINT_SOL]) ? $px[MINT_SOL] : null;
@@ -272,30 +272,30 @@ class TgDemo
         }
         $recent = array();
         foreach (array_slice($s['trades'], 0, 4) as $t) {
-            $recent[] = '   ' . ($t['side'] === 'buy' ? '🟢 Bought ' : '🔴 Sold ') . TgFmt::e($t['symbol']) . ' ' . TgFmt::usd($t['usd']) . ', toll ' . TgFmt::usd($t['tollUsd']) . ', ' . TgFmt::ago($t['ts']);
+            $recent[] = '   ' . ($t['side'] === 'buy' ? 'Bought ' : 'Sold ') . TgFmt::e($t['symbol']) . ' ' . TgFmt::usd($t['usd']) . ', toll ' . TgFmt::usd($t['tollUsd']) . ', ' . TgFmt::ago($t['ts']);
         }
-        $text = $note . "🎮 <b>Demo account</b>\nTest money, live Jupiter quotes, real tolls. Nothing is signed or sent.\n\n" .
-            '💰 Balance now: <b>' . TgFmt::usd($total) . "</b>\n" .
-            '🏁 Started with ' . self::SOL . ' SOL + ' . number_format(self::USDC) . " USDC\n" .
-            ($hold ? '⚖️ Against just holding them: <b>' . TgFmt::signedUsd($total - $hold) . "</b>\n" : '') .
-            '🧾 Tolls paid: ' . TgFmt::usd($tolls) . ' on ' . TgFmt::plural(count($s['trades']), 'trade') . "\n\n" . implode("\n", $lines) .
-            ($recent ? "\n\n🕘 <b>Recent</b>\n" . implode("\n", $recent) : "\n\n👉 Open a token card and press 🎮 Demo buy.") .
+        $text = $note . "<b>Demo account</b>\nTest money, live Jupiter quotes, real tolls. Nothing is signed or sent.\n\n" .
+            'Balance now: <b>' . TgFmt::usd($total) . "</b>\n" .
+            'Started with ' . self::SOL . ' SOL + ' . number_format(self::USDC) . " USDC\n" .
+            ($hold ? 'Against just holding them: <b>' . TgFmt::signedUsd($total - $hold) . "</b>\n" : '') .
+            'Tolls paid: ' . TgFmt::usd($tolls) . ' on ' . TgFmt::plural(count($s['trades']), 'trade') . "\n\n" . implode("\n", $lines) .
+            ($recent ? "\n\n<b>Recent</b>\n" . implode("\n", $recent) : "\n\nOpen a token card and press Demo buy.") .
             "\n\n<i>Valued at CoinGecko prices; right after a trade the result moves with the market as well as the toll.</i>";
         $bl = array();
         $bb = array();
         foreach (isset($s['bots']) ? $s['bots'] : array() as $b) {
             $names = array('sma' => 'MA cross', 'brk' => 'Breakout', 'rsi' => 'RSI', 'hold' => 'Hold');
             $open = $b['pos'] && isset($px[$b['mint']]) && $px[$b['mint']] ? $b['tokens'] * $px[$b['mint']] - $b['cost'] : 0;
-            $bl[] = '   ' . ($b['active'] ? '🤖' : '⏹️') . ' <b>' . TgFmt::e($b['symbol']) . '</b> ' . $names[$b['strat']] . ', $' . number_format($b['usd']) . ' a trade: ' . TgFmt::signedUsd($b['realized'] + $open) .
+            $bl[] = '   ' . ($b['active'] ? '[running] ' : '[stopped] ') . '<b>' . TgFmt::e($b['symbol']) . '</b> ' . $names[$b['strat']] . ', $' . number_format($b['usd']) . ' a trade: ' . TgFmt::signedUsd($b['realized'] + $open) .
                 ', ' . TgFmt::plural($b['trades'], 'trade') . ', ' . TgFmt::e($b['status']);
             if ($b['active']) {
-                $bb[] = TgFmt::btn('⏹️ Stop ' . $b['symbol'] . ' bot', 'dm:bstop:' . $b['id']);
+                $bb[] = TgFmt::btn('Stop ' . $b['symbol'] . ' bot', 'dm:bstop:' . $b['id']);
             }
         }
         if ($bl) {
             $text .= "
 
-🤖 <b>Paper bots</b>
+<b>Paper bots</b>
 " . implode("
 ", $bl);
         }
@@ -303,8 +303,8 @@ class TgDemo
         foreach (TgFmt::grid($bb, 2) as $r) {
             $kb[] = $r;
         }
-        $kb[] = TgFmt::row(TgFmt::btn('🔎 Pick a token', 'find'), TgFmt::btn('📐 Risk of these', 'risk'), TgFmt::btn('🔄 Refresh', 'demo'));
-        $kb[] = TgFmt::row(TgFmt::btn('♻️ Reset to 10 SOL + 1,000 USDC', 'dm:reset'), TgFmt::btn('⬅️ Menu', 'home'));
+        $kb[] = TgFmt::row(TgFmt::btn('Pick a token', 'find'), TgFmt::btn('Risk of these', 'risk'), TgFmt::btn('Refresh', 'demo'));
+        $kb[] = TgFmt::row(TgFmt::btn('Reset to 10 SOL + 1,000 USDC', 'dm:reset'), TgFmt::btn('Menu', 'home'));
         return array($text, $kb);
     }
 }

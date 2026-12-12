@@ -1,5 +1,5 @@
 <?php
-// Plain-words scan and wallet screens: every top holder share and buyer dot is a link, the message stays under
+// Plain-words scan and wallet screens: every top holder share and buyer letter is a link, the message stays under
 // Telegram's 100 formatted pieces and 4096 characters, and following a holder link or a token link opens the right card.
 require __DIR__ . '/../../app/bootstrap.php';
 error_reporting(E_ALL & ~E_WARNING & ~E_NOTICE);
@@ -56,15 +56,15 @@ function check($label, $t)
     if (preg_match('/Their shares, tap one[^\n]*\n((?:[├└] [^\n]*\n){1,2})/u', $t, $m)) {
         $th = preg_match_all('#<a href="[^"]*start=w_[^"]+">(&lt;)?[0-9.]+%</a>#', $m[1]);
     }
-    $dots = preg_match_all('#<a href="[^"]*start=w_[^"]+">(🟢|🔵|🟡|🔴)</a>#u', $t);
-    // Only the buyer grid: lines made of nothing but dots, linked or not.
+    $dots = preg_match_all('#<a href="[^"]*start=w_[^"]+">[HBSX]</a>#u', $t);
+    // Only the buyer grid: lines made of nothing but buyer letters, linked or not.
     $plainDots = 0;
     foreach (explode("\n", $t) as $ln) {
-        if (preg_match('#^((<a href="[^"]*">)?(🟢|🔵|🟡|🔴)(</a>)?)+$#u', $ln)) {
-            $plainDots += preg_match_all('#(?<!">)(🟢|🔵|🟡|🔴)(?!</a>)#u', $ln);
+        if (preg_match('#^((<a href="[^"]*">)?[HBSX](</a>)? ?)+$#u', $ln)) {
+            $plainDots += preg_match_all('#(?<!">)\b[HBSX]\b(?!</a>)#u', $ln);
         }
     }
-    echo str_pad($label, 34), ' entities ', $ents, '/100, length ', $u16, '/4096', $th ? ', TH links ' . $th : '', $dots ? ', dot links ' . $dots : '', $plainDots ? ', UNLINKED DOTS ' . $plainDots : '', $bad ? ', HTML ' . implode(' ', $bad) : '', "\n";
+    echo str_pad($label, 34), ' entities ', $ents, '/100, length ', $u16, '/4096', $th ? ', TH links ' . $th : '', $dots ? ', buyer links ' . $dots : '', $plainDots ? ', UNLINKED BUYERS ' . $plainDots : '', $bad ? ', HTML ' . implode(' ', $bad) : '', "\n";
     return ($ents <= 100 && $u16 <= 4096 && !$bad && !$plainDots);
 }
 
@@ -97,7 +97,7 @@ $C = cards();
 $allOk = true;
 $firstTh = null;
 foreach ($C as $k => $c) {
-    $allOk = check($GLOBALS['steps'][$k], $c['text'] . "\n\n🦎 Price and market data provided by <a href=\"x\">CoinGecko</a>. On-chain data provided by <a href=\"y\">GeckoTerminal</a>.") && $allOk;
+    $allOk = check($GLOBALS['steps'][$k], $c['text'] . "\n\nPrice and market data provided by <a href=\"x\">CoinGecko</a>. On-chain data provided by <a href=\"y\">GeckoTerminal</a>.") && $allOk;
     if (!$firstTh && preg_match('/Their shares, tap one[^\n]*\n[├└] <a href="[^"]*start=(w_[^"]+)">/u', $c['text'], $m) && strpos($GLOBALS['steps'][$k], 'msg ' . (isset($pumps[0]) ? $pumps[0] : 'x')) === 0) {
         $firstTh = $m[1];
     }

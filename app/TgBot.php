@@ -16,67 +16,67 @@ class TgBot
         foreach ($linked as $c) {
             $n += count(Tg::alertsOf($c));
         }
-        $status = ($linked ? '🔗 Linked to your Tolltale profile. ' : '') . '🔔 <b>' . $n . '</b> alert' . ($n === 1 ? '' : 's') . ' watched' . (Tg::isPaused($chat) ? ' (⏸️ paused)' : '') . ', checked every 2 minutes.';
+        $status = ($linked ? 'Linked to your Tolltale profile. ' : '') . '<b>' . $n . '</b> alert' . ($n === 1 ? '' : 's') . ' watched' . (Tg::isPaused($chat) ? ' (paused)' : '') . ', checked every 2 minutes.';
         $text = ($banner !== '' ? $banner . "\n\n" : '') .
-            "🚦 <b>Tolltale</b>\nKnow what a Solana trade really costs, before you make it.\n\n" .
-            "👉 <b>Type any token name</b>, like <code>JUP</code> or <code>bonk</code>, and get a straight answer: is it cheap to buy, can you sell it again, and what is the one risk to know.\n\n" .
-            "🔎 Check a token before you buy\n🎮 Practise with test money, no wallet needed\n👛 See what a wallet would really get if it sold\n🔔 Get told when a price or risk changes\n\n" . $status;
+            "<b>Tolltale</b>\nKnow what a Solana trade really costs, before you make it.\n\n" .
+            "<b>Type any token name</b>, like <code>JUP</code> or <code>bonk</code>, and get a straight answer: is it cheap to buy, can you sell it again, and what is the one risk to know.\n\n" .
+            "Check a token before you buy\nPractise with test money, no wallet needed\nSee what a wallet would really get if it sold\nGet told when a price or risk changes\n\n" . $status;
         return array($text, array(
-            TgFmt::row(TgFmt::btn('🚦 Toll board', 'board'), TgFmt::btn('🔎 Token', 'find'), TgFmt::btn('⚡ Pulse', 'pulse:stretch')),
-            TgFmt::row(TgFmt::btn('📡 Radar', 'radar:movers'), TgFmt::btn('🧪 Screener', 'scr:1'), TgFmt::btn('⚖️ Compare', 'cmp')),
-            TgFmt::row(TgFmt::btn('💸 Funding', 'fund'), TgFmt::btn('📊 Stocks', 'stk:prem'), TgFmt::btn('🏦 Treasury', 'tre:stab')),
-            TgFmt::row(TgFmt::btn('👛 Wallet', 'wallet'), TgFmt::btn('📐 Risk', 'risk'), TgFmt::btn('🧬 Cohort', 'coh:pumpswap')),
-            TgFmt::row(TgFmt::btn('🎮 Demo', 'demo'), TgFmt::btn('🔔 Alerts', 'alerts'), TgFmt::btn('⛽ Fees', 'fees')),
-            TgFmt::row(TgFmt::btn('📚 Learn', 'learn:0'), TgFmt::btn('📶 Status', 'status'), TgFmt::btn('❓ Help', 'help')),
-            TgFmt::row(TgFmt::link('🌐 Open Tolltale', '/')),
+            TgFmt::row(TgFmt::btn('Toll board', 'board'), TgFmt::btn('Token', 'find'), TgFmt::btn('Pulse', 'pulse:stretch')),
+            TgFmt::row(TgFmt::btn('Radar', 'radar:movers'), TgFmt::btn('Screener', 'scr:1'), TgFmt::btn('Compare', 'cmp')),
+            TgFmt::row(TgFmt::btn('Funding', 'fund'), TgFmt::btn('Stocks', 'stk:prem'), TgFmt::btn('Treasury', 'tre:stab')),
+            TgFmt::row(TgFmt::btn('Wallet', 'wallet'), TgFmt::btn('Risk', 'risk'), TgFmt::btn('Cohort', 'coh:pumpswap')),
+            TgFmt::row(TgFmt::btn('Demo', 'demo'), TgFmt::btn('Alerts', 'alerts'), TgFmt::btn('Fees', 'fees')),
+            TgFmt::row(TgFmt::btn('Learn', 'learn:0'), TgFmt::btn('Status', 'status'), TgFmt::btn('Help', 'help')),
+            TgFmt::row(TgFmt::link('Open Tolltale', '/')),
         ), Tg::banner());
     }
 
     public static function help()
     {
-        $text = "❓ <b>How to use Tolltale bot</b>\n\n🆕 <b>New here?</b> Just type a token name, like <code>SOL</code>, and read the answer at the top. Buttons change this message in place, so the chat stays tidy.\n\nEverything else, by command:\n\n" .
-            "🔎 <b>Find</b>\n/board toll board  /pulse launches  /radar movers\n/screener  /compare JUP BONK WIF\n\n" .
-            "🪙 <b>Tokens</b>\n/scan JUP or just type a ticker or paste a contract address: the full scan (market, safety, dev, holders, first 70 buyers, top traders, socials). \"In plain words\" turns it into a short answer; the buttons open stop-loss, exit plan, ladder, backtest, volatility, bots, holders, hedge, exchanges, intel, recovery, LP pools, swap and alerts.\n\n" .
-            "💱 <b>Trade</b>\n/quote JUP 1000 a live quote with a Blink to sign in your wallet\n/demo  /buy JUP 100  /sell JUP test money\n\n" .
-            "👛 <b>Wallets</b>\n/wallet ADDRESS what it holds, what its trades cost, profit, pool deposits, daily risk\n/positions ADDRESS pool deposits (LP positions)\n/risk JUP 5000 SOL 3000 how much these could lose in a day\n\n" .
-            "📊 <b>Markets</b>\n/funding  /funding SOL  /stocks  /treasury  /pools SOL  /cohort  /fees\n\n" .
-            "🔔 <b>Alerts</b>\n/alerts list, pause, delete. Set them from a token card or the funding screen; alerts from your web profile arrive here too once linked.\n\n" .
-            "📚 /learn words explained   📶 /status   🔌 /stop unlink\n\n<i>Every number is a live measurement from Jupiter quotes, CoinGecko data and Solana, not advice.</i>";
-        return array($text, array(TgFmt::row(TgFmt::btn('🏠 Menu', 'home'), TgFmt::link('🌐 Docs', '/docs'))));
+        $text = "<b>How to use Tolltale bot</b>\n\n<b>New here?</b> Just type a token name, like <code>SOL</code>, and read the answer at the top. Buttons change this message in place, so the chat stays tidy.\n\nEverything else, by command:\n\n" .
+            "<b>Find</b>\n/board toll board  /pulse launches  /radar movers\n/screener  /compare JUP BONK WIF\n\n" .
+            "<b>Tokens</b>\n/scan JUP or just type a ticker or paste a contract address: the full scan (market, safety, dev, holders, first 70 buyers, top traders, socials). \"In plain words\" turns it into a short answer; the buttons open stop-loss, exit plan, ladder, backtest, volatility, bots, holders, hedge, exchanges, intel, recovery, LP pools, swap and alerts.\n\n" .
+            "<b>Trade</b>\n/quote JUP 1000 a live quote with a Blink to sign in your wallet\n/demo  /buy JUP 100  /sell JUP test money\n\n" .
+            "<b>Wallets</b>\n/wallet ADDRESS what it holds, what its trades cost, profit, pool deposits, daily risk\n/positions ADDRESS pool deposits (LP positions)\n/risk JUP 5000 SOL 3000 how much these could lose in a day\n\n" .
+            "<b>Markets</b>\n/funding  /funding SOL  /stocks  /treasury  /pools SOL  /cohort  /fees\n\n" .
+            "<b>Alerts</b>\n/alerts list, pause, delete. Set them from a token card or the funding screen; alerts from your web profile arrive here too once linked.\n\n" .
+            "/learn words explained   /status   /stop unlink\n\n<i>Every number is a live measurement from Jupiter quotes, CoinGecko data and Solana, not advice.</i>";
+        return array($text, array(TgFmt::row(TgFmt::btn('Menu', 'home'), TgFmt::link('Docs', '/docs'))));
     }
 
     public static function find()
     {
-        $text = "🔎 <b>Check a token</b>\n\nType a ticker or a name (<code>JUP</code>, <code>bonk</code>) or paste a mint address. Or pick one:";
+        $text = "<b>Check a token</b>\n\nType a ticker or a name (<code>JUP</code>, <code>bonk</code>) or paste a mint address. Or pick one:";
         $btns = array();
         foreach (Board::$majors as $mint => $sym) {
-            $btns[] = TgFmt::btn('🪙 ' . $sym, 't:' . $mint);
+            $btns[] = TgFmt::btn($sym, 't:' . $mint);
         }
         $kb = TgFmt::grid($btns, 3);
-        $kb[] = TgFmt::row(TgFmt::btn('🚦 Toll board', 'board'), TgFmt::btn('⬅️ Menu', 'home'));
+        $kb[] = TgFmt::row(TgFmt::btn('Toll board', 'board'), TgFmt::btn('Menu', 'home'));
         return array($text, $kb);
     }
 
     public static function walletAsk($chat)
     {
         Tg::ask($chat, 'wallet');
-        return array("👛 <b>Wallet check</b>\n\nPaste a Solana wallet address. You get five tabs: Holdings (what it holds and the cash if it sold now), Trade costs, Profit, Pool deposits and Daily risk. The web page has the same five.\n\n<i>Read only: nothing is connected or signed.</i>",
+        return array("<b>Wallet check</b>\n\nPaste a Solana wallet address. You get five tabs: Holdings (what it holds and the cash if it sold now), Trade costs, Profit, Pool deposits and Daily risk. The web page has the same five.\n\n<i>Read only: nothing is connected or signed.</i>",
             array(TgFmt::back()));
     }
 
     public static function compareAsk($chat)
     {
         Tg::ask($chat, 'compare');
-        return array("⚖️ <b>Compare round trips</b>\n\nSend up to four tickers, for example:\n<code>JUP BONK WIF</code>", array(
-            TgFmt::row(TgFmt::btn('⚖️ JUP BONK WIF', 'cmpx:JUP,BONK,WIF')), TgFmt::back()));
+        return array("<b>Compare round trips</b>\n\nSend up to four tickers, for example:\n<code>JUP BONK WIF</code>", array(
+            TgFmt::row(TgFmt::btn('JUP BONK WIF', 'cmpx:JUP,BONK,WIF')), TgFmt::back()));
     }
 
     public static function risk($chat)
     {
         $ps = TgDemo::positions($chat);
         $text = TgWallet::riskText($ps);
-        $text = ($ps ? "🎮 Your demo positions.\n\n" : '') . $text . "\n\n💡 Any portfolio: <code>/risk JUP 5000 SOL 3000 BONK 2000</code>, or a wallet's 📐 Risk tab.";
-        return array($text, array(TgFmt::row(TgFmt::btn('🎮 Demo', 'demo'), TgFmt::btn('👛 Wallet', 'wallet'), TgFmt::btn('⬅️ Menu', 'home'))));
+        $text = ($ps ? "Your demo positions.\n\n" : '') . $text . "\n\nAny portfolio: <code>/risk JUP 5000 SOL 3000 BONK 2000</code>, or a wallet's Risk tab.";
+        return array($text, array(TgFmt::row(TgFmt::btn('Demo', 'demo'), TgFmt::btn('Wallet', 'wallet'), TgFmt::btn('Menu', 'home'))));
     }
 
     public static function alerts($chat)
@@ -85,23 +85,23 @@ class TgBot
         $lines = array();
         $del = array();
         foreach (Tg::chatAlerts($chat) as $a) {
-            $lines[] = (!empty($a['muted']) ? '🔕' : (!empty($a['srvHit']) ? '🔴' : '🟢')) . ' ' . TgFmt::e(self::describe($a));
+            $lines[] = (!empty($a['muted']) ? '[muted] ' : (!empty($a['srvHit']) ? '[triggered] ' : '[watching] ')) . TgFmt::e(self::describe($a));
             if (count($del) < 8) {
-                $del[] = TgFmt::btn('🗑️ ' . self::shortLabel($a), 'ad:' . $a['id']);
+                $del[] = TgFmt::btn(self::shortLabel($a), 'ad:' . $a['id']);
             }
         }
         $web = array();
         foreach (Tg::profileCodes($chat) as $c) {
             foreach (Tg::alertsOf($c) as $a) {
-                $web[] = (!empty($a['muted']) ? '🔕' : (!empty($a['srvHit']) ? '🔴' : '🟢')) . ' ' . TgFmt::e(self::describe($a));
+                $web[] = (!empty($a['muted']) ? '[muted] ' : (!empty($a['srvHit']) ? '[triggered] ' : '[watching] ')) . TgFmt::e(self::describe($a));
             }
         }
-        $text = '🔔 <b>My alerts</b>' . ($paused ? '  ⏸️ <b>paused</b>' : '') . "\n🟢 watching  🔴 triggered  🔕 muted\n\n" .
-            '<b>Set here</b>' . ($lines ? "\n" . implode("\n", array_slice($lines, 0, 25)) : "\nNone yet. Open a token card and press 🔔 Alert, or a coin on 💸 Funding.") .
+        $text = '<b>My alerts</b>' . ($paused ? ' (<b>paused</b>)' : '') . "\n\n" .
+            '<b>Set here</b>' . ($lines ? "\n" . implode("\n", array_slice($lines, 0, 25)) : "\nNone yet. Open a token card and press Alert, or a coin on Funding.") .
             "\n\n<b>From your web profile</b>" . ($web ? "\n" . implode("\n", array_slice($web, 0, 25)) : (Tg::profileCodes($chat) ? "\nNone." : "\nNot linked. Profile, Alerts on Telegram, Link Telegram.")) .
-            "\n\n" . ($paused ? '⏸️ Nothing is sent until you resume.' : '✅ Checked on the server every 2 minutes, also with every tab closed.') . "\n" . TgFmt::stamp();
+            "\n\n" . ($paused ? 'Nothing is sent until you resume.' : 'Checked on the server every 2 minutes, also with every tab closed.') . "\n" . TgFmt::stamp();
         $kb = TgFmt::grid($del, 2);
-        $kb[] = TgFmt::row($paused ? TgFmt::btn('▶️ Resume', 'resume') : TgFmt::btn('⏸️ Pause', 'pause'), TgFmt::btn('🔄 Refresh', 'alerts'), TgFmt::link('🌐 Profile', '/profile#telegram'));
+        $kb[] = TgFmt::row($paused ? TgFmt::btn('Resume', 'resume') : TgFmt::btn('Pause', 'pause'), TgFmt::btn('Refresh', 'alerts'), TgFmt::link('Profile', '/profile#telegram'));
         $kb[] = TgFmt::back();
         return array($text, $kb);
     }
@@ -120,7 +120,7 @@ class TgBot
         $sym = isset($a['symbol']) && $a['symbol'] !== '' ? $a['symbol'] : 'Token';
         $k = isset($a['kind']) ? $a['kind'] : (isset($a['amount']) ? 'watch' : '');
         if ($k === 'price') {
-            return ($a['dir'] === 'below' ? '🛑 ' . $sym . ' stop at ' : '🎯 ' . $sym . ' target at ') . TgFmt::price($a['level']);
+            return $sym . ($a['dir'] === 'below' ? ' stop at ' : ' target at ') . TgFmt::price($a['level']);
         }
         if ($k === 'funding') {
             $c = strtoupper((string) $a['coin']);
@@ -133,27 +133,27 @@ class TgBot
             } catch (Exception $e) {
                 // keep the id
             }
-            return '💸 ' . $c . ' funding ' . ($a['dir'] === 'diverge' ? 'venue ' . $a['level'] . ' points off the median' : ($a['dir'] === 'basis' ? 'basis past ' . $a['level'] . '%' : $a['dir'] . ' ' . $a['level'] . '% a year'));
+            return $c . ' funding ' . ($a['dir'] === 'diverge' ? 'venue ' . $a['level'] . ' points off the median' : ($a['dir'] === 'basis' ? 'basis past ' . $a['level'] . '%' : $a['dir'] . ' ' . $a['level'] . '% a year'));
         }
         if ($k === 'stock') {
-            return '📊 ' . $sym . ' gap past ' . $a['level'] . '%';
+            return $sym . ' gap past ' . $a['level'] . '%';
         }
         if ($k === 'toll') {
-            return '🚪 ' . $sym . ' selling $' . number_format((float) $a['usd']) . ' costs over ' . $a['level'] . '%';
+            return $sym . ' selling $' . number_format((float) $a['usd']) . ' costs over ' . $a['level'] . '%';
         }
         if ($k === 'lp') {
-            return '💧 LP position of ' . TgFmt::short($a['wallet']) . ' leaves its range';
+            return 'LP position of ' . TgFmt::short($a['wallet']) . ' leaves its range';
         }
         if ($k === 'watch') {
-            return '👀 ' . $sym . ' exit costs over ' . $a['alert'] . '%';
+            return $sym . ' exit costs over ' . $a['alert'] . '%';
         }
-        return '🔔 Alert';
+        return 'Alert';
     }
 
     private static function unlinkAsk()
     {
-        return array("🔌 <b>Unlink this chat?</b>\n\nAlerts stop coming here, including the ones set in the bot. You can link again any time.",
-            array(TgFmt::row(TgFmt::btn('✅ Yes, unlink', 'unlink!'), TgFmt::btn('↩️ Cancel', 'home'))));
+        return array("<b>Unlink this chat?</b>\n\nAlerts stop coming here, including the ones set in the bot. You can link again any time.",
+            array(TgFmt::row(TgFmt::btn('Yes, unlink', 'unlink!'), TgFmt::btn('Cancel', 'home'))));
     }
 
     /* ---------- updates ---------- */
@@ -177,7 +177,7 @@ class TgBot
     {
         $line = "
 
-🦎 <i>Price and market data provided by <a href=\"https://www.coingecko.com/en/api\">CoinGecko</a>. On-chain data provided by <a href=\"https://www.geckoterminal.com\">GeckoTerminal</a>.</i>";
+<i>Price and market data provided by <a href=\"https://www.coingecko.com/en/api\">CoinGecko</a>. On-chain data provided by <a href=\"https://www.geckoterminal.com\">GeckoTerminal</a>.</i>";
         $visible = function ($h) { return mb_strlen(html_entity_decode(strip_tags($h), ENT_QUOTES, 'UTF-8'), 'UTF-8'); };
         if (strpos($s[0], 'provided by <a') === false && $visible($s[0]) + $visible($line) < 4000) {
             $s[0] .= $line;
@@ -190,10 +190,10 @@ class TgBot
         try {
             return $fn();
         } catch (Exception $e) {
-            return array('⏳ That data is not available right now (' . TgFmt::e($e->getMessage()) . "). Try again in a minute.", array(TgFmt::row(TgFmt::btn('⬅️ Menu', 'home'))));
+            return array('That data is not available right now (' . TgFmt::e($e->getMessage()) . "). Try again in a minute.", array(TgFmt::row(TgFmt::btn('Menu', 'home'))));
         } catch (Error $e) {
             tt_log('telegram screen error: ' . $e->getMessage() . ' at ' . $e->getFile() . ':' . $e->getLine());
-            return array('⚠️ Something went wrong building that screen. Try another one.', array(TgFmt::row(TgFmt::btn('⬅️ Menu', 'home'))));
+            return array('Something went wrong building that screen. Try another one.', array(TgFmt::row(TgFmt::btn('Menu', 'home'))));
         }
     }
 
@@ -202,7 +202,7 @@ class TgBot
     {
         if (preg_match('#^/start(?:@\w+)?\s+([a-f0-9]{24})$#', $text, $x)) {
             Tg::linkChat($x[1], $chat, self::name($from));
-            return function () use ($chat) { return TgBot::home($chat, "✅ <b>Linked!</b> Alerts from your Tolltale profile now reach you here, also with every tab closed."); };
+            return function () use ($chat) { return TgBot::home($chat, "<b>Linked!</b> Alerts from your Tolltale profile now reach you here, also with every tab closed."); };
         }
         if (preg_match('#^/start(?:@\w+)?\s+t_([1-9A-HJ-NP-Za-km-z]{32,44})$#', $text, $x)) {
             $m = $x[1];
@@ -315,13 +315,13 @@ class TgBot
                     $mint = Mcp::resolve(isset($words[0]) ? $words[0] : '');
                     $usd = isset($words[1]) ? (float) str_replace(array('$', ','), '', $words[1]) : 100;
                     $r = TgDemo::buy($chat, $mint, max(1, min(100000, $usd)));
-                    return TgDemo::screen($chat, '✅ <b>Bought</b> ' . TgFmt::amount($r['amount']) . ' for $' . number_format($usd, 2) . ' test USDC, toll ' . TgFmt::usd($r['tollUsd']) . "\n\n");
+                    return TgDemo::screen($chat, '<b>Bought</b> ' . TgFmt::amount($r['amount']) . ' for $' . number_format($usd, 2) . ' test USDC, toll ' . TgFmt::usd($r['tollUsd']) . "\n\n");
                 };
             case 'sell':
                 return function () use ($words, $chat) {
                     $mint = Mcp::resolve(isset($words[0]) ? $words[0] : '');
                     $r = TgDemo::sell($chat, $mint);
-                    return TgDemo::screen($chat, '✅ <b>Sold</b> for ' . TgFmt::usd($r['usd']) . ' test USDC, toll ' . TgFmt::usd($r['tollUsd']) . "\n\n");
+                    return TgDemo::screen($chat, '<b>Sold</b> for ' . TgFmt::usd($r['usd']) . ' test USDC, toll ' . TgFmt::usd($r['tollUsd']) . "\n\n");
                 };
             case 'alerts':
             case 'status_alerts':
@@ -329,7 +329,7 @@ class TgBot
             case 'stop':
                 return function () { return TgBot::unlinkAsk(); };
         }
-        return function () use ($chat) { return array("🤔 I do not know that command.\n\n" . TgBot::help()[0], TgBot::home($chat)[1]); };
+        return function () use ($chat) { return array("I do not know that command.\n\n" . TgBot::help()[0], TgBot::home($chat)[1]); };
     }
 
     private static function message($m)
@@ -346,7 +346,7 @@ class TgBot
         }
         $mid = null;
         try {
-            $r = Tg::sendCard($chat, '⏳ Working on it…', array());
+            $r = Tg::sendCard($chat, 'Working on it...', array());
             $mid = isset($r['message_id']) ? $r['message_id'] : null;
         } catch (Exception $e) {
             $mid = null;
@@ -370,7 +370,7 @@ class TgBot
         $r = Search::query(substr($q, 0, 40));
         $first = isset($r['results'][0]) ? $r['results'][0] : null;
         if (!$first) {
-            return array('🤔 No Solana token found for <b>' . TgFmt::e($q) . '</b>. Try a ticker like <code>JUP</code>, paste a mint, or tap a button.', array(TgFmt::row(TgFmt::btn('🔎 Popular tokens', 'find'), TgFmt::btn('⬅️ Menu', 'home'))));
+            return array('No Solana token found for <b>' . TgFmt::e($q) . '</b>. Try a ticker like <code>JUP</code>, paste a mint, or tap a button.', array(TgFmt::row(TgFmt::btn('Popular tokens', 'find'), TgFmt::btn('Menu', 'home'))));
         }
         return TgScan::card($first['mint']);
     }
@@ -446,7 +446,7 @@ class TgBot
                     }
                     Tg::addChatAlert($chat, array('kind' => 'funding', 'coin' => $x[2], 'symbol' => $sym, 'dir' => 'above', 'level' => 20));
                     $s = TgMarket::fundingCoin($x[2]);
-                    $s[0] = '✅ <b>Alert set</b>: ' . TgFmt::e($sym) . " funding above 20% a year.\n\n" . $s[0];
+                    $s[0] = '<b>Alert set</b>: ' . TgFmt::e($sym) . " funding above 20% a year.\n\n" . $s[0];
                     return $s;
                 case 'cmpx':
                     return TgMarket::compare(explode(',', $x[2]));
@@ -454,22 +454,22 @@ class TgBot
         }
         if (strpos($data, 'dm:') === 0) {
             if ($data === 'dm:reset') {
-                return array("♻️ <b>Reset the demo account?</b>\n\nBalances go back to 10 SOL and 1,000 USDC and the trade history is cleared.", array(TgFmt::row(TgFmt::btn('✅ Yes, reset', 'dm:reset!'), TgFmt::btn('↩️ Cancel', 'demo'))));
+                return array("<b>Reset the demo account?</b>\n\nBalances go back to 10 SOL and 1,000 USDC and the trade history is cleared.", array(TgFmt::row(TgFmt::btn('Yes, reset', 'dm:reset!'), TgFmt::btn('Cancel', 'demo'))));
             }
             if ($data === 'dm:reset!') {
                 TgDemo::reset($chat);
-                return TgDemo::screen($chat, "♻️ <b>Reset.</b> 10 SOL and 1,000 USDC of test money.\n\n");
+                return TgDemo::screen($chat, "<b>Reset.</b> 10 SOL and 1,000 USDC of test money.\n\n");
             }
             if (preg_match('#^dm:bstop:([a-z0-9]+)$#', $data, $x)) {
                 TgDemo::botStop($chat, $x[1]);
-                return TgDemo::screen($chat, "⏹️ <b>Bot stopped.</b> Any position it held was sold at a live quote.\n\n");
+                return TgDemo::screen($chat, "<b>Bot stopped.</b> Any position it held was sold at a live quote.\n\n");
             }
             if (preg_match('#^dm:sell:([1-9A-HJ-NP-Za-km-z]{32,44})$#', $data, $x)) {
                 try {
                     $r = TgDemo::sell($chat, $x[1]);
-                    return TgDemo::screen($chat, '✅ <b>Sold</b> for ' . TgFmt::usd($r['usd']) . ' test USDC, toll ' . TgFmt::usd($r['tollUsd']) . "\n\n");
+                    return TgDemo::screen($chat, '<b>Sold</b> for ' . TgFmt::usd($r['usd']) . ' test USDC, toll ' . TgFmt::usd($r['tollUsd']) . "\n\n");
                 } catch (Exception $e) {
-                    return TgDemo::screen($chat, '⚠️ ' . TgFmt::e($e->getMessage()) . "\n\n");
+                    return TgDemo::screen($chat, TgFmt::e($e->getMessage()) . "\n\n");
                 }
             }
         }
@@ -499,15 +499,15 @@ class TgBot
         $toast = null;
         if ($data === 'pause' || $data === 'resume') {
             Tg::setPaused($chat, $data === 'pause');
-            $toast = $data === 'pause' ? '⏸️ Alerts paused' : '▶️ Alerts resumed';
+            $toast = $data === 'pause' ? 'Alerts paused' : 'Alerts resumed';
         } elseif ($data === 'unlink!') {
             Tg::unlinkChat($chat);
-            $toast = '🔌 Unlinked';
+            $toast = 'Unlinked';
         } elseif (strpos($data, 'm:') === 0) {
-            $toast = Tg::mute(substr($data, 2)) ? '🔕 Muted' : 'Already gone';
+            $toast = Tg::mute(substr($data, 2)) ? 'Muted' : 'Already gone';
         } elseif (strpos($data, 'ad:') === 0) {
             Tg::delChatAlert($chat, substr($data, 3));
-            $toast = '🗑️ Alert deleted';
+            $toast = 'Alert deleted';
         } elseif (preg_match('#^x:share:-:([1-9A-HJ-NP-Za-km-z]{32,44})$#', $data, $x)) {
             Tg::answer($cq['id'], self::shareCard($chat, $x[1]));
             return;
@@ -518,15 +518,15 @@ class TgBot
         }
         if (strpos($data, 'm:') === 0) {
             $old = isset($cq['message']['text']) ? $cq['message']['text'] : '';
-            Tg::edit($chat, $mid, TgFmt::e($old) . "\n\n🔕 <b>Muted.</b> This alert will not fire again.", array());
+            Tg::edit($chat, $mid, TgFmt::e($old) . "\n\n<b>Muted.</b> This alert will not fire again.", array());
             return;
         }
         if ($data === 'unlink!') {
-            Tg::edit($chat, $mid, "🔌 <b>Unlinked.</b> No more alerts here.\n\nLink again any time from your Tolltale profile, or set alerts from a token card.", array(TgFmt::row(TgFmt::btn('🏠 Menu', 'home'))));
+            Tg::edit($chat, $mid, "<b>Unlinked.</b> No more alerts here.\n\nLink again any time from your Tolltale profile, or set alerts from a token card.", array(TgFmt::row(TgFmt::btn('Menu', 'home'))));
             return;
         }
         if (self::isSlow($data)) {
-            Tg::edit($chat, $mid, '⏳ Loading live data…', array());
+            Tg::edit($chat, $mid, 'Loading live data...', array());
         }
         $s = self::safe(function () use ($data, $chat) { return TgBot::route($data, $chat); });
         if (self::isSlow($data) || in_array($data, array('board', 'fund', 'fees', 'status', 'find'), true)) {
@@ -546,9 +546,9 @@ class TgBot
             $ov = Token::overview($mint);
             $sym = !empty($ov['found']) ? $ov['token']['symbol'] : 'token';
             Tg::call('sendPhoto', array('chat_id' => $chat, 'photo' => $base . '/og/token/' . $mint . '.png?t=' . (int) floor(time() / 600),
-                'caption' => '🖼️ ' . $sym . ': what a round trip costs right now. Forward it, or share the link: ' . $base . '/token/' . $mint,
-                'reply_markup' => array('inline_keyboard' => array(array(array('text' => '🪙 ' . $sym . ' card', 'callback_data' => 't:' . $mint))))), 30);
-            return '🖼️ Card sent';
+                'caption' => $sym . ': what a round trip costs right now. Forward it, or share the link: ' . $base . '/token/' . $mint,
+                'reply_markup' => array('inline_keyboard' => array(array(array('text' => $sym . ' card', 'callback_data' => 't:' . $mint))))), 30);
+            return 'Card sent';
         } catch (Exception $e) {
             tt_log('telegram share card failed: ' . $e->getMessage());
             return 'Could not send the card right now.';

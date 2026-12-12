@@ -572,7 +572,7 @@ class Tg
         $links = self::load('links', array());
         if (self::validCode($code) && isset($links[$code])) {
             try {
-                self::sendCard($links[$code]['chat'], "🔌 <b>Unlinked</b> from your Tolltale profile. No more alerts here.\n\nLink again any time from the profile page.", array());
+                self::sendCard($links[$code]['chat'], "<b>Unlinked</b> from your Tolltale profile. No more alerts here.\n\nLink again any time from the profile page.", array());
             } catch (Exception $e) {
                 tt_log('telegram unlink message failed: ' . $e->getMessage());
             }
@@ -589,23 +589,11 @@ class Tg
         if (!$l) {
             throw new UpstreamError('This browser is not linked to Telegram.');
         }
-        $s = TgBot::home($l['chat'], "🧪 <b>Test from Tolltale</b>: alerts from this browser arrive here.");
+        $s = TgBot::home($l['chat'], "<b>Test from Tolltale</b>: alerts from this browser arrive here.");
         self::sendCard($l['chat'], $s[0], $s[1], isset($s[2]) ? $s[2] : null);
         return array('sent' => true);
     }
 
-    private static function emoji($a, $group)
-    {
-        if ($group === 'watch') {
-            return '👀';
-        }
-        $k = isset($a['kind']) ? $a['kind'] : '';
-        if ($k === 'price') {
-            return $a['dir'] === 'below' ? '🛑' : '🎯';
-        }
-        $map = array('funding' => '💸', 'stock' => '📊', 'toll' => '🚪', 'lp' => '💧');
-        return isset($map[$k]) ? $map[$k] : '🔔';
-    }
 
     /** Checks every linked browser's alerts and sends one message per alert that has just triggered. */
     public static function run()
@@ -674,11 +662,11 @@ class Tg
                     }
                     if ($r['hit'] && empty($a['srvHit']) && !$paused) {
                         $kb = array(array_values(array_filter(array(
-                            $r['link'] && strpos($r['link'], 'https://') === 0 ? array('text' => '📊 Open on Tolltale', 'url' => $r['link']) : null,
-                            array('text' => '🔕 Mute this alert', 'callback_data' => 'm:' . self::muteKey($code, $a)),
+                            $r['link'] && strpos($r['link'], 'https://') === 0 ? array('text' => 'Open on Tolltale', 'url' => $r['link']) : null,
+                            array('text' => 'Mute this alert', 'callback_data' => 'm:' . self::muteKey($code, $a)),
                         ))));
                         try {
-                            self::sendCard($l['chat'], self::emoji($a, $group) . ' <b>' . htmlspecialchars($r['title'], ENT_QUOTES, 'UTF-8') . "</b>\n\n" . htmlspecialchars($r['body'], ENT_QUOTES, 'UTF-8') . "\n\n<i>🕒 " . gmdate('j M, H:i') . ' UTC</i>', $kb);
+                            self::sendCard($l['chat'], '<b>' . htmlspecialchars($r['title'], ENT_QUOTES, 'UTF-8') . "</b>\n\n" . htmlspecialchars($r['body'], ENT_QUOTES, 'UTF-8') . "\n\n<i>" . gmdate('j M, H:i') . ' UTC</i>', $kb);
                             $out['sent']++;
                         } catch (Exception $e) {
                             $out['errors']++;
@@ -722,7 +710,7 @@ class Tg
             foreach (TgDemo::tickBots() as $chat => $msgs) {
                 foreach ($msgs as $m) {
                     try {
-                        self::sendCard($chat, $m, array(array(array('text' => '🎮 Demo account', 'callback_data' => 'demo'))));
+                        self::sendCard($chat, $m, array(array(array('text' => 'Demo account', 'callback_data' => 'demo'))));
                         $out['sent']++;
                     } catch (Exception $e) {
                         $out['errors']++;

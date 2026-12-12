@@ -20,7 +20,7 @@
   <img src="https://img.shields.io/badge/Data-CoinGecko_Pro_API-8DC63F?style=flat-square" alt="Data: CoinGecko Pro API">
   <img src="https://img.shields.io/badge/Track-Trading_%26_Financial_Markets-2F6FDE?style=flat-square" alt="Track: Trading and Financial Markets">
   <img src="https://img.shields.io/badge/Superteam_Earn-Long_Tail_hackathon-D9622B?style=flat-square" alt="Superteam Earn Long Tail hackathon">
-  <img src="https://img.shields.io/badge/version-1.3.1-535861?style=flat-square" alt="Version 1.3.1">
+  <img src="https://img.shields.io/badge/version-1.3.2-535861?style=flat-square" alt="Version 1.3.2">
   <a href="AUDIT.md"><img src="https://img.shields.io/badge/Audit-every_claim_tested-0a924b?style=flat-square" alt="Audit: every claim tested"></a>
   <a href="AUDIT.md#security-review"><img src="https://img.shields.io/badge/Security_review-43_findings_fixed-0a924b?style=flat-square" alt="Security review: 43 findings fixed"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-535861?style=flat-square" alt="License: MIT"></a>
@@ -419,6 +419,7 @@ No framework, no build step, no client-side dependencies (tweetnacl is vendored 
 
 ## Versions
 
+- **1.3.2** (December 13, 2026): the Telegram bot speaks in plain text, with no emoji, arrows or bullets. A status is a word in brackets (`[low]`, `[mid]`, `[high]` for the cost to sell, `[watching]` or `[triggered]` for an alert), a safety check starts with OK, Watch or Risk, the first buyers are tappable letters (H still holds, B bought more, S sold some, X sold all), and the choice a card shows has its button in brackets.
 - **1.3.1** (December 13, 2026): errors on mainnet in plain words. A wallet that fails to send (Phantom's "Unexpected error") is checked and the trade can go through Tolltale's relay after one more approval, never twice; every error answer carries a `message` for Blink clients; PHP errors and fatal errors answer JSON; trades keep the last 15% of each Jupiter minute; the bot's swap card opens the trade in Phantom or Solflare where dial.to is blocked; wallet restores refuse addresses, recovery phrases and damaged keys. AUDIT.md findings 34 to 43.
 - **1.3.0** (December 10, 2026): the second security round. Per-visitor limits behind Railway's proxy, cache entries that expire, alert and live tape shares of the daily budget, Solana node read limits, 405 and 413 answers. AUDIT.md findings 18 to 33.
 - **1.2.0** (December 7, 2026): Meteora DLMM pool deposits. A wallet's DLMM positions are found on Solana (extended positions wider than 70 bins included) and valued from each bin's share, next to its Orca and Raydium positions, on the web, in the bot's Pool deposits tab, in the MCP tool and in out-of-range alerts. `bin/verify.php` recomputes them from raw accounts. Full-range Orca and Raydium positions read as "full range".

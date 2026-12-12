@@ -97,14 +97,15 @@ class TgFmt
     }
 
     /** Traffic light for a round trip: under 0.5% green, under 2% yellow, above red. */
-    public static function light($rt)
+    /** A choice button that the card is showing now: its label in brackets (plain text, no symbols). */
+    public static function sel($on, $label)
     {
-        return $rt === null ? '⚪' : ($rt < 0.005 ? '🟢' : ($rt < 0.02 ? '🟡' : '🔴'));
+        return $on ? '[' . $label . ']' : $label;
     }
 
-    public static function arrow($v)
+    public static function light($rt)
     {
-        return $v === null ? '▫️' : ($v >= 0 ? '📈' : '📉');
+        return $rt === null ? '[not checked]' : ($rt < 0.005 ? '[low]' : ($rt < 0.02 ? '[mid]' : '[high]'));
     }
 
     public static function btn($text, $data)
@@ -131,12 +132,12 @@ class TgFmt
 
     public static function stamp()
     {
-        return '<i>🕒 ' . gmdate('H:i:s') . ' UTC</i>';
+        return '<i>' . gmdate('H:i:s') . ' UTC</i>';
     }
 
     public static function short($addr)
     {
-        return substr($addr, 0, 4) . '…' . substr($addr, -4);
+        return substr($addr, 0, 4) . '...' . substr($addr, -4);
     }
 
     /** The bot's start link without its payload ("https://t.me/<bot>?start="), or null when the bot has no username yet. */
@@ -172,6 +173,6 @@ class TgFmt
 
     public static function back()
     {
-        return self::row(self::btn('⬅️ Menu', 'home'));
+        return self::row(self::btn('Menu', 'home'));
     }
 }
