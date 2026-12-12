@@ -357,8 +357,10 @@
       var rd = new FileReader();
       rd.onload = function () {
         try {
-          var d = JSON.parse(String(rd.result));
-          if (!d || d.app !== 'tolltale' || !d.items) throw new Error('That is not a Tolltale export.');
+          var d = null;
+          try { d = JSON.parse(String(rd.result)); } catch (x) { d = null; }
+          if (Array.isArray(d)) throw new Error('That is a wallet backup file. Restore it from Connect wallet, then Restore a wallet from its backup.');
+          if (!d || d.app !== 'tolltale' || !d.items) throw new Error('That is not a Tolltale export file. Choose the file named tolltale-profile with a date.');
           if (d.items['tt-local-wallet'] && TT.local.get() && !confirm('The file holds a Tolltale wallet and this browser has one already. Replace it? Back up the current one first.')) delete d.items['tt-local-wallet'];
           Object.keys(d.items).forEach(function (k) { if (k.indexOf('tt-') === 0) localStorage.setItem(k, d.items[k]); });
           TT.toast('Imported ' + Object.keys(d.items).length + ' items. Reloading.');

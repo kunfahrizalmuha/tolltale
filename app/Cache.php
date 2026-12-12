@@ -136,12 +136,14 @@ class Cache
         $lockFile = self::file('lock:' . $key);
         $fp = @fopen($lockFile, 'c');
         if ($fp) {
-            // Wait up to ~25s for another worker that is computing the same key.
+            // Wait up to ~50s for another worker that is computing the same key (as long as a web request waits for
+            // Jupiter), so a second visitor of the same token gets the first one's answer instead of spending its own
+            // Jupiter calls on the same quotes.
             $waited = 0;
             while (!flock($fp, LOCK_EX | LOCK_NB)) {
                 usleep(200000);
                 $waited += 200;
-                if ($waited > 25000) {
+                if ($waited > 50000) {
                     break;
                 }
             }

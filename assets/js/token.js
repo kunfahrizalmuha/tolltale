@@ -386,7 +386,10 @@
       b.removeAttribute('aria-busy');
       b.textContent = 'Sign with ' + TT.wallet.w.name;
       if (e && e.sim) return; // the simulation box already explains why
-      TT.toast(e && e.message ? e.message : 'The wallet did not sign.', true);
+      var msg = e && e.message ? e.message : 'The wallet did not sign.', old = $('[data-sign-err]', out);
+      if (old) old.remove();
+      b.insertAdjacentHTML('afterend', '<p class="err small" data-sign-err>' + TT.esc(msg) + '</p>');
+      TT.toast(msg, true);
     });
   }
   /* Demo mode: the live quote fills against test balances; nothing is signed or sent. */
@@ -516,7 +519,12 @@
 
   function poll(sig, entry, n) {
     var note = $('[data-confirm]');
-    TT.api('/api/tx/' + sig + '?wallet=' + TT.wallet.address).then(function (r) {
+    var link = '<a href="https://solscan.io/tx/' + encodeURIComponent(sig) + '" target="_blank" rel="noopener">Solscan</a>';
+    if (n > 60) {
+      if (note) note.innerHTML = 'Tolltale could not read this transaction\'s status for two minutes. Check it on ' + link + '; the journal keeps it as pending.';
+      return;
+    }
+    TT.api('/api/tx/' + sig + '?wallet=' + TT.wallet.address, { quiet: true }).then(function (r) {
       if (r.state === 'pending') {
         if (n > 40) {
           if (note) note.innerHTML = entry.protected
@@ -530,12 +538,14 @@
       }
       if (r.state === 'failed') {
         TT.journal.update(sig, { state: 'failed' });
-        if (note) note.outerHTML = '<p class="err">The transaction failed on chain (' + TT.esc(r.error) + '). Usually the price moved past your slippage limit. Nothing was swapped; only the network fee was spent.</p>';
+        if (note) note.outerHTML = '<p class="err">The transaction failed on chain: ' + TT.esc(r.explain || r.error) + ' Nothing was swapped; only the network fee was spent. See ' + link + '.</p>';
         return;
       }
       // Confirmed but not yet readable on the node: ask again rather than record a fill of zero.
       if (!r.changes) {
-        if (n < 40) setTimeout(function () { poll(sig, entry, n + 1); }, 2000);
+        if (n < 40) { setTimeout(function () { poll(sig, entry, n + 1); }, 2000); return; }
+        TT.journal.update(sig, { state: 'confirmed' });
+        if (note) note.innerHTML = 'Confirmed on Solana. The node has not shown the amounts yet; see them on ' + link + '.';
         return;
       }
       var ch = r.changes;

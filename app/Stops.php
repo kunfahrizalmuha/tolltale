@@ -98,6 +98,7 @@ class Stops
     /** Passes one allowed Trigger V2 call through with the server's API key and the user's token. */
     public static function proxy($method, $sub, $body, $jwt, $query)
     {
+        Jup::$trade = true;
         if (!self::onchain()) {
             return array(503, array('error' => 'On-chain stop orders need a Jupiter API key: set JUPITER_API_KEY in .env (from developers.jup.ag/portal). Stop alerts work without it.'));
         }

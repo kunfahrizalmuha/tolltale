@@ -1,6 +1,6 @@
 # Tolltale audit
 
-**Version 1.3.0 · audited again on December 10, 2026 · live site https://tolltale-production.up.railway.app**
+**Version 1.3.1 · audited again on December 10, 2026, errors on mainnet fixed in the code on December 13 · live site https://tolltale-production.up.railway.app**
 
 This page lists every claim that matters, the evidence for it, and the command that lets anyone check it again. The scripts are in [`tests/`](tests/) and in `bin/verify.php`, and run against the live site or a local copy. Nothing here asks you to take our word for it.
 
@@ -12,7 +12,7 @@ This page lists every claim that matters, the evidence for it, and the command t
 | The numbers are right | `bin/verify.php` loads no Tolltale code: it fetches CoinGecko, Jupiter, Solana RPC and Yahoo Finance itself and recomputes the numbers the site shows. On December 10, 2026, against the live site: 113 checks, 110 passed, none failed, 3 warnings (sources that moved after Tolltale cached them, and a sample wallet with nothing left to compare). |
 | Transactions are safe | The server holds no key and never signs. Every transaction path is simulated on Solana before the wallet sees it, the relay checks every signature before anything reaches Solana, and a refusal comes with the reason in plain words. Two transfers signed in the page landed on Solana devnet through the relay. |
 | Secrets stay secret | No key or token is in the code or in any commit; the live server refuses every private file, in any letter case. |
-| It is safe to use | Two rounds of review found 33 issues: 5 high, 9 medium, 15 low and 4 informational. The first round (December 7) was our own checks and an independent code review; the second (December 9 and 10) was a penetration test of the live site, a read of its logs and a second independent review. All 33 are fixed and live, each proved by a test or named as checked by review. What is still open is listed under [Known limits](#known-limits). Details in [Security review](#security-review). |
+| It is safe to use | Three rounds found 43 issues: 5 high, 14 medium, 19 low and 5 informational. The first round (December 7) was our own checks and an independent code review; the second (December 9 and 10) was a penetration test of the live site, a read of its logs and a second independent review; the third (December 13) hunted the errors a trader meets on mainnet. Findings 1 to 33 are fixed and live; 34 to 43 are fixed in the code and tested on a local copy and on Solana devnet, and go live with the next deploy. Each is proved by a test or named as checked by review. What is still open is listed under [Known limits](#known-limits). Details in [Security review](#security-review). |
 
 ## Check it yourself
 
@@ -74,7 +74,9 @@ A second round, on December 9 and 10, 2026, attacked the live site itself:
 5. **The live logs**: the app log and Railway's request log (1 server error in 1,285 requests, a PHP notice, finding 33) and the volume size (229 of 500 MB after two days, finding 19).
 6. **A second independent AI review** of the code, again without our conclusions, aimed at cost and resource attacks: findings 19 to 24 and 26 to 32 come from it, each checked against the code before it was fixed.
 
-Findings 18 to 33 below are from this round. This is a code review plus our own penetration tests, not a paid penetration test by an outside firm. What is still open is listed under [Known limits](#known-limits).
+A third round, on December 13, 2026, went after the errors a trader meets on mainnet: what a wallet, a Blink client or the browser shows when something fails, and what happens when the site is busy. It sent every token endpoint for nine kinds of token (SOL, USDC, a Token-2022 stablecoin, a liquid staking token, a stock token, a pump.fun token and others), ran every page and transaction path against the live site, read failed mainnet swaps, and reproduced each fault before fixing it. Findings 34 to 43 come from it.
+
+Findings 18 to 33 below are from the second round. This is a code review plus our own penetration tests, not a paid penetration test by an outside firm. What is still open is listed under [Known limits](#known-limits).
 
 ### Findings and fixes
 
@@ -113,6 +115,16 @@ Findings 18 to 33 below are from this round. This is a code review plus our own 
 | 31 | Low | The CSV guard from finding 11 let a cell through if it merely started with a digit, so `+1+cmd\|...` stayed a formula. | Only a whole number (with an optional sign, decimals, exponent or `%`) skips the guard. | `tests/browser/xss_and_csv.js`: `+1+cmd\|...` exports as text, negative numbers stay numbers. |
 | 32 | Low | A few values from the API were put into the page without escaping: addresses and transaction ids in links, a trade's side, a news kind, a flow label, a logo's mint. All come from checked sources today; nothing was exploitable. | Each is escaped or URL-encoded where it lands. | `node --check` on every script; `tests/browser/pages.js`: every page renders with no error. |
 | 33 | Info | Small robustness gaps: a wallet trade with no exit price raised a PHP notice in the risk desk, the risk endpoints took any number of positions, and the search term had no length cap. | Skipped trades carry no exit; the risk desk reads at most 50 positions; a search term is cut to 100 characters. | `tests/api_check.py`. |
+| 34 | Medium | When a wallet failed to send a transaction, its own error reached the trader as it came: Phantom says only "Unexpected error", and nothing said whether anything had been sent. | Wallet errors are said in plain words (a decline, an expired transaction, a locked wallet, an error of the wallet's own). When a wallet fails to send, Tolltale waits a few seconds, checks the wallet's latest signatures, and only if nothing new landed asks whether to send it through its own relay after one more approval in the wallet; the relay then shows Solana's reason if it refuses. If the very same transaction is already on chain, the relay answers with its signature instead of an error, so a trade never lands twice. | `tests/browser/wallet_errors.js` with a stand-in wallet that fails like Phantom: the check, the question and the relay's answer. `tests/browser/devnet_send.js` on Solana devnet: 9 of 9, the second send of one transaction answered with the same signature. |
+| 35 | Medium | A Blink (Solana Actions) request that failed in the shared error handler (a rate limit, the daily budget, a data source down) answered `{"error": ...}` with no `message`, the only field wallets and dial.to read, so they showed "Unexpected error". | Every error answer carries its reason as `message` too. | `tests/security_http.py`: an error answer and a Blink refusal carry `message`. |
+| 36 | Medium | A PHP `Error` (a TypeError, a division by zero) skipped the `catch (Exception)` around every request, and a fatal error (time or memory) ended it before any catch; both answered an empty 500, read by clients as "Unexpected end of JSON input". | Requests catch every `Throwable`; a shutdown handler answers a fatal error in the same JSON (or a short page with a reload link) and logs its file and line. | On a local copy, a forced division by zero and a forced memory fatal both answered JSON with a message and were logged with file and line. |
+| 37 | Medium | When token pages filled the shared Jupiter minute, a trader's own swap quote and swap build were refused as "rate limiting", at once when more than six requests were already waiting (the cap from finding 24). Seen on December 13 while several pages loaded at the same time. | Round trips, exit sizes and other analytics stop at 85% of each minute; a swap quote, a swap build, a limit, stop or recurring order and a Blink buy may use the rest. Up to 16 requests may wait for the next minute, and a second visitor of the same token waits up to 50 seconds for the first one's answer instead of spending Jupiter calls on the same quotes. | On a local copy after the change: the swap, stop order and recurring order UI checks pass, and 39 of 40 transaction paths simulate (the 40th was a fresh launch whose price moved past its 1% slippage limit, explained in words). |
+| 38 | Medium | The bot's "Buy in your wallet" button opens the Blink on dial.to, which some networks block: from an Indonesian ISP, dial.to resolved to the ISP's block page, so the button led nowhere. | The swap card adds Open in Phantom and Open in Solflare, which open Tolltale's own trade page inside the wallet app, where the wallet signs the same swap. | The rendered card carries both links; phantom.app and solflare.com answer from the same network. `tests/bot/bot_check.php`: 99 steps, 0 problems. |
+| 39 | Low | Restoring a Tolltale wallet: a broken backup file showed "Unexpected token in JSON", a 12-word recovery phrase got a generic error, a key whose two halves do not belong together was accepted (every transaction it signed would then be refused), and a wallet address pasted as the key would have made a wallet whose key anyone could derive. | Each is refused with what it is and what to paste instead, and a chosen file is read before the restore runs. | `tests/browser/wallet_errors.js`: the address, the phrase, the broken file and the mismatched key are refused; a real key restores to its own address. |
+| 40 | Low | Importing a file that is not a Tolltale export on the profile page showed "Unexpected token". | It says which file to choose (and that a wallet backup belongs in the wallet restore). | `tests/browser/wallet_errors.js`. |
+| 41 | Low | Jupiter's own refusals reached the trader bare, for example "Invalid route plan with metadata" or "Unexpected error". | Each is wrapped with what Jupiter was asked to do and the next step (a fresh quote, or checking an order's amount). | `tests/security_unit.php`: 3 checks. |
+| 42 | Low | A swap that failed on chain said only "usually slippage"; the confirmation check retried forever when the status call failed, and stayed on "waiting" when the node never showed the amounts. | A failed transaction is explained from its own logs; the check stops after two minutes with a Solscan link, and a confirmed swap is recorded as confirmed even when the amounts never show. | A real failed Jupiter swap from mainnet, read through a local copy: "The price has moved past your slippage limit since the quote." `tests/security_unit.php`. |
+| 43 | Info | Without access to the host, nobody could read what failed for real visitors. | An operator-only `/api/ops/log` (the cron secret in `X-Cron-Secret`) returns the end of the app log, with every configured secret blanked out. | `tests/security_http.py`: refused without the header. |
 
 The review also checked these, and they were already fine:
 
@@ -131,13 +143,14 @@ The review also checked these, and they were already fine:
 ### Security tests
 
 ```bash
-php tests/security_unit.php                       # 48 checks on the app code, no network
-TT_BASE=http://127.0.0.1:8117 python tests/security_http.py   # 29 checks over HTTP against a local copy under Apache
+php tests/security_unit.php                       # 53 checks on the app code, no network
+TT_BASE=http://127.0.0.1:8117 python tests/security_http.py   # 32 checks over HTTP against a local copy under Apache
 TT_LIVE=1 TT_BASE=https://tolltale-production.up.railway.app python tests/security_http.py   # the same, live, without the limit pre-fills
 TT_BASE=http://127.0.0.1:8117 node tests/browser/xss_and_csv.js
+TT_BASE=http://127.0.0.1:8117 node tests/browser/wallet_errors.js
 ```
 
-Last results (December 10, 2026): 48 of 48 on the app code; 29 of 29 over HTTP against a local copy under Apache and 21 of 21 against the live site; 5 of 5 for the script, link and CSV checks in a real browser, on the live site. `tests/security_http.py` pre-fills a made-up visitor's rate limit buckets in `data/limits`, which is why its full run is against a local copy that shares this folder.
+Last results: on December 13, 2026, 53 of 53 on the app code, 32 of 32 over HTTP against a local copy under Apache, 5 of 5 for the script, link and CSV checks and 12 of 12 for the wallet and key errors in a real browser, on a local copy; on December 10, 21 of 21 over HTTP against the live site. `tests/security_http.py` pre-fills a made-up visitor's rate limit buckets in `data/limits`, which is why its full run is against a local copy that shares this folder.
 
 ## Secrets
 

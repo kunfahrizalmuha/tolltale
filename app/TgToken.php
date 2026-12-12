@@ -514,9 +514,14 @@ class TgToken
             '🔁 Selling straight back would cost ' . TgFmt::pct($q['roundTrip']) . "\n" .
             '🧭 Route: ' . TgFmt::e($q['route']) . "\n\n" .
             ($q['cannotSellBack'] ? "⛔ Jupiter cannot quote selling this back. Do not buy what you cannot sell.\n\n" : '') .
-            "⚡ <b>Buy in your wallet</b> opens a Solana Blink: your wallet shows the transaction and signs it. Tolltale never holds funds.";
+            "⚡ <b>Buy in your wallet</b> opens a Solana Blink: your wallet shows the transaction and signs it. Tolltale never holds funds.\n" .
+            'Where the Blink page does not open (some networks block dial.to), Open in Phantom or Open in Solflare signs the same swap on Tolltale inside the wallet app.';
         $base = tt_public_base();
         $blink = strpos($base, 'https://') === 0 ? 'https://dial.to/?action=' . rawurlencode('solana-action:' . $base . '/api/actions/toll/' . $mint) : null;
+        // The same trade page opened inside the wallet app's own browser: no Blink client in between.
+        $page = strpos($base, 'https://') === 0 ? $base . '/token/' . $mint . '#trade' : null;
+        $phantom = $page ? 'https://phantom.app/ul/browse/' . rawurlencode($page) . '?ref=' . rawurlencode($base) : null;
+        $solflare = $page ? 'https://solflare.com/ul/v1/browse/' . rawurlencode($page) . '?ref=' . rawurlencode($base) : null;
         $b1 = array();
         foreach (array(100, 1000, 10000) as $x) {
             $b1[] = TgFmt::btn(($side === 'buy' && $x === $usd ? '• ' : '') . 'Buy $' . ($x >= 1000 ? ($x / 1000) . 'k' : $x), self::nav($mint, 'swap', 'b' . $x));
@@ -527,6 +532,7 @@ class TgToken
         }
         return array($text, self::foot($mint, array($b1, $b2,
             TgFmt::row($blink ? TgFmt::url('⚡ Buy in your wallet', $blink) : null, TgFmt::link('🌐 Swap on Tolltale', '/token/' . $mint . '#trade')),
+            TgFmt::row($phantom ? TgFmt::url('Open in Phantom', $phantom) : null, $solflare ? TgFmt::url('Open in Solflare', $solflare) : null),
             TgFmt::row(TgFmt::btn('🎮 Try it in demo', self::nav($mint, 'demo', 'menu'))))));
     }
 

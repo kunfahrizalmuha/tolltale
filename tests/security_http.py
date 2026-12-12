@@ -215,6 +215,18 @@ if LIVE:
     rep(codes[-1] == 429 and len(codes) <= 41, 'the relay share holds with a new forged X-Forwarded-For and X-Real-IP on every call',
         '429 after %d calls' % len(codes) if codes[-1] == 429 else 'never limited in %d calls' % len(codes))
 
+# ---------- Finding 34: every error answer carries "message", which Solana Actions clients read ----------
+code, body, _ = call('/api/answer?q=JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN&usd=0.5', headers={'X-Forwarded-For': OTHER})
+try:
+    d = json.loads(body)
+except ValueError:
+    d = {}
+rep(code == 422 and d.get('message') == d.get('error') and bool(d.get('message')), 'an error answer carries its reason as "message" too', '%d %s' % (code, body[:90]))
+code, body, _ = call('/api/actions/toll/JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN?usd=10', {'account': 'not-an-address'}, headers={'X-Forwarded-For': OTHER})
+rep(code == 400 and '"message"' in body, 'a Blink refusal is a message a wallet can show', '%d %s' % (code, body[:90]))
+code, _, _ = call('/api/ops/log')
+rep(code == 403, 'the operator log is refused without the operator header', str(code))
+
 for b in ([] if LIVE else ['cg', 'jup', 'send', 'live', 'rpc']):
     try:
         os.remove(os.path.join(DATA, 'limits', '%s-%s.json' % (b, hashlib.md5(VISITOR.encode()).hexdigest())))

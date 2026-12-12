@@ -48,6 +48,34 @@ if ($path === '/index.php') {
     $path = '/';
 }
 
+// A fatal error (a request past its time limit, memory) ends PHP before any catch runs, and the browser got an empty
+// 500 it could not read ("Unexpected end of JSON input" in some clients). Answer it in the same JSON as every error.
+register_shutdown_function(function () use ($path) {
+    $e = error_get_last();
+    if (!$e || !in_array($e['type'], array(E_ERROR, E_CORE_ERROR, E_COMPILE_ERROR, E_USER_ERROR), true)) {
+        return;
+    }
+    tt_log('fatal on ' . $path . ': ' . $e['message'] . ' (' . basename($e['file']) . ':' . $e['line'] . ')');
+    if (headers_sent()) {
+        return;
+    }
+    while (ob_get_level() > 0) {
+        ob_end_clean();
+    }
+    $slow = stripos($e['message'], 'Maximum execution time') !== false;
+    $msg = $slow ? 'This took too long on our side. Try again: the second try is usually quick, because the first one filled the cache.'
+        : 'Something failed on our side. Try again in a minute.';
+    http_response_code(503);
+    if (strpos($path, '/api/') === 0 || $path === '/mcp') {
+        header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: no-store');
+        echo json_encode(array('error' => $msg, 'message' => $msg, 'code' => $slow ? 'timeout' : 'fatal'));
+    } else {
+        header('Content-Type: text/html; charset=utf-8');
+        echo '<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>Try again | Tolltale</title><body style="font-family:system-ui,sans-serif;padding:32px"><p>' . htmlspecialchars($msg, ENT_QUOTES, 'UTF-8') . '</p><p><a href="">Reload this page</a></p></body></html>';
+    }
+});
+
 try {
     Router::dispatch($path);
 } catch (BudgetError $ex) {
@@ -65,8 +93,10 @@ try {
     }
     http_response_code(503);
     View::page('error', array('message' => $ex->getMessage()), array('title' => 'Data source busy | Tolltale', 'noindex' => true));
-} catch (Exception $ex) {
-    tt_log('web error on ' . $path . ': ' . $ex->getMessage());
+} catch (Throwable $ex) {
+    // Throwable, not only Exception: in PHP 7 a TypeError or a division by zero is an Error, which used to end the
+    // request with an empty 500 instead of this answer.
+    tt_log('web error on ' . $path . ': ' . get_class($ex) . ': ' . $ex->getMessage() . ' (' . basename($ex->getFile()) . ':' . $ex->getLine() . ')');
     if (strpos($path, '/api/') === 0) {
         tt_json(array('error' => 'Something failed on our side. Try again in a minute.'), 500);
     }

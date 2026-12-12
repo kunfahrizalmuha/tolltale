@@ -158,7 +158,12 @@ class Orders
     /** A call to Jupiter's trigger API, inside the shared Jupiter allowance. */
     private static function jup($call)
     {
-        return Jup::call($call);
+        Jup::$trade = true;
+        try {
+            return Jup::call($call);
+        } catch (UpstreamError $e) {
+            throw Jup::said($e, 'handle this limit order', 'Check the amount and price, then try again in a moment.');
+        }
     }
 
     /** The wallet's open Jupiter limit orders. */

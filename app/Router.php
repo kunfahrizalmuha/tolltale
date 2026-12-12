@@ -373,6 +373,22 @@ class Router
         if (preg_match('#^/api/wallet/([1-9A-HJ-NP-Za-km-z]{32,44})/exitpnl$#', $path, $m)) {
             tt_json(Edge::exitPnl($m[1]), 200, 120);
         }
+        if (preg_match('#^/api/wallet/([1-9A-HJ-NP-Za-km-z]{32,44})/recent$#', $path, $m)) {
+            // The wallet's latest signatures, so the page can tell whether a wallet that reported an error sent anyway.
+            try {
+                $r = Rpc::call('getSignaturesForAddress', array($m[1], array('limit' => 10, 'commitment' => 'confirmed')), 15);
+            } catch (UpstreamError $e) {
+                tt_json(array('error' => 'The Solana node did not answer. Check your wallet before you try again.'), 503);
+            }
+            $out = array();
+            foreach (is_array($r) ? $r : array() as $x) {
+                if (isset($x['signature'])) {
+                    $out[] = array('signature' => (string) $x['signature'], 'slot' => isset($x['slot']) ? (int) $x['slot'] : null,
+                        'failed' => !empty($x['err']), 'time' => isset($x['blockTime']) ? (int) $x['blockTime'] : null);
+                }
+            }
+            tt_json(array('signatures' => $out));
+        }
         if ($path === '/api/tx/send' && $method === 'POST') {
             Limit::take('send');
             $b = json_decode((string) file_get_contents('php://input'), true);
@@ -642,6 +658,35 @@ class Router
             } catch (UpstreamError $e) {
                 tt_json(array('error' => $e->getMessage()), 422);
             }
+        }
+        if ($path === '/api/ops/log') {
+            // For the operator only: the end of the app log, to see what failed for real visitors without host access.
+            // Every configured secret and anything shaped like a bot token is blanked out first.
+            if (!Limit::trusted()) {
+                tt_json(array('error' => 'Forbidden'), 403);
+            }
+            $n = max(10, min(500, isset($_GET['n']) ? (int) $_GET['n'] : 200));
+            $lines = array();
+            $fp = @fopen(TT_DATA . '/app.log', 'r');
+            if ($fp) {
+                fseek($fp, 0, SEEK_END);
+                $size = ftell($fp);
+                fseek($fp, max(0, $size - 262144));
+                $lines = array_slice(explode("\n", trim((string) stream_get_contents($fp))), -$n);
+                fclose($fp);
+            }
+            $hide = array();
+            foreach (array('COINGECKO_API_KEY', 'JUPITER_API_KEY', 'TELEGRAM_BOT_TOKEN', 'CRON_SECRET', 'TELEGRAM_WEBHOOK_SECRET', 'SOLANA_RPC_URL') as $k) {
+                $v = (string) tt_env($k);
+                if (strlen($v) >= 12) {
+                    $hide[] = $v;
+                }
+            }
+            foreach ($lines as $i => $l) {
+                $l = str_replace($hide, '[secret]', $l);
+                $lines[$i] = preg_replace('/\b\d{6,12}:[A-Za-z0-9_-]{30,}\b/', '[secret]', $l);
+            }
+            tt_json(array('lines' => $lines));
         }
         if ($path === '/api/warm') {
             // The secret travels in a header (URLs end up in access logs), is 16 characters or more and not the example.

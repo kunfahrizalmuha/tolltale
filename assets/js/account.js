@@ -32,6 +32,30 @@
   function readLen(b, o) { var len = 0, shift = 0, x; do { x = b[o++]; len |= (x & 0x7f) << shift; shift += 7; } while (x & 0x80); return [len, o]; }
 
   var naclP = null;
+  /*
+   * A 64 byte secret key from a backup file (a JSON list of 64 numbers) or a pasted base58 key. Everything else is
+   * refused with what it looks like instead; a 32 byte value is a wallet address, never a key.
+   */
+  function readSecret(t) {
+    if (!t) throw new Error('Paste your secret key or choose your backup file.');
+    if (/^[a-z]+(\s+[a-z]+){11,23}$/i.test(t)) {
+      throw new Error('That looks like a recovery phrase. Tolltale takes a private key instead: in Phantom, open Settings, Manage Accounts, pick the account, then Show Private Key.');
+    }
+    var sk;
+    if (t[0] === '[' || t[0] === '{') {
+      var v = null;
+      try { v = JSON.parse(t); } catch (e) { v = null; }
+      if (v && v.app === 'tolltale') throw new Error('That is a Tolltale profile export. Import it on the Profile page: Your data, Import a copy.');
+      var bytes = Array.isArray(v) && v.length === 64 && v.every(function (x) { return x === Math.floor(x) && x >= 0 && x <= 255; });
+      if (!bytes) throw new Error('That file is not a Solana key backup: a backup holds a list of 64 numbers from 0 to 255.');
+      sk = new Uint8Array(v);
+    } else {
+      sk = TT.b58decode(t.replace(/\s+/g, ''));
+    }
+    if (sk.length === 32) throw new Error('That is a wallet address, not a secret key. The secret key is about twice as long.');
+    if (sk.length !== 64) throw new Error('A Solana secret key is 64 bytes; this one is ' + sk.length + '. Check that you copied all of it.');
+    return sk;
+  }
   function nacl() {
     if (window.nacl && window.nacl.sign) return Promise.resolve(window.nacl);
     if (!naclP) naclP = new Promise(function (res, rej) {
@@ -89,10 +113,12 @@
     },
     restore: function (text, password) {
       return nacl().then(function (n) {
-        var t = String(text || '').trim(), sk;
-        if (!t) throw new Error('Paste your secret key or choose your backup file.');
-        if (t[0] === '[') { sk = new Uint8Array(JSON.parse(t)); } else { sk = TT.b58decode(t); }
-        if (sk.length !== 64) throw new Error('A Solana secret key is 64 bytes; this one is ' + sk.length + '.');
+        var sk = readSecret(String(text || '').trim());
+        // The second half of a secret key is the public key of the first half; a key whose halves differ would sign
+        // for an address it does not own, and every transaction would be refused.
+        if (!eq(n.sign.keyPair.fromSeed(sk.slice(0, 32)).publicKey, sk.slice(32))) {
+          throw new Error('This key is damaged: its two halves do not belong together. Use the original backup file, or export the key from your wallet again.');
+        }
         var kp = n.sign.keyPair.fromSecretKey(sk);
         return store(TT.b58encode(kp.publicKey), kp.secretKey, password);
       }).then(function (rec) { rec.backedUp = true; write(KEY, rec); connectLocal(rec); return rec; });
@@ -262,13 +288,18 @@
       '<label>Or paste the secret key<textarea rows="3" spellcheck="false" autocomplete="off" data-sk></textarea></label>' +
       (canEncrypt ? '<label>New password (recommended)<input type="password" autocomplete="new-password" data-pw1></label>' : '') +
       '<p class="err small" data-r-err hidden></p><button class="btn btn-toll btn-block" type="submit">Restore and connect</button></form>', { wide: true });
-    var f = $('[data-restore]'), fromFile = '';
+    var f = $('[data-restore]'), fromFile = '', reading = Promise.resolve();
     $('[data-file]', f).addEventListener('change', function (e) {
       var file = e.target.files && e.target.files[0];
+      fromFile = '';
       if (!file) return;
-      var rd = new FileReader();
-      rd.onload = function () { fromFile = String(rd.result || ''); };
-      rd.readAsText(file);
+      // Restore waits for the file, so a quick tap on the button never restores from an empty field instead.
+      reading = new Promise(function (done) {
+        var rd = new FileReader();
+        rd.onload = function () { fromFile = String(rd.result || ''); done(); };
+        rd.onerror = function () { done(); };
+        rd.readAsText(file);
+      });
     });
     f.addEventListener('submit', function (e) {
       e.preventDefault();
@@ -276,7 +307,7 @@
       if (pw && pw.length < 8) { err.hidden = false; err.textContent = 'Use at least 8 characters, or leave the password empty.'; return; }
       if (read(KEY) && !confirm('This replaces the Tolltale wallet already in this browser. Make sure that one is backed up. Continue?')) return;
       btn.setAttribute('aria-busy', 'true');
-      TT.local.restore(fromFile || $('[data-sk]', f).value, pw).then(function (rec) {
+      reading.then(function () { return TT.local.restore(fromFile || $('[data-sk]', f).value, pw); }).then(function (rec) {
         TT.closeSheet();
         TT.toast('Wallet restored and connected: ' + TT.short(rec.address));
       }).catch(function (x) { btn.removeAttribute('aria-busy'); err.hidden = false; err.textContent = x.message; });

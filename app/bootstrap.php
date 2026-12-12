@@ -3,7 +3,7 @@
 
 define('TT_ROOT', dirname(__DIR__));
 define('TT_DATA', TT_ROOT . '/data');
-define('TT_VERSION', '1.2.0');
+define('TT_VERSION', '1.3.1');
 
 date_default_timezone_set('UTC');
 mb_internal_encoding('UTF-8');
@@ -178,12 +178,17 @@ function tt_json($data, $status = 200, $cacheSeconds = 0)
     } else {
         header('Cache-Control: no-store');
     }
+    // An error answer carries its reason as "message" too: Solana Actions clients (wallets, dial.to, X) read only that
+    // field and show a bare "Unexpected error" without it.
+    if ($status >= 400 && is_array($data) && isset($data['error']) && is_string($data['error']) && !isset($data['message'])) {
+        $data['message'] = $data['error'];
+    }
     // A byte of broken UTF-8 in upstream data becomes U+FFFD instead of emptying the whole answer.
     $out = json_encode($data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRESERVE_ZERO_FRACTION | JSON_INVALID_UTF8_SUBSTITUTE);
     if ($out === false) {
         tt_log('json encode failed: ' . json_last_error_msg());
         http_response_code(500);
-        $out = '{"error":"Something failed on our side. Try again in a minute."}';
+        $out = '{"error":"Something failed on our side. Try again in a minute.","message":"Something failed on our side. Try again in a minute."}';
     }
     echo $out;
     exit;

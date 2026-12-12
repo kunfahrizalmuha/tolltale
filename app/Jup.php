@@ -90,6 +90,13 @@ class Jup
      * Takes up to $need request slots in the current one-minute window (file lock, shared by all workers).
      * Waits for the next window when the current one is used up, until $deadline. Returns slots granted.
      */
+    /**
+     * Set while a request serves a trade (a swap quote, a swap build, an order, a Blink buy). Analytics stop at 85% of
+     * each minute; a trade may use the rest, so a visitor can still quote and sign a swap while busy token pages have
+     * filled the minute with round trips and exit sizes.
+     */
+    public static $trade = false;
+
     public static function acquire($need, $deadline)
     {
         // The visitor needs room for the whole request, but only the slots granted below are counted against them,
@@ -99,6 +106,8 @@ class Jup
         if (PHP_SAPI === 'cli') {
             // Background jobs (warm, alerts) use at most 70% of each minute, so visitors always have the rest.
             $cap = max(5, (int) floor($cap * 0.7));
+        } elseif (!self::$trade) {
+            $cap = max(8, (int) floor($cap * 0.85));
         }
         $file = TT_DATA . '/jupiter-window.json';
         $parked = null;
@@ -113,12 +122,13 @@ class Jup
     }
 
     /**
-     * A web request that waits for the next minute holds one of the server's few workers. At most six wait at once;
-     * the rest hear at once that Jupiter is busy, so a burst of requests cannot tie up the whole site.
+     * A web request that waits for the next minute holds one of the server's 32 workers. At most 16 wait at once (one
+     * token page alone asks for several panels in parallel); the rest hear at once that Jupiter is busy, so a burst of
+     * requests can never tie up every worker.
      */
     private static function park()
     {
-        for ($i = 0; $i < 6; $i++) {
+        for ($i = 0; $i < 16; $i++) {
             $fp = @fopen(TT_DATA . '/jupiter-wait-' . $i . '.lock', 'c');
             if ($fp && flock($fp, LOCK_EX | LOCK_NB)) {
                 return $fp;
@@ -264,6 +274,22 @@ class Jup
                 sleep(2 * ($try + 1));
             }
         }
+    }
+
+    /**
+     * A Jupiter refusal in plain words: what it was asked to do, what it said, and what to do next. Its own text can be
+     * as bare as "Unexpected error" or "Invalid route plan with metadata", which tells a trader nothing.
+     */
+    public static function said(UpstreamError $e, $what, $next = 'Get a fresh quote and try again in a moment.')
+    {
+        if ($e->status === 429) {
+            return $e;
+        }
+        $m = rtrim(trim($e->getMessage()), '.');
+        if ($m === '' || preg_match('/^HTTP \d+$/', $m) || preg_match('/unexpected|internal/i', $m)) {
+            $m = 'it had an error on its side' . ($m !== '' ? ' (' . $m . ')' : '');
+        }
+        return new UpstreamError('Jupiter could not ' . $what . ': ' . $m . '. ' . $next, $e->status);
     }
 
     /** A swap transaction (base64, unsigned) for the user to sign. With a Jito tip, Jupiter adds the tip transfer instead of a priority fee (it takes one or the other). */

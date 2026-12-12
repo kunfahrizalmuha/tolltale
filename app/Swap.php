@@ -59,6 +59,7 @@ class Swap
 
     public static function quote($side, $mint, $payMint, $amount, $slippageBps)
     {
+        Jup::$trade = true;
         if (!tt_is_address($mint) || !isset(self::$pay[$payMint])) {
             throw new UpstreamError('Pick a token and pay with SOL or USDC.');
         }
@@ -139,6 +140,7 @@ class Swap
 
     public static function build($quote, $user, $protect = false)
     {
+        Jup::$trade = true;
         if (!tt_is_address($user)) {
             throw new UpstreamError('Connect a wallet first.');
         }
@@ -146,7 +148,11 @@ class Swap
             throw new UpstreamError('Get a fresh quote first.');
         }
         $tip = $protect ? Jito::tip() : null;
-        $r = Jup::swap($quote, $user, $tip ? $tip['lamports'] : null);
+        try {
+            $r = Jup::swap($quote, $user, $tip ? $tip['lamports'] : null);
+        } catch (UpstreamError $e) {
+            throw Jup::said($e, 'build this swap');
+        }
         if (empty($r['swapTransaction'])) {
             throw new UpstreamError('Jupiter did not return a transaction. Get a fresh quote and try again.');
         }
@@ -188,6 +194,11 @@ class Swap
         try {
             $sig = Rpc::call('sendTransaction', array($tx, array('encoding' => 'base64', 'preflightCommitment' => 'processed', 'maxRetries' => 3)), 25);
         } catch (Exception $e) {
+            // Sent before (a wallet that reported an error after sending, or a second tap): it is already on chain, so
+            // answer with its signature and let the page follow it, instead of an error over a trade that went through.
+            if (self::alreadySent($e->getMessage(), Rpc::$lastError)) {
+                return array('signature' => self::firstSignature($tx), 'already' => true);
+            }
             throw new UpstreamError('Solana refused the transaction: ' . self::sendReason($e->getMessage(), Rpc::$lastError));
         }
         if (!is_string($sig) || strlen($sig) < 60) {
@@ -229,6 +240,21 @@ class Swap
             }
         }
         return null;
+    }
+
+    /** Whether a refused send means the same transaction is already on chain. */
+    private static function alreadySent($msg, $err)
+    {
+        $all = $msg . ' ' . json_encode(is_array($err) ? $err : array());
+        return stripos($all, 'AlreadyProcessed') !== false || stripos($all, 'already been processed') !== false;
+    }
+
+    /** The transaction's first signature in base58: its id on Solana. */
+    public static function firstSignature($b64)
+    {
+        $tx = base64_decode($b64, true);
+        list(, $at) = self::shortvec((string) $tx, 0);
+        return Sol::b58encode(substr((string) $tx, $at, 64));
     }
 
     /** Solana's compact length prefix: the value and the offset after it. */
@@ -285,7 +311,15 @@ class Swap
             return array('state' => 'pending');
         }
         if (!empty($s['err'])) {
-            return array('state' => 'failed', 'error' => is_string($s['err']) ? $s['err'] : json_encode($s['err']));
+            $logs = array();
+            try {
+                $ft = Rpc::call('getTransaction', array($sig, array('encoding' => 'json', 'maxSupportedTransactionVersion' => 1, 'commitment' => 'confirmed')));
+                $logs = (array) tt_get($ft ? $ft : array(), 'meta.logMessages', array());
+            } catch (Exception $e) {
+                $logs = array();
+            }
+            return array('state' => 'failed', 'error' => is_string($s['err']) ? $s['err'] : json_encode($s['err']),
+                'explain' => Orders::explain($s['err'], $logs));
         }
         $level = isset($s['confirmationStatus']) ? $s['confirmationStatus'] : 'processed';
         if ($level === 'processed') {

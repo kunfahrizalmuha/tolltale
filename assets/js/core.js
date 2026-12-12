@@ -397,17 +397,72 @@
     closeSheet();
     document.dispatchEvent(new CustomEvent('tt:wallet', { detail: TT.wallet }));
   };
+  /* True when the person said no in the wallet (wallets word it differently; 4001 is the standard code). */
+  TT.walletDeclined = function (e) {
+    var m = String((e && e.message) || e || '');
+    return !!e && (e.code === 4001 || /reject|declin|denied|cancel|closed|dismiss/i.test(m));
+  };
+  /* A wallet's error in plain words. Phantom, among others, reports most failures only as "Unexpected error". */
+  TT.walletError = function (e) {
+    var m = String((e && e.message) || e || '').trim();
+    if (TT.walletDeclined(e)) return 'You declined it in your wallet. Nothing was sent.';
+    if (/blockhash|expired/i.test(m)) return 'The transaction expired while it waited in your wallet. Get a fresh quote and approve it within a minute.';
+    if (/insufficient|not enough/i.test(m)) return 'Your wallet says there is not enough SOL or tokens for this and its network fee.';
+    if (/locked/i.test(m)) return 'Your wallet is locked. Unlock it and try again.';
+    if (/unexpected|internal|went wrong/i.test(m) || (e && e.code === -32603)) return 'Your wallet stopped with an error of its own ("' + m.slice(0, 60) + '").';
+    return m || 'The wallet did not sign.';
+  };
+  function walletFail(e) { throw new Error(TT.walletError(e)); }
+  function recentSigs(addr) {
+    return TT.api('/api/wallet/' + addr + '/recent', { quiet: true, timeout: 20000 }).then(function (r) {
+      return r.signatures.map(function (x) { return x.signature; });
+    });
+  }
+  /* Signs in the wallet, then Tolltale's relay sends it: Solana's preflight answer comes back in plain words. */
+  function relaySend(txBase64) {
+    return TT.signOnly(txBase64).then(function (signed) {
+      return TT.api('/api/tx/send', { body: { transaction: signed }, timeout: 40000 });
+    }).then(function (r) { return r.signature; });
+  }
   TT.signAndSend = function (txBase64) {
     var w = TT.wallet.w;
     if (!w) return Promise.reject(new Error('Connect a wallet first.'));
     if (w.local && TT.local) return TT.local.signAndSend(txBase64);
-    var f = w.features['solana:signAndSendTransaction'];
-    if (!f) return Promise.reject(new Error(w.name + ' cannot sign and send from this page. Try Phantom, Solflare or Backpack.'));
+    var f = w.features['solana:signAndSendTransaction'], canSign = !!w.features['solana:signTransaction'], addr = TT.wallet.address;
+    if (!f) return canSign ? relaySend(txBase64) : Promise.reject(new Error(w.name + ' cannot sign and send from this page. Try Phantom, Solflare or Backpack.'));
+    // The wallet's latest signatures, read while the wallet asks: if it fails, they tell whether it sent anyway.
+    var before = canSign ? recentSigs(addr).catch(function () { return null; }) : Promise.resolve(null);
     return f.signAndSendTransaction({ account: TT.wallet.account, chain: 'solana:mainnet', transaction: TT.b64bytes(txBase64) }).then(function (out) {
       var o = Array.isArray(out) ? out[0] : out;
       return typeof o.signature === 'string' ? o.signature : TT.b58encode(o.signature);
+    }, function (e) {
+      if (TT.walletDeclined(e) || !canSign) walletFail(e);
+      return offerRelay(e, txBase64, addr, before);
     });
   };
+  /*
+   * Some wallets fail to send a transaction that is fine and say only "Unexpected error". After a few seconds, check
+   * that nothing new from this wallet has landed (the wallet may have sent it after all), then offer to send it
+   * through Tolltale's relay: the wallet asks once more and Solana's answer is shown in plain words. If the wallet
+   * did send the very same transaction, the relay finds it on chain and follows it, so a trade never lands twice.
+   */
+  function offerRelay(e, txBase64, addr, before) {
+    var why = TT.walletError(e);
+    return Promise.all([before, new Promise(function (r) { setTimeout(r, 4000); })]).then(function (x) {
+      var old = x[0];
+      if (!old) throw new Error(why + ' Tolltale could not check whether anything was sent, so look at your wallet\'s activity before you try again.');
+      return recentSigs(addr).then(function (now) {
+        var fresh = now.filter(function (s) { return old.indexOf(s) < 0; });
+        if (fresh.length) throw new Error(why + ' A transaction from this wallet landed just now (' + TT.short(fresh[0]) + '). Check it in your wallet before you try again.');
+        if (!confirm(why + '\n\nNothing from this wallet has landed since. Tolltale can send it instead: your wallet asks you to approve it once more, and if Solana refuses it you see the reason. Send it through Tolltale?')) {
+          throw new Error(why + ' Nothing was sent.');
+        }
+        return relaySend(txBase64);
+      }, function () {
+        throw new Error(why + ' Tolltale could not check whether anything was sent, so look at your wallet\'s activity before you try again.');
+      });
+    });
+  }
   TT.bytesB64 = function (bytes) { var s = ''; for (var i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]); return btoa(s); };
   /* Signs without sending (for private sending through Jito): the wallet returns the signed transaction. */
   TT.signOnly = function (txBase64) {
@@ -419,7 +474,7 @@
     return f.signTransaction({ account: TT.wallet.account, chain: 'solana:mainnet', transaction: TT.b64bytes(txBase64) }).then(function (out) {
       var o = Array.isArray(out) ? out[0] : out;
       return TT.bytesB64(o.signedTransaction);
-    });
+    }, walletFail);
   };
   /* Signs a message (bytes) with the connected wallet; returns the signature in base58. */
   TT.signMessage = function (bytes) {
@@ -431,7 +486,7 @@
     return f.signMessage({ account: TT.wallet.account, message: bytes }).then(function (out) {
       var o = Array.isArray(out) ? out[0] : out;
       return TT.b58encode(o.signature);
-    });
+    }, walletFail);
   };
   /* Sign in the wallet, then send through Jito's block engine (bundle only): it lands whole or not at all. */
   TT.signAndSendPrivately = function (txBase64) {

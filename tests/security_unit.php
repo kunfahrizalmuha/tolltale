@@ -176,5 +176,19 @@ check(tt_http_url('javascript:alert(1)') === null && tt_http_url('data:text/html
     && tt_http_url('https://x.example/"onmouseover=1') === null && tt_http_url(' https://ok.example/a?b=1 ') === 'https://ok.example/a?b=1',
     'a website or Discord link is kept only when it is a plain http(s) address');
 
+// ---------- Finding 34 onward (December 13): errors on mainnet in plain words ----------
+// A transaction's id is its first signature: the relay answers with it when the same transaction is already on chain.
+$sig = str_repeat("\x07", 64);
+$tx = base64_encode(chr(1) . $sig . str_repeat("\x00", 120));
+check(Swap::firstSignature($tx) === Sol::b58encode($sig), 'the relay reads a transaction\'s id from its first signature');
+$said = Jup::said(new UpstreamError('Unexpected error', 500), 'build this swap')->getMessage();
+check(strpos($said, 'Jupiter could not build this swap') === 0 && strpos($said, 'error on its side') !== false && strpos($said, 'fresh quote') !== false,
+    'Jupiter\'s bare "Unexpected error" reaches the trader with what failed and what to do', $said);
+$said = Jup::said(new UpstreamError('Invalid route plan with metadata', 400), 'build this swap')->getMessage();
+check(strpos($said, 'Invalid route plan with metadata') !== false && strpos($said, 'fresh quote') !== false, 'a specific Jupiter refusal keeps its words and adds the next step', $said);
+check(Jup::said(new UpstreamError('x', 429), 'build this swap')->getMessage() === 'x', 'a rate limit keeps its own message');
+check(Orders::explain(array('InstructionError' => array(5, array('Custom' => 6001))), array('Program JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4 failed: custom program error: 0x1771')) === 'The price has moved past your slippage limit since the quote. Get a fresh quote or raise the limit.',
+    'a swap that failed on chain on slippage is explained in words (as on mainnet, December 13)');
+
 echo "\nSECURITY UNIT TOTAL PASS $pass, FAIL $fail\n";
 exit($fail ? 1 : 0);

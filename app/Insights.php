@@ -228,6 +228,7 @@ class Insights
      */
     public static function recurring($mint, $side, $usd, $orders, $intervalSec, $user)
     {
+        Jup::$trade = true;
         if (!tt_is_address($user)) {
             throw new UpstreamError('Connect a wallet first.');
         }
@@ -264,9 +265,13 @@ class Insights
                 'startAt' => null,
             )),
         );
-        $r = Jup::call(function () use ($body) {
-            return Http::postJson(Jup::base() . '/recurring/v1/createOrder', $body, Jup::headers(), 20);
-        });
+        try {
+            $r = Jup::call(function () use ($body) {
+                return Http::postJson(Jup::base() . '/recurring/v1/createOrder', $body, Jup::headers(), 20);
+            });
+        } catch (UpstreamError $e) {
+            throw Jup::said($e, 'set up this recurring order', 'Check the amount and schedule, then try again in a moment.');
+        }
         if (empty($r['transaction'])) {
             throw new UpstreamError('Jupiter did not return a recurring order transaction.');
         }
