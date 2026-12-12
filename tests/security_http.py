@@ -224,8 +224,20 @@ except ValueError:
 rep(code == 422 and d.get('message') == d.get('error') and bool(d.get('message')), 'an error answer carries its reason as "message" too', '%d %s' % (code, body[:90]))
 code, body, _ = call('/api/actions/toll/JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN?usd=10', {'account': 'not-an-address'}, headers={'X-Forwarded-For': OTHER})
 rep(code == 400 and '"message"' in body, 'a Blink refusal is a message a wallet can show', '%d %s' % (code, body[:90]))
-code, _, _ = call('/api/ops/log')
-rep(code == 403, 'the operator log is refused without the operator header', str(code))
+code, _, _ = call('/api/ops/log', headers={'X-Forwarded-For': OTHER})
+rep(code == 403, 'the operator log is refused to a visitor without the operator header', str(code))
+
+# ---------- Finding 44: on a copy run locally, the person at the machine is the operator; a proxied visitor is not ----------
+if not LIVE:
+    fill('jup', '127.0.0.1', 300)
+    code, body, _ = call('/api/swap/quote?side=buy&mint=JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN&pay=EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v&amount=%d' % random.randint(1000, 9999))
+    rep(code != 429, 'a request made on the machine itself is not held to a visitor share', '%d %s' % (code, body[:80]))
+    code, body, _ = call('/api/swap/quote?side=buy&mint=JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN&pay=EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v&amount=%d' % random.randint(1000, 9999), headers={'X-Forwarded-For': VISITOR})
+    rep(code == 429, 'the same request through a proxy for a visitor past its share is refused', '%d %s' % (code, body[:80]))
+    try:
+        os.remove(os.path.join(DATA, 'limits', 'jup-%s.json' % hashlib.md5(b'127.0.0.1').hexdigest()))
+    except OSError:
+        pass
 
 for b in ([] if LIVE else ['cg', 'jup', 'send', 'live', 'rpc']):
     try:

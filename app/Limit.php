@@ -23,12 +23,28 @@ class Limit
         return PHP_SAPI !== 'cli';
     }
 
-    /** The operator's own checks: a request carrying the server's cron secret (16+ characters) in X-Cron-Secret. */
+    /**
+     * The operator's own requests: one carrying the server's cron secret (16+ characters) in X-Cron-Secret, or one made
+     * on the machine itself (loopback, with no proxy header at all), which is the person running this copy. A tunnel or
+     * a proxy always adds a forwarding header, so visitors that come through one never count as the operator.
+     */
     public static function trusted()
     {
         $want = (string) tt_env('CRON_SECRET');
         $got = isset($_SERVER['HTTP_X_CRON_SECRET']) ? (string) $_SERVER['HTTP_X_CRON_SECRET'] : '';
-        return strlen($want) >= 16 && $want !== 'change-me-to-a-long-random-string' && $got !== '' && hash_equals($want, $got);
+        if (strlen($want) >= 16 && $want !== 'change-me-to-a-long-random-string' && $got !== '' && hash_equals($want, $got)) {
+            return true;
+        }
+        $remote = isset($_SERVER['REMOTE_ADDR']) ? (string) $_SERVER['REMOTE_ADDR'] : '';
+        if ($remote !== '127.0.0.1' && $remote !== '::1') {
+            return false;
+        }
+        foreach (array('HTTP_X_FORWARDED_FOR', 'HTTP_X_REAL_IP', 'HTTP_CF_CONNECTING_IP', 'HTTP_FORWARDED', 'HTTP_X_FORWARDED_HOST', 'HTTP_CF_RAY') as $h) {
+            if (!empty($_SERVER[$h])) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /**

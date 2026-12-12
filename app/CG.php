@@ -19,6 +19,22 @@ class CG
         return $base . $path . $q;
     }
 
+    /**
+     * What is wrong with the key setup, in words a person setting up a copy can act on, or null when a key is set.
+     * Without this a fresh copy showed an empty toll board and "CoinGecko returned HTTP 401".
+     */
+    public static function setupProblem($status = null)
+    {
+        $key = trim((string) tt_env('COINGECKO_API_KEY'));
+        if ($key === '' || $key === 'your-coingecko-key') {
+            return 'No CoinGecko API key is set yet. Copy .env.example to .env and put your key in COINGECKO_API_KEY (a free Demo key works for most pages with COINGECKO_PLAN=demo; Analyst and above use pro). The live site needs nothing: https://tolltale-production.up.railway.app';
+        }
+        if ($status === 401 || $status === 403) {
+            return 'CoinGecko refused the API key (HTTP ' . $status . '). Check COINGECKO_API_KEY in .env, and COINGECKO_PLAN: demo for a free Demo key, pro for Analyst and above.';
+        }
+        return null;
+    }
+
     private static function headers()
     {
         $key = tt_env('COINGECKO_API_KEY');
@@ -29,6 +45,9 @@ class CG
     public static function get($path, $params = array(), $ttl = 60)
     {
         $url = self::url($path, $params);
+        if (($why = self::setupProblem()) !== null && Cache::get('cg:' . $url, $ttl) === null) {
+            throw new UpstreamError($why, 401);
+        }
         $key = 'cg:' . $url;
         $label = Budget::label($path);
         $v = Cache::remember($key, $ttl, function () use ($url, $label) {
@@ -43,7 +62,8 @@ class CG
                 return array('__missing' => true);
             }
             if ($status < 200 || $status >= 300) {
-                throw new UpstreamError('CoinGecko returned HTTP ' . $status . ($err ? ' (' . $err . ')' : ''), $status);
+                $why = CG::setupProblem($status);
+                throw new UpstreamError($why !== null ? $why : 'CoinGecko returned HTTP ' . $status . ($err ? ' (' . $err . ')' : ''), $status);
             }
             $d = json_decode($body, true);
             if (!is_array($d)) {
@@ -87,6 +107,9 @@ class CG
         if (!$todo) {
             return $out;
         }
+        if (($why = self::setupProblem()) !== null) {
+            throw new UpstreamError($why, 401);
+        }
         $byLabel = array();
         foreach ($todo as $k => $url) {
             $byLabel[$labels[$k]] = (isset($byLabel[$labels[$k]]) ? $byLabel[$labels[$k]] : 0) + 1;
@@ -118,6 +141,12 @@ class CG
                 list($status, $body) = isset($res2[$k]) ? $res2[$k] : array(0, '');
                 $out[$k] = self::settle($k, $todo[$k], $status, $body);
             }
+        }
+        // Every call refused for the key: say so, instead of an empty page.
+        $refused = array_filter($res, function ($r) { return isset($r[0]) && ($r[0] === 401 || $r[0] === 403); });
+        if ($refused && count($refused) === count($todo) && !array_filter($out)) {
+            $first = reset($refused);
+            throw new UpstreamError(self::setupProblem($first[0]), $first[0]);
         }
         return $out;
     }

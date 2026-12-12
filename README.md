@@ -20,9 +20,9 @@
   <img src="https://img.shields.io/badge/Data-CoinGecko_Pro_API-8DC63F?style=flat-square" alt="Data: CoinGecko Pro API">
   <img src="https://img.shields.io/badge/Track-Trading_%26_Financial_Markets-2F6FDE?style=flat-square" alt="Track: Trading and Financial Markets">
   <img src="https://img.shields.io/badge/Superteam_Earn-Long_Tail_hackathon-D9622B?style=flat-square" alt="Superteam Earn Long Tail hackathon">
-  <img src="https://img.shields.io/badge/version-1.3.2-535861?style=flat-square" alt="Version 1.3.2">
+  <img src="https://img.shields.io/badge/version-1.3.3-535861?style=flat-square" alt="Version 1.3.3">
   <a href="AUDIT.md"><img src="https://img.shields.io/badge/Audit-every_claim_tested-0a924b?style=flat-square" alt="Audit: every claim tested"></a>
-  <a href="AUDIT.md#security-review"><img src="https://img.shields.io/badge/Security_review-43_findings_fixed-0a924b?style=flat-square" alt="Security review: 43 findings fixed"></a>
+  <a href="AUDIT.md#security-review"><img src="https://img.shields.io/badge/Security_review-45_findings_fixed-0a924b?style=flat-square" alt="Security review: 45 findings fixed"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-535861?style=flat-square" alt="License: MIT"></a>
 </p>
 
@@ -33,12 +33,26 @@
 | **Try it** | [Live site](https://tolltale-production.up.railway.app) · [Start here, in plain words](https://tolltale-production.up.railway.app/learn) · [Check a token](https://tolltale-production.up.railway.app/token/JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN) · [Check a wallet](https://tolltale-production.up.railway.app/wallet/5g1mPDQMYUc7ic4DwaSGHkvgdykbFZsjiswR8eKfdn8E) · [Telegram bot](https://t.me/tolltalebot) |
 | **The toll** | Every Solana trade pays pool fees, price impact, sandwich bots, priority fees, Jito tips and a haircut on the way out. Tolltale buys and sells straight back at your size from live Jupiter quotes and prints what is lost: on 6 December 2026, $1,000 of the dearest trending token returned $899.89, the same trip in SOL cost 0.013%. |
 | **Before, during, after** | Before: the round trip at seven sizes, the largest sale under 1%, 3% and 10% loss, a token scan with safety, developer, holders and the first 70 buyers. During: a guarded swap checked against CoinGecko, simulated on Solana before the wallet signs, with a slippage limit from the token's own volatility. After: every fill of a wallet audited against the pool's own trades, profit after the cost of selling, pool deposits and daily risk. |
-| **Markets** | Funding on about 30 Solana tokens across 570 perp markets with a carry calculator, 160+ tokenized stocks and gold priced against the listed share, weekend gaps that called Monday's open 95 times out of 99, stablecoin exits and depegs, launches (Pulse), movers you can actually exit (Radar), a launch cohort backtest without survivorship bias. |
+| **Markets** | Funding on about 30 Solana tokens across 570 perp markets with a carry calculator, 160+ tokenized stocks and gold priced against the listed share, weekend gaps that called the direction of Monday's open 103 times out of 107 (on 13 December 2026), stablecoin exits and depegs, launches (Pulse), movers you can actually exit (Radar), a launch cohort backtest without survivorship bias. |
 | **Data** | 44 CoinGecko endpoints plus the CoinGecko WebSocket, Jupiter quotes and orders, Solana RPC. A free JSON API (64 paths in the OpenAPI spec), an MCP server with 28 tools, a one-file CLI, Solana Actions and Blinks. |
 | **Telegram** | [@tolltalebot](https://t.me/tolltalebot): the whole site with buttons that edit one card in place. Paste a token for its scan, tap any holder or first buyer to open that wallet's card, set alerts that arrive with every tab closed. |
 | **Built with** | PHP and plain JavaScript, no database, no framework, no build step. One Docker container on Railway runs the site, the Telegram alerts every 2 minutes and the cache warm every 10 minutes. |
-| **Proof** | [AUDIT.md](AUDIT.md): every claim with its evidence and the command to check it again. On December 13, 2026, against the live site: `bin/verify.php` passed 110 of 113 checks (2 warnings for data that moved after it was cached; the 1 failure was a sample wallet that had been funded, fixed in the test), 132 of 132 API, MCP and page checks passed, 48 of 48 page loads at desktop and phone width were clean, 40 of 40 transaction paths were simulated on mainnet with nothing signed, and transfers signed in the page landed on Solana devnet through the relay. Two security rounds (code reviews, then a penetration test of the live site and its logs) found 33 issues, all fixed and live, each proved by a test or named as checked by review. A third round on December 13 fixed 10 more about the errors a trader meets on mainnet (wallets that fail to send, Blink errors, Jupiter under load, wallet restores), live since version 1.3.1. The test scripts are in [tests/](tests/), and `bin/verify.php` recomputes the numbers from the raw sources. |
+| **Proof** | [AUDIT.md](AUDIT.md): every claim with its evidence and the command to check it again. On December 13, 2026, against the live site: `bin/verify.php` passed 110 of 113 checks (2 warnings for data that moved after it was cached; the 1 failure was a sample wallet that had been funded, fixed in the test), 132 of 132 API, MCP and page checks passed, 48 of 48 page loads at desktop and phone width were clean, 40 of 40 transaction paths were simulated on mainnet with nothing signed, and transfers signed in the page landed on Solana devnet through the relay. Two security rounds (code reviews, then a penetration test of the live site and its logs) found 33 issues, all fixed and live, each proved by a test or named as checked by review. A third round on December 13 fixed 10 more about the errors a trader meets on mainnet (wallets that fail to send, Blink errors, Jupiter under load, wallet restores), live since version 1.3.1, and 2 more found by running a fresh clone as a judge would, live since 1.3.3. The test scripts are in [tests/](tests/), and `bin/verify.php` recomputes the numbers from the raw sources. |
 | **Code** | https://github.com/kunfahrizalmuha/tolltale |
+
+## For judges: try it in 3 minutes
+
+Nothing to install, and no wallet, money or key needed for any of these:
+
+1. **A straight answer.** On [the live site](https://tolltale-production.up.railway.app), the box "Should I trade it? Get a straight answer" takes a ticker (`JUP`, `BONK`) or any Solana mint and an amount: a verdict in everyday words, what buying and selling straight back costs at that size from live Jupiter quotes, how easy it is to sell, and the one risk that matters.
+2. **A token.** [JUP](https://tolltale-production.up.railway.app/token/JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN): the round trip at seven sizes, the largest sale under 1%, 3% and 10% loss, and the token scan (safety, developer, holders, the first 70 buyers).
+3. **A wallet.** [This public wallet](https://tolltale-production.up.railway.app/wallet/5g1mPDQMYUc7ic4DwaSGHkvgdykbFZsjiswR8eKfdn8E), or paste any address: what each holding really sells for, every fill audited against the pool's own trades, profit after the cost of selling, pool deposits and daily risk.
+4. **A trade without money.** Switch on the demo account on [Profile](https://tolltale-production.up.railway.app/profile#demo) and swap test SOL and USDC at live Jupiter prices. Or create a Tolltale wallet in the page: every swap is simulated on mainnet first and stopped with the reason in plain words before anything is signed.
+5. **Telegram.** Open [@tolltalebot](https://t.me/tolltalebot) and send `/scan JUP`, or just a ticker like `BONK`.
+6. **API and MCP.** `curl "https://tolltale-production.up.railway.app/api/answer?q=JUP&usd=1000"` answers in JSON. In Claude Code: `claude mcp add --transport http tolltale https://tolltale-production.up.railway.app/mcp` adds 28 read-only tools.
+7. **Check the numbers.** [AUDIT.md](AUDIT.md) lists every claim with its evidence and the command to check it again. With a CoinGecko key in `.env`, `php bin/verify.php --base=https://tolltale-production.up.railway.app` recomputes the site's numbers from CoinGecko, Jupiter, Solana RPC and Yahoo Finance without loading any Tolltale code.
+
+To run your own copy, see [Run it in 10 minutes](#run-it-in-10-minutes): PHP and a CoinGecko key (a free Demo key works for most pages).
 
 ## Contents
 
@@ -59,7 +73,7 @@
 8. [How Solana is used](#how-solana-is-used)
 9. [API and MCP server](#api-and-mcp-server)
 10. [Method in short](#method-in-short)
-11. [Run it in 5 minutes](#run-it-in-5-minutes)
+11. [Run it in 10 minutes](#run-it-in-10-minutes)
 12. [Verify it yourself](#verify-it-yourself)
 13. [Setup](#setup)
     - [Host it on Railway](#host-it-on-railway)
@@ -73,7 +87,7 @@
 
 Tolltale is a trading cost and exit-risk desk for Solana. A trader sees a price, a "price impact" line and a slippage setting; Tolltale shows what the trade costs end to end. It buys and sells straight back at your size from live Jupiter quotes and prints the toll as a receipt, finds the largest sale that stays under a loss you choose, and scans the token: safety switches read from the mint, the developer wallet, the top holders with balances read on Solana now, and the first 70 buyers. When you trade, the swap is checked against CoinGecko's price, simulated on Solana before your wallet signs, and logged against what actually arrived. Afterwards, any wallet's trades are audited against each pool's own trades from CoinGecko: pool fees, price moves, sandwich bots, network fees and Jito tips. Around that sit the desks a trader uses every week: stop-loss checks and on-chain stop orders, a take-profit ladder as limit orders, recurring orders, a position sizer that counts the exit, portfolio risk with the cost of selling included, pool deposits (LP positions) read from the chain, a funding desk with a carry calculator, tokenized stocks against their listed shares, stablecoin exits, launches and movers with their exit depth, and a demo account with test money at live quotes. Everything is also in a Telegram bot, a free JSON API, an MCP server for AI agents and Solana Blinks.
 
-Built for the Superteam Earn Long Tail hackathon, track "Trading & Financial Markets with CoinGecko Data". Version 1.2.0, December 7, 2026 (see [Versions](#versions)).
+Built for the Superteam Earn Long Tail hackathon, track "Trading & Financial Markets with CoinGecko Data". Version 1.3.3, December 13, 2026 (see [Versions](#versions)).
 
 ## In plain words
 
@@ -195,7 +209,7 @@ Every feature, grouped by what it does, with the page where you find it.
 | --- | --- |
 | Funding desk | `/funding`: perpetual funding on about 30 Solana tokens across 570 markets as APR, OI weighted, with basis against each venue's own index, a 7 day trend, a carry calculator that includes the Solana spot round trip and the perp fees, liquidation distance, and alerts on levels and on one venue drifting from the rest. |
 | Stock tokens | `/stocks`: 160+ tokenized stocks, ETFs and gold tokens on Solana (xStocks, Backpack, Ondo, Securitize, Tether Gold, Paxos Gold and more), each priced at what Jupiter fills for $1,000 against the listed share price times the issuer's dividend multiplier read from the mint. Gold is priced against spot per troy ounce, with the token unit detected. Round-trip cost, whether the gap beats the toll, issuer controls (can move tokens, can pause, can freeze), and premium alerts. |
-| Weekend gaps, carry and issuers | `/stocks`: for each of the last 12 weekends, the token's move from Friday's close to 30 minutes before Monday's open against the listed stock's real Monday gap (on 6 December 2026: the right direction 95 times out of 99 across ten stocks and ETFs, missing the size by 0.2 to 1.4 points on average); long the token and short the same stock's perpetual; the gap between issuers of the same stock after both tolls. |
+| Weekend gaps, carry and issuers | `/stocks`: for each of the last 12 weekends, the token's move from Friday's close to 30 minutes before Monday's open against the listed stock's real Monday gap (on 13 December 2026: the right direction 103 times out of 107 across ten stocks and ETFs, missing the size by 0.3 to 1.4 points on average; on 6 December, 95 out of 99); long the token and short the same stock's perpetual; the gap between issuers of the same stock after both tolls. |
 | Treasury desk, stablecoin depegs, companies holding SOL | `/treasury`: what selling $10k, $100k and $1M of each Solana stablecoin into USDC costs (on 6 December 2026, $1M of USDe cost 44.7%), and liquid staking tokens into SOL; 90 days of hourly prices per stablecoin with the lowest print and hours below $0.995 and $0.99; every listed company holding SOL and the days it would take to sell at a 10% share of SOL DEX volume. |
 | Pulse | `/pulse`: Solana launches live in three columns (new pairs, bonding curves in their final stretch, curves that just migrated), each card with market cap, liquidity, last hour buys and sells, and exit depth: the most sellers can be paid. One tap quotes a live $100 and $500 round trip. A market strip with fear and greed, global market cap, SOL and Solana sectors. |
 | Radar | `/radar`: movers you can exit (CoinGecko's top gainers and losers on Solana with a live $1,000 round trip and the share of the move the toll eats; on 6 December 2026, 11 of 15 Solana movers cost more than 5% to round trip), new listings with their exit depth, trending searches and pools with turnover, and sectors with accelerating volume. |
@@ -331,15 +345,15 @@ php tolltale.php audit <wallet> --days=30
 
 Every formula and assumption is on `/method`.
 
-## Run it in 5 minutes
+## Run it in 10 minutes
 
 ```bash
 cp .env.example .env               # put your CoinGecko key in COINGECKO_API_KEY
-php bin/warm.php                   # first run only: fills the shared caches, about 3 minutes
+php bin/warm.php                   # first run only: fills the shared caches, about 6 minutes
 php -S 127.0.0.1:8000 index.php    # then open http://127.0.0.1:8000
 ```
 
-PHP's built-in server answers one request at a time, and the home page asks for five desks at once; after `php bin/warm.php` it is ready in seconds. On macOS or Linux with PHP 7.4 or newer, `PHP_CLI_SERVER_WORKERS=4 php -S 127.0.0.1:8000 index.php` answers several requests at once. Apache has neither limit.
+Without a key, or with one CoinGecko refuses, every page says which setting to fix. A free Demo key works with `COINGECKO_PLAN=demo` (the wallet audit needs Analyst or above). PHP's built-in server answers one request at a time, and the home page asks for five desks at once; after `php bin/warm.php` it is ready in seconds. On macOS or Linux with PHP 7.4 or newer, `PHP_CLI_SERVER_WORKERS=4 php -S 127.0.0.1:8000 index.php` answers several requests at once. Apache has neither limit.
 
 ## Verify it yourself
 
@@ -419,6 +433,7 @@ No framework, no build step, no client-side dependencies (tweetnacl is vendored 
 
 ## Versions
 
+- **1.3.3** (December 13, 2026): a fresh clone is easy to try. A copy without a working CoinGecko key says which setting to fix instead of showing an empty board, and the person running a copy on their own machine is not held to the per-visitor shares. A 3 minute tour for judges at the top of this README. AUDIT.md findings 44 and 45.
 - **1.3.2** (December 13, 2026): the Telegram bot speaks in plain text, with no emoji, arrows or bullets. A status is a word in brackets (`[low]`, `[mid]`, `[high]` for the cost to sell, `[watching]` or `[triggered]` for an alert), a safety check starts with OK, Watch or Risk, the first buyers are tappable letters (H still holds, B bought more, S sold some, X sold all), and the choice a card shows has its button in brackets.
 - **1.3.1** (December 13, 2026): errors on mainnet in plain words. A wallet that fails to send (Phantom's "Unexpected error") is checked and the trade can go through Tolltale's relay after one more approval, never twice; every error answer carries a `message` for Blink clients; PHP errors and fatal errors answer JSON; trades keep the last 15% of each Jupiter minute; the bot's swap card opens the trade in Phantom or Solflare where dial.to is blocked; wallet restores refuse addresses, recovery phrases and damaged keys. AUDIT.md findings 34 to 43.
 - **1.3.0** (December 10, 2026): the second security round. Per-visitor limits behind Railway's proxy, cache entries that expire, alert and live tape shares of the daily budget, Solana node read limits, 405 and 413 answers. AUDIT.md findings 18 to 33.

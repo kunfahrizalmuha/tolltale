@@ -3,7 +3,7 @@
 
 define('TT_ROOT', dirname(__DIR__));
 define('TT_DATA', TT_ROOT . '/data');
-define('TT_VERSION', '1.3.2');
+define('TT_VERSION', '1.3.3');
 
 date_default_timezone_set('UTC');
 mb_internal_encoding('UTF-8');
