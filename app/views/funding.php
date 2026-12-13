@@ -1,14 +1,14 @@
 <div class="wrap">
   <section class="intro">
     <h1>Funding and carry desk for Solana tokens</h1>
-    <p class="lede">Perpetual funding is a toll too: longs pay shorts when it is positive. Here it is as a yearly rate on every venue CoinGecko tracks, with the basis against each venue's own index and a carry calculator that counts what the spot leg costs on Solana.</p>
+    <p class="lede">On futures exchanges, traders betting on a rise (longs) and traders betting on a fall (shorts) pay each other a fee every few hours, called funding. Here it is as a yearly rate for each Solana token on every exchange CoinGecko tracks. When the rate is high, holding the token and betting against it on futures can earn that fee; the calculator counts what buying it on Solana costs first.</p>
     <p class="status" data-fund-status><span class="dot"></span><span data-status-text>Loading perpetual tickers from CoinGecko</span></p>
   </section>
   <div class="sumcards" data-fund-cards>
-    <div class="sumcard"><span class="lbl"><?= View::icon('funding') ?>SOL funding, OI weighted</span><b data-sc="sol"><i class="sk"></i></b><small data-scn="sol"></small></div>
+    <div class="sumcard"><span class="lbl"><?= View::icon('funding') ?>SOL funding, yearly, all exchanges</span><b data-sc="sol"><i class="sk"></i></b><small data-scn="sol"></small></div>
     <div class="sumcard"><span class="lbl"><?= View::icon('pulse') ?>Highest funding</span><b data-sc="hi"><i class="sk"></i></b><small data-scn="hi"></small></div>
     <div class="sumcard"><span class="lbl"><?= View::icon('pulse') ?>Lowest funding</span><b data-sc="lo"><i class="sk"></i></b><small data-scn="lo"></small></div>
-    <div class="sumcard"><span class="lbl"><?= View::icon('pool') ?>Open interest tracked</span><b data-sc="oi"><i class="sk"></i></b><small data-scn="oi"></small></div>
+    <div class="sumcard"><span class="lbl"><?= View::icon('pool') ?>Money in open bets</span><b data-sc="oi"><i class="sk"></i></b><small data-scn="oi"></small></div>
   </div>
 
   <section class="panel" aria-labelledby="fund-h">
@@ -20,8 +20,8 @@
       <table class="data">
         <thead><tr>
           <th class="t-left" scope="col">Token</th>
-          <th scope="col">Open interest</th>
-          <th scope="col">Funding APR, OI weighted</th>
+          <th scope="col">Money in open bets</th>
+          <th scope="col">Yearly funding rate</th>
           <th scope="col" class="hide-sm">Highest venue</th>
           <th scope="col" class="hide-sm">Lowest venue</th>
           <th scope="col" class="hide-md">7 day trend</th>
@@ -31,6 +31,7 @@
         </tbody>
       </table>
     </div>
+    <p class="board-legend muted small">Plus: traders betting on a rise pay those betting on a fall. Minus: the other way round. The rate is the average across exchanges, weighted by the money in open bets on each.</p>
     <p class="src"><span class="toll">Amber</span>: longs pay shorts. <span class="up">Green</span>: shorts pay longs. Pick a token to see every venue and to price a carry trade.</p>
     <?= View::info('How funding APR is computed', '<p>Perpetual tickers, open interest and spot prices provided by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">CoinGecko</a>. APR = rate per funding interval x payments per day x 365.</p><p>Hyperliquid, dYdX and Drift settle hourly; centralized venues every 8 hours on their main contracts, though some small coins settle every 4 or 1 hours. Venues with an unknown interval are marked "assumed" and never picked as highest or lowest. Basis is the perp price against the same venue\'s index at the same moment, shown only for perps priced at $10 or more: CoinGecko rounds derivative prices to two decimals, which below $10 is larger than any real basis. Venues with an assumed interval are left out of the headline APR.</p>', 'info') ?>
   </section>

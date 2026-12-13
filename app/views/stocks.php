@@ -1,7 +1,7 @@
 <div class="wrap">
   <section class="intro">
     <h1>Tokenized stocks, ETFs and gold on Solana, against the real price</h1>
-    <p class="lede">The same share trades as several tokens on Solana, around the clock, while the exchange is shut most of the week. Each token here is priced at what Jupiter will actually fill for $1,000, compared with the listed price times the issuer's dividend multiplier read from the mint.</p>
+    <p class="lede">Shares of real companies, funds and gold also trade on Solana as tokens, around the clock, while the stock market is shut most of the week. Each token here is priced at what Jupiter would actually pay out for $1,000, against the real share price (counting the extra shares an issuer adds for dividends).</p>
     <p class="status" data-stock-status><span class="dot"></span><span data-status-text>Loading stock tokens, share prices and live quotes</span></p>
   </section>
 

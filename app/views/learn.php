@@ -35,9 +35,9 @@ $words = Glossary::words();
     <h2 id="idea-h">The one idea</h2>
     <div class="idea-grid">
       <div class="idea-step"><span>You put in</span><b>$1,000</b><small>buy a token</small></div>
-      <div class="idea-arrow" aria-hidden="true">&rarr;</div>
+      <div class="idea-arrow" aria-hidden="true"><?= View::icon('next') ?></div>
       <div class="idea-step"><span>You sell it straight back</span><b>$990</b><small>same second, price unchanged</small></div>
-      <div class="idea-arrow" aria-hidden="true">&rarr;</div>
+      <div class="idea-arrow" aria-hidden="true"><?= View::icon('next') ?></div>
       <div class="idea-step toll"><span>The toll</span><b>$10 (1%)</b><small>lost to fees and price impact</small></div>
     </div>
     <p class="muted">That $10 is the round trip. The price has to rise 1% before you make anything. On some tokens it is 0.01%; on thin ones it can be 20%. Tolltale shows it for any token and any size.</p>

@@ -170,7 +170,7 @@
   function pair(tx) {
     var a = tx.inSymbol || TT.short(tx.in), b = tx.outSymbol || TT.short(tx.out);
     if (tx.in === tx.out) return '<span class="pair">' + TT.logo(tx.in, a, null, 20) + TT.esc(a) + ' loop</span>';
-    return '<span class="pair">' + TT.logo(tx.in, a, null, 20) + TT.esc(a) + ' → ' + TT.logo(tx.out, b, null, 20) + TT.esc(b) + '</span>';
+    return '<span class="pair">' + TT.logo(tx.in, a, null, 20) + TT.esc(a) + ' <span class="muted">to</span> ' + TT.logo(tx.out, b, null, 20) + TT.esc(b) + '</span>';
   }
   function renderFills(txs) {
     var body = $('[data-fills-body]');

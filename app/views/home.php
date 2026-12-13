@@ -57,7 +57,7 @@ $faq = array(
     <form class="big-search" role="search" action="<?= h(tt_url('/')) ?>" data-search>
       <label class="sr" for="q-hero">Token name, mint or wallet address</label>
       <?= View::icon('search', 'search-ic') ?>
-      <input id="q-hero" name="q" type="search" placeholder="Search a token or paste a wallet" autocomplete="off" spellcheck="false" enterkeyhint="search">
+      <input id="q-hero" name="q" type="search" placeholder="Search a token or wallet" autocomplete="off" spellcheck="false" enterkeyhint="search">
       <button class="btn btn-toll" type="submit">Check a token</button>
       <div class="suggest" role="listbox" hidden></div>
     </form>
@@ -127,6 +127,7 @@ $faq = array(
       </tbody>
     </table>
   </div>
+  <p class="board-legend muted small">Lower is cheaper. A figure in amber costs 3% or more: $30 or more lost on every $1,000 traded.</p>
   <?= View::info('How the toll board works', '<p>For each token Tolltale asks Jupiter what $100, $1,000 and $10,000 of USDC buys, then what selling exactly those tokens returns. The toll is the share you lose: pool fees and price impact on both legs, on the routes Jupiter would use right now.</p><p>Quotes from Jupiter, refreshed every 10 minutes. Trending pools and token data provided by <a href="https://www.geckoterminal.com" target="_blank" rel="noopener">GeckoTerminal</a> via the CoinGecko API. <a href="' . h(tt_url('/method#roundtrip')) . '">The full method</a>.</p>', 'info') ?>
 </section>
 
@@ -135,14 +136,17 @@ $faq = array(
   <p class="muted road-lede">Every position passes the same gates. Each has a toll, and a tool that shows it.</p>
   <ol class="road">
     <?php foreach ($stops as $i => $s): ?>
-      <li class="gate card">
+      <li class="gate card" data-expandable>
         <div class="gate-head"><span class="gate-mark" aria-hidden="true"><?= View::mark() ?></span><span class="gate-no">Gate <?= $i + 1 ?></span><h3><?= h($s[0]) ?></h3></div>
         <p class="gate-why"><?= h($s[1]) ?></p>
         <ul class="gate-tools">
-          <?php foreach ($s[2] as $t): ?>
-            <li><a href="<?= h(tt_url($t[0])) ?>"><b><?= h($t[1]) ?></b><span><?= h($t[2]) ?></span></a></li>
+          <?php foreach ($s[2] as $j => $t): ?>
+            <li<?= $j >= 3 ? ' class="gate-extra"' : '' ?>><a href="<?= h(tt_url($t[0])) ?>"><b><?= h($t[1]) ?></b><span><?= h($t[2]) ?></span></a></li>
           <?php endforeach; ?>
         </ul>
+        <?php if (count($s[2]) > 3): ?>
+          <button class="btn btn-line btn-sm gate-more" type="button" data-expand aria-expanded="false" data-more="All <?= count($s[2]) ?> tools for this step" data-less="Show fewer">All <?= count($s[2]) ?> tools for this step</button>
+        <?php endif; ?>
       </li>
     <?php endforeach; ?>
   </ol>
@@ -168,7 +172,7 @@ $faq = array(
     </a>
     <a class="card card-link" href="<?= h(tt_url('/docs')) ?>">
       <h3><?= View::icon('api') ?>Builders and agents</h3>
-      <p>The same numbers as a free JSON API with an OpenAPI spec, an MCP server with twenty-four tools, a one-file CLI and Blinks.</p>
+      <p>The same numbers as a free JSON API with an OpenAPI spec, an MCP server with <?= count(Mcp::tools()) ?> tools, a one-file CLI and Blinks.</p>
       <span class="card-go">Read the docs <?= View::icon('chev', 'go-ic') ?></span>
     </a>
   </div>
@@ -205,7 +209,7 @@ $faq = array(
 <section class="wrap block dev" aria-labelledby="dev-h">
   <div class="dev-copy">
     <h2 id="dev-h">Ask your agent what a trade costs</h2>
-    <p class="muted">Twenty-four read-only MCP tools, a JSON API with an OpenAPI spec and a one-file CLI. Free, no key.</p>
+    <p class="muted"><?= count(Mcp::tools()) ?> read-only MCP tools, a JSON API with an OpenAPI spec and a one-file CLI. Free, no key.</p>
     <p class="dev-links"><a class="btn btn-toll" href="<?= h(tt_url('/docs')) ?>"><?= View::icon('api') ?>Read the docs</a> <a class="btn btn-line" href="<?= h(tt_url('/openapi.json')) ?>"><?= View::icon('download') ?>openapi.json</a></p>
   </div>
   <div class="code"><button class="btn btn-line code-copy" type="button" data-copy="claude mcp add --transport http tolltale <?= h(tt_abs_url('/mcp')) ?>"><?= View::icon('copy') ?>Copy</button><pre><code>claude mcp add --transport http tolltale <?= h(tt_abs_url('/mcp')) ?>

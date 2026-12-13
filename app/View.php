@@ -39,6 +39,8 @@ class View
     public static function icon($name, $cls = '')
     {
         $paths = array(
+            'menu' => '<path d="M4 7h16M4 12h16M4 17h16"/>',
+            'next' => '<path d="M5 12h14M13 6l6 6-6 6"/>',
             'board' => '<path d="M4 5h16M4 12h16M4 19h16"/><path d="M9 5v14M15 5v14"/>',
             'wallet' => '<path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H18v4"/><rect x="3" y="7" width="18" height="12" rx="2"/><path d="M16 13h2"/>',
             'funding' => '<path d="M5 19 19 5"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/>',

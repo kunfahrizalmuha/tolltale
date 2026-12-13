@@ -706,6 +706,7 @@ pre.sample { font-family: var(--mono); font-size: 13px; background: var(--bg); b
 .attrib p + p { margin-top: 8px; }
 .attrib a { color: var(--text); }
 .foot-links { display: flex; flex-direction: column; gap: 8px; }
+@media (max-width: 899px) { .foot-links { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 16px; } .foot-links a { padding: 8px 0; } }
 
 /* Bottom tab bar for phones and tablets */
 .tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 39; display: grid; grid-template-columns: repeat(5, 1fr); height: calc(var(--tab-h) + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); background: var(--bg); border-top: 1px solid var(--line); }
@@ -1156,3 +1157,68 @@ abbr.jt:hover, abbr.jt:focus-visible { text-decoration-color: var(--toll); outli
   .sk::after, .skel-lines i::after, .skel-block::after { display: none; }
   body.busy .progress i { animation: none; transform: none; width: 100%; opacity: 0.6; }
 }
+
+/* ---------- Phones and touch, December 13: the Awam pass ---------- */
+/* Top bar on phones: the profile and the theme switch live in the tab bar and the More sheet, so the wallet button
+   can say what it does in words. */
+@media (max-width: 1099px) { .top-actions .tb-wide { display: none; } }
+@media (max-width: 899px) { .search + .top-actions { margin-left: auto; } }
+@media (pointer: coarse) { a.mono.small { display: inline-block; padding: 10px 0; } }
+@media (max-width: 520px) { .wallet-btn span { display: inline; } .wallet-btn { padding: 0 12px; } }
+@media (max-width: 419px) { .wallet-btn .wb-long { display: none; } }
+@media (max-width: 360px) { .wallet-btn .ic { display: none; } }
+.tabbar a, .tabbar button { font-size: 12px; }
+button.wallet-opt { font: inherit; font-weight: 700; color: var(--text); text-align: left; cursor: pointer; }
+
+/* Touch: every control 44px tall. Small icon buttons and guide chips keep their look and get a larger hit area. */
+@media (pointer: coarse) {
+  .btn, .desks-more, .sector, details.info > summary, .pick, .w-tabs a { min-height: 44px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; }
+  .seg button { min-height: 40px; }
+  .icon-btn { width: 44px; height: 44px; }
+  .brand { min-height: 44px; }
+  .link-btn, .guide-btn { position: relative; }
+  .link-btn::after, .guide-btn::after { content: ""; position: absolute; inset: -7px; }
+  .toc a, .exp, .switch { min-height: 44px; }
+  a.tokcell { padding: 9px 0; }
+}
+/* A long button label wraps on a narrow phone instead of pushing the page sideways. */
+@media (max-width: 480px) { .btn { white-space: normal; text-align: center; max-width: 100%; } }
+
+/* Nothing under 12px. */
+.tag, .verb, .pc-stats dt, .fb em, .hlabels { font-size: 12px; }
+
+/* Code blocks never push past a phone screen: the block shrinks and its code scrolls sideways. */
+.code { min-width: 0; width: 100%; }
+.code pre { min-width: 0; max-width: 100%; }
+@media (max-width: 640px) { .code pre { align-self: stretch; width: 100%; } }
+.panel, .card, .m-card { min-width: 0; }
+
+/* Home: each step shows its three main tools on a phone; the rest open in place. */
+@media (max-width: 899px) { [data-expandable]:not(.expanded) .gate-extra { display: none; } .gate-more { margin-top: 10px; } }
+@media (min-width: 900px) { .gate-more { display: none; } }
+.board-legend { margin: 10px 0 0; }
+
+/* Token page: one main action and two more on a phone, the rest behind More; an "On this page" row that stays in
+   reach while the page scrolls. */
+@media (max-width: 640px) { .tok-actions:not(.expanded) .act-extra { display: none; } }
+@media (min-width: 641px) { .act-more { display: none; } }
+.toc.jump {
+  position: sticky; top: calc(var(--top-h) + env(safe-area-inset-top)); z-index: 30;
+  flex-wrap: nowrap; overflow-x: auto; gap: 8px; margin: 8px calc(var(--gut) * -1) 16px; padding: 8px var(--gut);
+  background: var(--bg); border-top: 0; border-bottom: 1px solid var(--line-soft); scrollbar-width: none;
+}
+.toc.jump::-webkit-scrollbar { display: none; }
+.toc.jump a { flex: none; white-space: nowrap; min-height: 36px; }
+@media (pointer: coarse) { .toc.jump a { min-height: 40px; } }
+body[data-page="token"] main [id] { scroll-margin-top: 64px; }
+
+/* The straight answer: its verdict icon is drawn, in the verdict's color, next to the word. */
+.ans-ic { flex: none; width: 22px; height: 22px; }
+.ans-good .ans-ic { color: var(--up); }
+.ans-careful .ans-ic { color: var(--watch); }
+.ans-avoid .ans-ic { color: var(--fail); }
+.chg-ic { width: 12px; height: 12px; vertical-align: -1px; }
+.series-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
+.idea-arrow .ic { width: 22px; height: 22px; }
+.toc.jump a[aria-current="true"] { color: var(--text); border-color: var(--toll); }

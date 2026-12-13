@@ -70,7 +70,7 @@
         '<button type="button" class="link-btn" aria-label="Remove ' + TT.esc(it.symbol) + '" data-rm="' + it.mint + '">×</button></span>';
     }).join('') || '<p class="muted">Add two or more tokens, for example JUP and BONK.</p>';
     $$('[data-rm]').forEach(function (b) { b.addEventListener('click', function () { remove(b.getAttribute('data-rm')); }); });
-    $('[data-cmp-head]').innerHTML = items.length ? '<tr><th class="t-left" scope="col">Size</th>' + items.map(function (it) { return '<th scope="col"><span class="pair"><span style="color:' + it.color + '">●</span>' + TT.logo(it.mint, it.symbol, it.image, 18) + TT.esc(it.symbol) + '</span></th>'; }).join('') + '</tr>' : '';
+    $('[data-cmp-head]').innerHTML = items.length ? '<tr><th class="t-left" scope="col">Size</th>' + items.map(function (it) { return '<th scope="col"><span class="pair"><span class="series-dot" style="background:' + it.color + '" aria-hidden="true"></span>' + TT.logo(it.mint, it.symbol, it.image, 18) + TT.esc(it.symbol) + '</span></th>'; }).join('') + '</tr>' : '';
     $('[data-cmp-body]').innerHTML = items.length ? SIZES.map(function (s) {
       return '<tr><td class="t-left"><b>' + TT.usd(s, { cents: false }) + '</b></td>' + items.map(function (it) {
         if (it.loading) return '<td><i class="sk"></i></td>';

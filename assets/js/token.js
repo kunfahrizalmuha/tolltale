@@ -204,14 +204,14 @@
     if (a && a.found && a.move30s != null) {
       // The live advisor: a 99% move over the 30 seconds a swap can wait, plus half the round trip at this size.
       sug = Math.max(0.1, Math.min(5, (a.move30s + t / 2) * 100));
-      why = 'last 3h moved ' + (a.sigma1m * 100).toFixed(2) + '% a minute, so 30 seconds can move ' + (a.move30s * 100).toFixed(2) + '%, plus half the toll ' + (t * 50).toFixed(2) + '%';
+      why = 'in the last 3 hours the price moved about ' + (a.sigma1m * 100).toFixed(2) + '% a minute, so 30 seconds can move ' + (a.move30s * 100).toFixed(2) + '%, plus half the toll ' + (t * 50).toFixed(2) + '%';
     } else {
       sug = Math.max(0.3, Math.min(5, t * 100 / 2 + 0.3));
       why = 'from the measured round trip';
     }
     sug = Math.ceil(sug * 10) / 10;
     h.className = 'slip-advice';
-    h.innerHTML = '<span>Suggested ' + TT.esc(why) + '.</span><button type="button" data-use-slip>Use ' + sug.toFixed(1) + '%</button><span>A sandwich bot can take up to your limit.</span>';
+    h.innerHTML = '<span>Suggested ' + sug.toFixed(1) + '%: ' + TT.esc(why) + '.</span><button type="button" data-use-slip>Use ' + sug.toFixed(1) + '%</button><span>Bots can take up to this limit from you, so keep it small.</span>';
     h.querySelector('[data-use-slip]').addEventListener('click', function () {
       var inp = $('[data-trade] [data-in="slip"]');
       inp.value = sug.toFixed(1);
@@ -350,7 +350,7 @@
   function protectNote() {
     var box = $('[data-trade] [data-in="protect"]'), note = $('[data-protect-note]');
     if (!box || !note) return;
-    if (!box.checked) { note.textContent = 'keeps the swap off the public path to the validator; it lands whole or not at all'; return; }
+    if (!box.checked) { note.textContent = 'keeps the swap away from the public route bots watch; it goes through whole or not at all'; return; }
     TT.api('/api/jito/tip', { quiet: true }).then(function (t) {
       var solUsd = S.solUsd || null;
       note.textContent = 'tip ' + (t.lamports / 1e9).toFixed(6) + ' SOL' + (solUsd ? ' (' + TT.usd(t.lamports / 1e9 * solUsd, { fine: true }).replace(/<[^>]+>/g, '') + ')' : '') + ' to Jito instead of a priority fee; a swap that would fail does not land and costs nothing';
@@ -1154,14 +1154,14 @@
       '</dl></div>');
 
     var sec = s.security, b = s.buyers, safe = [];
-    safe.push(row('Mint more', yes(sec.mintOff, 'off', 'possible')));
-    safe.push(row('Freeze wallets', yes(sec.freezeOff, 'off', 'possible')));
-    safe.push(row('Honeypot', sec.honeypot === 'unknown' ? '<span class="muted">not checked</span>' : yes(sec.honeypot === 'no', 'no', 'yes')));
-    if (sec.lpLockedPct != null) safe.push(row('LP locked', pc(sec.lpLockedPct)));
-    if (sec.gtScore != null) safe.push(row('GT Score', '<b class="' + (sec.gtScore >= 70 ? 'up' : sec.gtScore >= 40 ? '' : 'down') + '">' + sec.gtScore + '</b>/100' + (sec.gtVerified ? ', verified' : '')));
+    safe.push(row('Can more tokens be made?', yes(sec.mintOff, 'No, good', 'Yes, your share can shrink')));
+    safe.push(row('Can your tokens be frozen?', yes(sec.freezeOff, 'No, good', 'Yes, by the creator')));
+    safe.push(row('Can you sell it? (trap check)', sec.honeypot === 'unknown' ? '<span class="muted">not checked for this token</span>' : yes(sec.honeypot === 'no', 'Yes, selling works', 'Looks like a trap')));
+    if (sec.lpLockedPct != null) safe.push(row('Pool money locked', pc(sec.lpLockedPct)));
+    if (sec.gtScore != null) safe.push(row('Trust score (GeckoTerminal)', '<b class="' + (sec.gtScore >= 70 ? 'up' : sec.gtScore >= 40 ? '' : 'down') + '">' + sec.gtScore + '</b>/100' + (sec.gtVerified ? ', verified' : '')));
     sec.extensions.forEach(function (x) { safe.push(row('Token-2022', '<b class="down">' + esc(x) + '</b>')); });
     if (b && b.bundled.wallets) safe.push(row('Bundled at launch', b.bundled.wallets + ' wallet' + (b.bundled.wallets === 1 ? '' : 's') + ', <b class="' + (b.bundled.pct >= 10 ? 'down' : '') + '">' + pc(b.bundled.pct) + '</b> of supply'));
-    cards.push('<div class="scan-card"><h3>Safety switches</h3><dl class="scan-dl">' + safe.join('') + '</dl></div>');
+    cards.push('<div class="scan-card"><h3>Safety checks</h3><dl class="scan-dl">' + safe.join('') + '</dl></div>');
 
     var d = s.dev;
     if (d) {
@@ -1323,4 +1323,23 @@
   var ta = $('[data-toll-alert]');
   if (ta) ta.addEventListener('submit', tollAlert);
   load();
+
+  /* The "On this page" row: the chip of the section on screen is marked and kept in view, so a long page has a place. */
+  (function () {
+    var nav = $('.toc.jump');
+    if (!nav || !window.IntersectionObserver) return;
+    var links = $$('a', nav), map = {};
+    links.forEach(function (a) { var s = document.getElementById(a.getAttribute('href').slice(1)); if (s) map[s.id] = a; });
+    var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var obs = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        var a = e.isIntersecting && map[e.target.id];
+        if (!a || a.getAttribute('aria-current')) return;
+        links.forEach(function (x) { x.removeAttribute('aria-current'); });
+        a.setAttribute('aria-current', 'true');
+        nav.scrollTo({ left: Math.max(0, a.offsetLeft - 16), behavior: calm ? 'auto' : 'smooth' });
+      });
+    }, { rootMargin: '-130px 0px -60% 0px' });
+    Object.keys(map).forEach(function (id) { obs.observe(document.getElementById(id)); });
+  })();
 })();

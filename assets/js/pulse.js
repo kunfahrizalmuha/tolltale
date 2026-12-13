@@ -121,7 +121,7 @@
       var fg = m.fearGreed, hist = (m.fearGreedHistory || []).map(function (h) { return h[1]; });
       var sol = m.sol;
       $('[data-mkt] .mkt-cards').innerHTML =
-        '<div class="sumcard"><span class="lbl">Fear and greed</span><b style="color:' + (fg ? fngColor(fg.value) : 'inherit') + '">' + (fg ? fg.value : 'n/a') + '</b><small>' + (fg ? TT.esc(fg.sentiment.replace('_', ' ')) : '') + (hist.length ? ', ' + TT.spark(hist) : '') + '</small></div>' +
+        '<div class="sumcard"><span class="lbl">Fear and greed</span><b style="color:' + (fg ? fngColor(fg.value) : 'inherit') + '">' + (fg ? fg.value : 'n/a') + '</b><small>' + (fg ? TT.esc(fg.sentiment.replace('_', ' ')) : '') + (hist.length ? ' ' + TT.spark(hist) : '') + '</small></div>' +
         '<div class="sumcard"><span class="lbl">Crypto market cap</span><b>' + TT.usd(m.totalMcapUsd, { compact: true }) + '</b><small class="' + TT.signCls(m.mcapChange24h) + '">' + TT.pct(m.mcapChange24h, 1, true) + ' in 24h, BTC ' + TT.pct(m.btcDominance, 0) + ' of it</small></div>' +
         (sol ? '<div class="sumcard"><span class="lbl">' + TT.logo(TT.MINT_SOL, 'SOL', sol.image, 18) + 'SOL</span><b>' + TT.usd(sol.price) + '</b><small>1h <span class="' + TT.signCls(sol.chg1h) + '">' + TT.pct(sol.chg1h, 1, true) + '</span>, 24h <span class="' + TT.signCls(sol.chg24h) + '">' + TT.pct(sol.chg24h, 1, true) + '</span>, 7d <span class="' + TT.signCls(sol.chg7d) + '">' + TT.pct(sol.chg7d, 1, true) + '</span></small></div>' : '') +
         '<div class="sumcard"><span class="lbl">24h volume, all crypto</span><b>' + TT.usd(m.volume24h, { compact: true }) + '</b><small>CoinGecko global data</small></div>';

@@ -20,7 +20,7 @@
   <img src="https://img.shields.io/badge/Data-CoinGecko_Pro_API-8DC63F?style=flat-square" alt="Data: CoinGecko Pro API">
   <img src="https://img.shields.io/badge/Track-Trading_%26_Financial_Markets-2F6FDE?style=flat-square" alt="Track: Trading and Financial Markets">
   <img src="https://img.shields.io/badge/Superteam_Earn-Long_Tail_hackathon-D9622B?style=flat-square" alt="Superteam Earn Long Tail hackathon">
-  <img src="https://img.shields.io/badge/version-1.3.3-535861?style=flat-square" alt="Version 1.3.3">
+  <img src="https://img.shields.io/badge/version-1.3.4-535861?style=flat-square" alt="Version 1.3.4">
   <a href="AUDIT.md"><img src="https://img.shields.io/badge/Audit-every_claim_tested-0a924b?style=flat-square" alt="Audit: every claim tested"></a>
   <a href="AUDIT.md#security-review"><img src="https://img.shields.io/badge/Security_review-45_findings_fixed-0a924b?style=flat-square" alt="Security review: 45 findings fixed"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-535861?style=flat-square" alt="License: MIT"></a>
@@ -87,7 +87,7 @@ To run your own copy, see [Run it in 10 minutes](#run-it-in-10-minutes): PHP and
 
 Tolltale is a trading cost and exit-risk desk for Solana. A trader sees a price, a "price impact" line and a slippage setting; Tolltale shows what the trade costs end to end. It buys and sells straight back at your size from live Jupiter quotes and prints the toll as a receipt, finds the largest sale that stays under a loss you choose, and scans the token: safety switches read from the mint, the developer wallet, the top holders with balances read on Solana now, and the first 70 buyers. When you trade, the swap is checked against CoinGecko's price, simulated on Solana before your wallet signs, and logged against what actually arrived. Afterwards, any wallet's trades are audited against each pool's own trades from CoinGecko: pool fees, price moves, sandwich bots, network fees and Jito tips. Around that sit the desks a trader uses every week: stop-loss checks and on-chain stop orders, a take-profit ladder as limit orders, recurring orders, a position sizer that counts the exit, portfolio risk with the cost of selling included, pool deposits (LP positions) read from the chain, a funding desk with a carry calculator, tokenized stocks against their listed shares, stablecoin exits, launches and movers with their exit depth, and a demo account with test money at live quotes. Everything is also in a Telegram bot, a free JSON API, an MCP server for AI agents and Solana Blinks.
 
-Built for the Superteam Earn Long Tail hackathon, track "Trading & Financial Markets with CoinGecko Data". Version 1.3.3, December 13, 2026 (see [Versions](#versions)).
+Built for the Superteam Earn Long Tail hackathon, track "Trading & Financial Markets with CoinGecko Data". Version 1.3.4, December 13, 2026 (see [Versions](#versions)).
 
 ## In plain words
 
@@ -433,6 +433,7 @@ No framework, no build step, no client-side dependencies (tweetnacl is vendored 
 
 ## Versions
 
+- **1.3.4** (December 13, 2026): phones and newcomers. Every control is 44px on a touch screen and no text is under 12px; nothing pushes a page sideways at 320px (the docs code blocks did). The phone tab bar is Board, Pulse, Wallet, Profile and More, with the theme switch and the docs in More, and the wallet button says Connect. Headings with explained words no longer break into columns. The token page gets an "On this page" row that follows the reader, three actions on a phone instead of six, and safety checks asked as questions ("Can your tokens be frozen? No, good"). Funding, stock token and Pulse pages open in plain words; the home page shows three tools per step on a phone. Arrows, dots and emoji in the web pages are drawn as SVG or written as words.
 - **1.3.3** (December 13, 2026): a fresh clone is easy to try. A copy without a working CoinGecko key says which setting to fix instead of showing an empty board, and the person running a copy on their own machine is not held to the per-visitor shares. A 3 minute tour for judges at the top of this README. AUDIT.md findings 44 and 45.
 - **1.3.2** (December 13, 2026): the Telegram bot speaks in plain text, with no emoji, arrows or bullets. A status is a word in brackets (`[low]`, `[mid]`, `[high]` for the cost to sell, `[watching]` or `[triggered]` for an alert), a safety check starts with OK, Watch or Risk, the first buyers are tappable letters (H still holds, B bought more, S sold some, X sold all), and the choice a card shows has its button in brackets.
 - **1.3.1** (December 13, 2026): errors on mainnet in plain words. A wallet that fails to send (Phantom's "Unexpected error") is checked and the trade can go through Tolltale's relay after one more approval, never twice; every error answer carries a `message` for Blink clients; PHP errors and fatal errors answer JSON; trades keep the last 15% of each Jupiter minute; the bot's swap card opens the trade in Phantom or Solflare where dial.to is blocked; wallet restores refuse addresses, recovery phrases and damaged keys. AUDIT.md findings 34 to 43.

@@ -78,7 +78,9 @@
   TT.signCls = function (v) { return v == null || v === 0 ? '' : (v > 0 ? 'up' : 'down'); };
   TT.chg = function (v) {
     if (v == null || !isFinite(v)) return '<span class="muted">n/a</span>';
-    return '<span class="' + TT.signCls(v) + '">' + (v > 0 ? '↑ ' : v < 0 ? '↓ ' : '') + TT.pct(v, 2, true) + '</span>';
+    var dir = v > 0 ? '<path d="M12 19V5M6 11l6-6 6 6"/>' : v < 0 ? '<path d="M12 5v14M6 13l6 6 6-6"/>' : '';
+    var arrow = dir ? '<svg class="ic chg-ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + dir + '</svg> ' : '';
+    return '<span class="' + TT.signCls(v) + '">' + arrow + TT.pct(v, 2, true) + '</span>';
   };
   TT.num = function (v, d) { return v == null ? 'n/a' : fix(v, d == null ? 0 : d); };
   TT.amount = function (v) {
@@ -364,7 +366,8 @@
   }
   function label() {
     var l = TT.$('[data-wallet-label]');
-    if (l) l.textContent = TT.wallet.address ? TT.short(TT.wallet.address) : 'Connect wallet';
+    // On a narrow phone the button says "Connect"; the word "wallet" shows where there is room.
+    if (l) l.innerHTML = TT.wallet.address ? TT.esc(TT.short(TT.wallet.address)) : 'Connect<span class="wb-long"> wallet</span>';
   }
   /* Sets the connected wallet (an extension, or the Tolltale wallet made in this browser). */
   TT.setWallet = function (w, acc) {
@@ -1072,6 +1075,14 @@
       if (!changed) return;
       out.appendChild(document.createTextNode(text.slice(last)));
       box.setAttribute('data-jt', done.join('|'));
+      // Inside a flex or grid parent (a summary with an icon, a heading with an icon) every text piece would become its
+      // own item and the sentence would break into columns: keep the sentence in one span.
+      var disp = getComputedStyle(node.parentNode).display;
+      if (/flex|grid/.test(disp)) {
+        var keep = document.createElement('span');
+        keep.appendChild(out);
+        out = keep;
+      }
       node.parentNode.replaceChild(out, node);
     });
   }
@@ -1094,7 +1105,9 @@
     var cls = { good: 'ans-good', careful: 'ans-careful', avoid: 'ans-avoid' }[d.verdict] || 'ans-careful';
     var word = { good: 'Good to go', careful: 'Be careful', avoid: 'Avoid' }[d.verdict] || '';
     var tg = opt.telegram ? '<a class="btn btn-line" href="' + TT.esc(opt.telegram) + '" target="_blank" rel="noopener">Open in Telegram</a>' : '';
-    return '<div class="answer-card ' + cls + '"><p class="ans-kicker"><span class="ans-emoji" aria-hidden="true">' + d.emoji + '</span><span class="ans-word">' + word + '</span>' +
+    var icon = { good: '<path d="m5 12.5 4.5 4.5L19 7.5"/>', careful: '<path d="M12 4 2.5 20h19z"/><path d="M12 10v4.5M12 17.5v.01"/>', avoid: '<circle cx="12" cy="12" r="9"/><path d="M8.5 8.5l7 7M15.5 8.5l-7 7"/>' }[d.verdict] || '';
+    var svg = '<svg class="ic ans-ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + icon + '</svg>';
+    return '<div class="answer-card ' + cls + '"><p class="ans-kicker">' + svg + '<span class="ans-word">' + word + '</span>' +
       '<span class="muted small"> ' + TT.esc(d.symbol) + ', ' + TT.usd(d.usd, { cents: false }).replace(/<[^>]+>/g, '') + '</span></p>' +
       '<p class="ans-head">' + TT.esc(d.headline) + '</p><ul class="ans-lines">' + d.lines.map(function (l) {
         var warn = /^Watch out: /.test(l);
@@ -1362,6 +1375,9 @@
       TT.openSheet(tp.getAttribute('data-title') || 'Guide', tp.innerHTML, { wide: true });
     });
     var pg = TT.$('[data-page-guide]'), acts = TT.$('.tok-actions'), intro = TT.$('.intro') || TT.$('.hero-copy') || TT.$('.prose');
+    if (pg && TT.$('.hero-new')) {
+      pg = null;
+    }
     if (pg && acts) {
       // Token pages: next to Buy, Watch, Compare and Share.
       acts.insertAdjacentHTML('beforeend', pg.innerHTML);
@@ -1374,7 +1390,21 @@
       if (lede) lede.insertAdjacentElement('afterend', wrap); else intro.appendChild(wrap);
     }
     var tpl = TT.$('#desks-tpl');
-    if (tpl) TT.$$('[data-desks]').forEach(function (d) { d.addEventListener('click', function () { TT.openSheet('Desks and tools', tpl.innerHTML); }); });
+    if (tpl) TT.$$('[data-desks]').forEach(function (d) { d.addEventListener('click', function () { TT.openSheet('More pages and settings', tpl.innerHTML); }); });
+    document.addEventListener('click', function (e) {
+      if (e.target.closest('[data-theme-flip]')) {
+        var t = TT.$('[data-theme-toggle]');
+        if (t) t.click();
+        return;
+      }
+      var x = e.target.closest('[data-expand]');
+      if (!x) return;
+      var box = x.closest('[data-expandable]');
+      if (!box) return;
+      var open = box.classList.toggle('expanded');
+      x.setAttribute('aria-expanded', open ? 'true' : 'false');
+      x.textContent = open ? x.getAttribute('data-less') : x.getAttribute('data-more');
+    });
     TT.alerts.start();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();

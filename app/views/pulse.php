@@ -9,7 +9,7 @@ $cols = array(
   <section class="intro intro-row">
     <div>
       <h1>Pulse: Solana launches as they happen, with the exit in view</h1>
-      <p class="lede">New pairs, bonding curves about to graduate and fresh migrations, refreshed live from CoinGecko on-chain data. Every card shows how much liquidity stands behind the market cap, and one tap quotes a real round trip on Jupiter before you buy.</p>
+      <p class="lede">Brand-new Solana tokens as they launch: just listed, about to leave their launchpad, and just moved to a normal pool. Every card shows how much real money stands behind the token's value, and one tap shows what buying and selling it straight back would cost, from live Jupiter quotes. Live from CoinGecko on-chain data.</p>
     </div>
     <div class="live-ctl">
       <p class="status" data-pulse-status><span class="dot"></span><span data-status-text>Connecting to the feed</span></p>

@@ -9,7 +9,7 @@ $nav = array(
     array('/stocks', 'stocks', 'Stocks', 'Stocks', 'Tokens of real shares and gold, against the real price'),
     array('/docs', 'api', 'Docs', 'Docs', 'For developers and AI assistants. Not needed to use Tolltale'),
 );
-// Phones get three tabs, a Desks sheet with the rest, and Docs.
+// Phones get three desk tabs, the profile, and a More sheet with every other page, the docs and the theme switch.
 $tabs = array($nav[0], $nav[1], $nav[3]);
 $active = function ($href) use ($page) {
     $map = array('/' => array('home', 'token', 'compare'), '/pulse' => array('pulse'), '/radar' => array('radar'), '/wallet' => array('wallet', 'journal'), '/funding' => array('funding'), '/stocks' => array('stocks'), '/treasury' => array('treasury'), '/docs' => array('docs', 'method', 'status'));
@@ -81,10 +81,10 @@ window.TT={base:<?= json_encode(tt_base()) ?>,page:<?= json_encode($page) ?>};
     </form>
     <div class="top-actions">
       <button class="icon-btn search-open" type="button" aria-label="Search" data-search-open><?= View::icon('search') ?></button>
-      <button class="icon-btn" type="button" aria-label="Switch color theme" data-theme-toggle><?= View::icon('sun', 'when-dark') ?><?= View::icon('moon', 'when-light') ?></button>
+      <button class="icon-btn tb-wide" type="button" aria-label="Switch color theme" title="Switch between light and dark" data-theme-toggle><?= View::icon('sun', 'when-dark') ?><?= View::icon('moon', 'when-light') ?></button>
       <a class="demo-pill" href="<?= h(tt_url('/profile#demo')) ?>" data-demo-pill hidden title="Demo mode is on: swaps use test balances">Demo</a>
-      <a class="icon-btn" href="<?= h(tt_url('/profile')) ?>" aria-label="Your profile"<?= $page === 'profile' ? ' aria-current="page"' : '' ?>><?= View::icon('user') ?></a>
-      <button class="btn btn-line wallet-btn" type="button" data-wallet-btn><?= View::icon('wallet') ?><span data-wallet-label>Connect wallet</span></button>
+      <a class="icon-btn tb-wide" href="<?= h(tt_url('/profile')) ?>" aria-label="Your profile" title="Your profile, demo account and saved data"<?= $page === 'profile' ? ' aria-current="page"' : '' ?>><?= View::icon('user') ?></a>
+      <button class="btn btn-line wallet-btn" type="button" data-wallet-btn><?= View::icon('wallet') ?><span data-wallet-label>Connect<span class="wb-long"> wallet</span></span></button>
     </div>
   </div>
   <div class="progress" aria-hidden="true"><i></i></div>
@@ -126,14 +126,15 @@ window.TT={base:<?= json_encode(tt_base()) ?>,page:<?= json_encode($page) ?>};
   </div>
 </footer>
 
-<nav class="tabbar" aria-label="Desks">
+<nav class="tabbar" aria-label="Main pages">
   <?php foreach ($tabs as $n): ?>
     <a href="<?= h(tt_url($n[0])) ?>"<?= $active($n[0]) ? ' aria-current="page"' : '' ?>><?= View::icon($n[1]) ?><span><?= h($n[3]) ?></span></a>
   <?php endforeach; ?>
-  <button type="button" data-desks<?= in_array($page, array('radar', 'funding', 'stocks', 'treasury', 'cohort', 'lp', 'screener', 'compare', 'journal', 'watchlist', 'risk'), true) ? ' aria-current="page"' : '' ?>><?= View::icon('funding') ?><span>Desks</span></button>
-  <a href="<?= h(tt_url('/docs')) ?>"<?= $active('/docs') ? ' aria-current="page"' : '' ?>><?= View::icon('api') ?><span>Docs</span></a>
+  <a href="<?= h(tt_url('/profile')) ?>"<?= $page === 'profile' ? ' aria-current="page"' : '' ?>><?= View::icon('user') ?><span>Profile</span></a>
+  <button type="button" data-desks<?= in_array($page, array('radar', 'funding', 'stocks', 'treasury', 'cohort', 'lp', 'screener', 'compare', 'journal', 'watchlist', 'risk', 'docs', 'method', 'status', 'learn'), true) ? ' aria-current="page"' : '' ?>><?= View::icon('menu') ?><span>More</span></button>
 </nav>
 <template id="desks-tpl">
+  <button class="wallet-opt" type="button" data-theme-flip><?= View::icon('sun') ?>Switch light or dark<span class="meta">the page colors</span></button>
   <a class="wallet-opt" href="<?= h(tt_url('/profile')) ?>"><?= View::icon('user') ?>My profile, demo account and saved data</a>
   <a class="wallet-opt" href="<?= h(tt_url('/learn')) ?>"><?= View::icon('info') ?>Start here: Tolltale in plain words</a>
   <a class="wallet-opt" href="<?= h(tt_url('/radar')) ?>"><?= View::icon('search') ?>Radar<span class="meta">what is moving today</span></a>
@@ -149,6 +150,7 @@ window.TT={base:<?= json_encode(tt_base()) ?>,page:<?= json_encode($page) ?>};
   <a class="wallet-opt" href="<?= h(tt_url('/journal')) ?>"><?= View::icon('journal') ?>Fill journal<span class="meta">every trade you made here</span></a>
   <a class="wallet-opt" href="<?= h(tt_url('/method')) ?>"><?= View::icon('method') ?>Method<span class="meta">how every number is worked out</span></a>
   <a class="wallet-opt" href="<?= h(tt_url('/status')) ?>"><?= View::icon('api') ?>Data status<span class="meta">how fresh the numbers are</span></a>
+  <a class="wallet-opt" href="<?= h(tt_url('/docs')) ?>"><?= View::icon('api') ?>Docs for developers<span class="meta">API, AI agents (MCP), command line. Not needed to use Tolltale</span></a>
 </template>
 
 <div class="sheet-back" data-sheet-back hidden></div>

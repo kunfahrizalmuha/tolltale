@@ -21,16 +21,30 @@ $t = $ov && !empty($ov['found']) ? $ov['token'] : null;
       <div><dt>24h volume</dt><dd data-f="vol"><i class="sk"></i></dd></div>
       <div><dt>FDV</dt><dd data-f="fdv"><i class="sk"></i></dd></div>
     </dl>
-    <div class="tok-actions">
+    <div class="tok-actions" data-expandable>
       <a class="btn btn-toll" href="#trade">Buy or sell</a>
       <button class="btn btn-line" type="button" data-watch-add><?= View::icon('bell') ?>Watch</button>
-      <a class="btn btn-line" href="<?= h(tt_url('/compare?m=' . $mint)) ?>"><?= View::icon('board') ?>Compare</a>
       <button class="btn btn-line" type="button" data-share><?= View::icon('share') ?>Share</button>
-      <?php $tgLink = Tg::deepLink('t_' . $mint); if ($tgLink): ?><a class="btn btn-line" href="<?= h($tgLink) ?>" target="_blank" rel="noopener" data-tip="Open this token card in the Tolltale Telegram bot"><?= View::icon('send') ?>Telegram</a><?php endif; ?>
+      <a class="btn btn-line act-extra" href="<?= h(tt_url('/compare?m=' . $mint)) ?>"><?= View::icon('board') ?>Compare</a>
+      <?php $tgLink = Tg::deepLink('t_' . $mint); if ($tgLink): ?><a class="btn btn-line act-extra" href="<?= h($tgLink) ?>" target="_blank" rel="noopener" data-tip="Open this token card in the Tolltale Telegram bot"><?= View::icon('send') ?>Telegram</a><?php endif; ?>
+      <button class="btn btn-line act-more" type="button" data-expand aria-expanded="false" data-more="More" data-less="Less">More</button>
     </div>
   </header>
 
-  <section class="panel verdict" aria-labelledby="verdict-h" data-verdict>
+  <nav class="toc jump" aria-label="On this page">
+    <a href="#verdict">Straight answer</a>
+    <a href="#scan">Safety and holders</a>
+    <a href="#cost">Cost at your size</a>
+    <a href="#exit">How much you can sell</a>
+    <a href="#trade">Buy or sell</a>
+    <a href="#stop">Stop-loss</a>
+    <a href="#unwind">Sell in steps</a>
+    <a href="#backtest">Backtest</a>
+    <a href="#live">Live trades</a>
+    <a href="#pools">Where it trades</a>
+  </nav>
+
+  <section class="panel verdict" id="verdict" aria-labelledby="verdict-h" data-verdict>
     <div class="panel-head"><?= View::h2('verdict-h', 'shield', 'Should I trade it? The straight answer') ?><span class="muted small" data-verdict-size></span></div>
     <div data-verdict-body><p class="loading-note">Working out what it costs, how easy it is to sell and the main risk, in plain words.</p></div>
   </section>
@@ -45,7 +59,7 @@ $t = $ov && !empty($ov['found']) ? $ov['token'] : null;
   </section>
 
   <div class="tok-grid">
-    <section class="panel slip-panel" aria-labelledby="toll-h">
+    <section class="panel slip-panel" id="cost" aria-labelledby="toll-h">
       <div class="panel-head">
         <?= View::h2('toll-h', 'toll', 'The toll at your size') ?>
         <div class="seg" role="radiogroup" aria-label="Trade size" data-sizes>
@@ -60,7 +74,7 @@ $t = $ov && !empty($ov['found']) ? $ov['token'] : null;
       </div>
     </section>
 
-    <section class="panel" aria-labelledby="exit-h">
+    <section class="panel" id="exit" aria-labelledby="exit-h">
       <div class="panel-head"><?= View::h2('exit-h', 'exit', 'How much can you sell?') ?></div>
       <div class="exit-grid" data-exit>
         <div><span class="lbl">1% loss</span><b><i class="sk"></i></b></div>
@@ -301,10 +315,11 @@ $t = $ov && !empty($ov['found']) ? $ov['token'] : null;
         </label>
         <label data-receive-row hidden>You receive<div data-receive-slot></div></label>
         <label>Slippage limit (%)
+          <span class="muted small">The most the price may move against you before the swap cancels itself.</span>
           <input type="number" inputmode="decimal" min="0.1" max="10" step="0.1" value="1" data-in="slip">
           <span class="muted small" data-slip-hint></span>
         </label>
-        <label class="check protect-row"><input type="checkbox" data-in="protect"> <span>Send privately through Jito <span class="muted small" data-protect-note>keeps the swap off the public path to the validator; it lands whole or not at all</span></span></label>
+        <label class="check protect-row"><input type="checkbox" data-in="protect"> <span>Send privately (through Jito) <span class="muted small" data-protect-note>keeps the swap away from the public route bots watch; it goes through whole or not at all</span></span></label>
         <button class="btn btn-toll btn-block" type="submit" data-quote-btn>Get a live quote</button>
         <p class="muted small">Tolltale never holds your funds. Your wallet signs a Jupiter swap; nothing is sent until you approve it there.</p>
       </form>
@@ -314,7 +329,7 @@ $t = $ov && !empty($ov['found']) ? $ov['token'] : null;
     </div>
   </section>
 
-  <section class="panel" aria-labelledby="pools-h">
+  <section class="panel" id="pools" aria-labelledby="pools-h">
     <div class="panel-head"><?= View::h2('pools-h', 'pool', 'Where it trades') ?></div>
     <div class="table-wrap">
       <table class="data">
