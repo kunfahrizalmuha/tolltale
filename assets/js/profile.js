@@ -17,8 +17,11 @@
         ['Balance', '<span data-pbal><i class="sk"></i></span>']
       ]) + '<div class="acts"><a class="btn btn-line" href="' + TT.url('/wallet/' + encodeURIComponent(w.address)) + '">Audit my trades</a><a class="btn btn-line" href="https://solscan.io/account/' + encodeURIComponent(w.address) + '\" target="_blank" rel="noopener">Solscan</a><button class="btn btn-line" type="button" data-pdisc>Disconnect</button></div>';
     } else {
-      html += '<p class="muted">No wallet connected. Create one in this browser in one click, connect Phantom, Solflare or Backpack, or practise first with the demo account.</p>' +
-        '<div class="acts">' + (rec ? '<button class="btn btn-toll" type="button" data-puse>Use my Tolltale wallet</button>' : '<button class="btn btn-toll" type="button" data-pcreate>Create a new wallet</button>') +
+      // New here: practising with test money comes first, a real wallet second.
+      html += (rec ? '<p class="muted">No wallet connected. Your Tolltale wallet is saved in this browser; use it, or connect Phantom, Solflare or Backpack.</p>'
+        : '<p class="muted">No wallet connected. New to this? Practise first with test money at live prices: nothing real is spent. When you are ready, create a wallet here in one click or connect Phantom, Solflare or Backpack.</p>') +
+        '<div class="acts">' + (rec ? '<button class="btn btn-toll" type="button" data-puse>Use my Tolltale wallet</button>'
+          : '<button class="btn btn-toll" type="button" data-pdemo-on>Practise with test money</button><button class="btn btn-line" type="button" data-pcreate>Create a new wallet</button>') +
         '<button class="btn btn-line" type="button" data-pconnect>Connect a wallet app</button></div>';
     }
     if (rec) {
@@ -41,6 +44,12 @@
     on('[data-pcreate]', function () { TT.local.createScreen(); });
     on('[data-puse]', function () { TT.setWallet({ name: 'Tolltale wallet', local: true, icon: null, features: {} }, { address: rec.address }); TT.toast('Connected your Tolltale wallet.'); });
     on('[data-pconnect]', function () { TT.openSheet(); });
+    on('[data-pdemo-on]', function () {
+      var t = $('[data-demo-toggle]');
+      if (t && !t.checked) { t.checked = true; t.dispatchEvent(new Event('change')); }
+      var d = $('#demo');
+      if (d) d.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
     on('[data-pbackup]', function () { TT.local.backupScreen(); });
     on('[data-plock]', function () { TT.local.lock(); renderWallet(); TT.toast('Locked. The password is needed for the next trade.'); });
     on('[data-ppass]', passwordScreen);

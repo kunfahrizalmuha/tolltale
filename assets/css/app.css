@@ -1222,3 +1222,10 @@ body[data-page="token"] main [id] { scroll-margin-top: 64px; }
 .series-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
 .idea-arrow .ic { width: 22px; height: 22px; }
 .toc.jump a[aria-current="true"] { color: var(--text); border-color: var(--toll); }
+/* Token page on a phone: advanced tools fold to their headings until Show is tapped. */
+.fold-btn { display: none; }
+@media (max-width: 640px) {
+  .panel.fold .fold-btn { display: inline-flex; margin-left: auto; }
+  .panel.fold:not(.open) > :not(.panel-head) { display: none; }
+  .panel.fold:not(.open) .panel-head { margin-bottom: 0; }
+}

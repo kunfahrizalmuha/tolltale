@@ -20,7 +20,7 @@
   <img src="https://img.shields.io/badge/Data-CoinGecko_Pro_API-8DC63F?style=flat-square" alt="Data: CoinGecko Pro API">
   <img src="https://img.shields.io/badge/Track-Trading_%26_Financial_Markets-2F6FDE?style=flat-square" alt="Track: Trading and Financial Markets">
   <img src="https://img.shields.io/badge/Superteam_Earn-Long_Tail_hackathon-D9622B?style=flat-square" alt="Superteam Earn Long Tail hackathon">
-  <img src="https://img.shields.io/badge/version-1.3.4-535861?style=flat-square" alt="Version 1.3.4">
+  <img src="https://img.shields.io/badge/version-1.3.5-535861?style=flat-square" alt="Version 1.3.5">
   <a href="AUDIT.md"><img src="https://img.shields.io/badge/Audit-every_claim_tested-0a924b?style=flat-square" alt="Audit: every claim tested"></a>
   <a href="AUDIT.md#security-review"><img src="https://img.shields.io/badge/Security_review-45_findings_fixed-0a924b?style=flat-square" alt="Security review: 45 findings fixed"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-535861?style=flat-square" alt="License: MIT"></a>
@@ -38,6 +38,7 @@
 | **Telegram** | [@tolltalebot](https://t.me/tolltalebot): the whole site with buttons that edit one card in place. Paste a token for its scan, tap any holder or first buyer to open that wallet's card, set alerts that arrive with every tab closed. |
 | **Built with** | PHP and plain JavaScript, no database, no framework, no build step. One Docker container on Railway runs the site, the Telegram alerts every 2 minutes and the cache warm every 10 minutes. |
 | **Proof** | [AUDIT.md](AUDIT.md): every claim with its evidence and the command to check it again. On December 13, 2026, against the live site: `bin/verify.php` passed 110 of 113 checks (2 warnings for data that moved after it was cached; the 1 failure was a sample wallet that had been funded, fixed in the test), 132 of 132 API, MCP and page checks passed, 48 of 48 page loads at desktop and phone width were clean, 40 of 40 transaction paths were simulated on mainnet with nothing signed, and transfers signed in the page landed on Solana devnet through the relay. Two security rounds (code reviews, then a penetration test of the live site and its logs) found 33 issues, all fixed and live, each proved by a test or named as checked by review. A third round on December 13 fixed 10 more about the errors a trader meets on mainnet (wallets that fail to send, Blink errors, Jupiter under load, wallet restores), live since version 1.3.1, and 2 more found by running a fresh clone as a judge would, live since 1.3.3. The test scripts are in [tests/](tests/), and `bin/verify.php` recomputes the numbers from the raw sources. |
+| **Architecture** | [ARCHITECTURE.md](ARCHITECTURE.md): six diagrams GitHub draws and lets you drag and zoom: the whole system, inside the container, a swap from quote to confirmation, how every number is protected, the Telegram bot and the alerts, and the data volume. |
 | **Code** | https://github.com/kunfahrizalmuha/tolltale |
 
 ## For judges: try it in 3 minutes
@@ -87,7 +88,7 @@ To run your own copy, see [Run it in 10 minutes](#run-it-in-10-minutes): PHP and
 
 Tolltale is a trading cost and exit-risk desk for Solana. A trader sees a price, a "price impact" line and a slippage setting; Tolltale shows what the trade costs end to end. It buys and sells straight back at your size from live Jupiter quotes and prints the toll as a receipt, finds the largest sale that stays under a loss you choose, and scans the token: safety switches read from the mint, the developer wallet, the top holders with balances read on Solana now, and the first 70 buyers. When you trade, the swap is checked against CoinGecko's price, simulated on Solana before your wallet signs, and logged against what actually arrived. Afterwards, any wallet's trades are audited against each pool's own trades from CoinGecko: pool fees, price moves, sandwich bots, network fees and Jito tips. Around that sit the desks a trader uses every week: stop-loss checks and on-chain stop orders, a take-profit ladder as limit orders, recurring orders, a position sizer that counts the exit, portfolio risk with the cost of selling included, pool deposits (LP positions) read from the chain, a funding desk with a carry calculator, tokenized stocks against their listed shares, stablecoin exits, launches and movers with their exit depth, and a demo account with test money at live quotes. Everything is also in a Telegram bot, a free JSON API, an MCP server for AI agents and Solana Blinks.
 
-Built for the Superteam Earn Long Tail hackathon, track "Trading & Financial Markets with CoinGecko Data". Version 1.3.4, December 13, 2026 (see [Versions](#versions)).
+Built for the Superteam Earn Long Tail hackathon, track "Trading & Financial Markets with CoinGecko Data". Version 1.3.5, December 14, 2026 (see [Versions](#versions)).
 
 ## In plain words
 
@@ -425,6 +426,7 @@ bin/live-collector.php  one CoinGecko WebSocket per pool for hosts that hold str
 Dockerfile, docker/  the one-container deploy (Apache, PHP, alerts and warm loops)
 tests/               the audit scripts: API, pages, flows, bot, dry run, security
 data/                caches, alerts and the log (not committed)
+ARCHITECTURE.md      the system in six diagrams (Mermaid, drawn by GitHub)
 notes/               design contract and screenshots
 LICENSE              MIT; the fonts (SIL OFL 1.1) and tweetnacl (public domain) keep their own licenses
 ```
@@ -433,6 +435,7 @@ No framework, no build step, no client-side dependencies (tweetnacl is vendored 
 
 ## Versions
 
+- **1.3.5** (December 14, 2026): the architecture in six diagrams ([ARCHITECTURE.md](ARCHITECTURE.md)), and a shorter path for newcomers. On a phone the token page opens with the answer, the safety scan, the cost, how much can be sold, the trade panel and the stop-loss; the eighteen advanced tools fold to their headings and open in place (the page is 55% shorter). The profile page suggests practising with test money before creating a real wallet, and the receipt says "Your price vs the market price".
 - **1.3.4** (December 13, 2026): phones and newcomers. Every control is 44px on a touch screen and no text is under 12px; nothing pushes a page sideways at 320px (the docs code blocks did). The phone tab bar is Board, Pulse, Wallet, Profile and More, with the theme switch and the docs in More, and the wallet button says Connect. Headings with explained words no longer break into columns. The token page gets an "On this page" row that follows the reader, three actions on a phone instead of six, and safety checks asked as questions ("Can your tokens be frozen? No, good"). Funding, stock token and Pulse pages open in plain words; the home page shows three tools per step on a phone. Arrows, dots and emoji in the web pages are drawn as SVG or written as words.
 - **1.3.3** (December 13, 2026): a fresh clone is easy to try. A copy without a working CoinGecko key says which setting to fix instead of showing an empty board, and the person running a copy on their own machine is not held to the per-visitor shares. A 3 minute tour for judges at the top of this README. AUDIT.md findings 44 and 45.
 - **1.3.2** (December 13, 2026): the Telegram bot speaks in plain text, with no emoji, arrows or bullets. A status is a word in brackets (`[low]`, `[mid]`, `[high]` for the cost to sell, `[watching]` or `[triggered]` for an alert), a safety check starts with OK, Watch or Risk, the first buyers are tappable letters (H still holds, B bought more, S sold some, X sold all), and the choice a card shows has its button in brackets.

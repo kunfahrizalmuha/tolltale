@@ -93,7 +93,7 @@ $t = $ov && !empty($ov['found']) ? $ov['token'] : null;
     </section>
   </div>
 
-  <section class="panel" id="unwind" aria-labelledby="unwind-h">
+  <section class="panel fold" id="unwind" aria-labelledby="unwind-h">
     <div class="panel-head"><?= View::h2('unwind-h', 'unwind', 'Entry and exit planner') ?>
       <div class="seg" role="radiogroup" aria-label="Plan a buy or a sale" data-plan-side>
         <button type="button" role="radio" aria-checked="true" data-ps="sell">Exit</button>
@@ -115,7 +115,7 @@ $t = $ov && !empty($ov['found']) ? $ov['token'] : null;
   </section>
 
   <div class="tok-grid">
-    <section class="panel" id="ladder" aria-labelledby="ladder-h">
+    <section class="panel fold" id="ladder" aria-labelledby="ladder-h">
       <div class="panel-head"><?= View::h2('ladder-h', 'exit', 'Take-profit ladder as limit orders') ?></div>
       <form class="rule-form ladder-form" data-ladder novalidate>
         <label>Tokens to sell<input type="number" inputmode="decimal" min="0" step="any" data-in="tokens" placeholder="e.g. 50000"></label>
@@ -142,14 +142,14 @@ $t = $ov && !empty($ov['found']) ? $ov['token'] : null;
       <div data-stop-orders></div>
       <?= View::info('How the stop is checked', '<p>The stop price is the live midpoint less your distance. Once triggered, the position is sold at that price: the exit toll at that dollar size comes from the live Jupiter exit curve. The slippage limit sets the worst fill; below it the stop does not fill, which can happen when the price gaps through it.</p><p>Last 30 days: the days whose lowest price fell at least your distance below the previous day close, from 4 hour pool candles. A stop closer than the typical daily move (daily ATR) is often hit by noise.</p><p>On-chain orders use Jupiter Trigger V2 (stop, trailing stop, or take profit and stop together as one order). Your wallet signs a deposit into a Jupiter vault for your wallet; the tokens stay there until the order fills or you cancel. The server needs a Jupiter API key for this; stop alerts work without it.</p>', 'info') ?>
     </section>
-    <section class="panel" id="recovery" aria-labelledby="rec-h" data-lazy="recovery">
+    <section class="panel fold" id="recovery" aria-labelledby="rec-h" data-lazy="recovery">
       <div class="panel-head"><?= View::h2('rec-h', 'pulse', 'How fast the pool recovers') ?></div>
       <div data-rec><div class="skel-lines"><i></i><i></i><i></i></div></div>
       <?= View::info('How recovery is measured', '<p>For the largest trades of the last 24 hours (CoinGecko token trades above $10,000), the price move in the minute of the trade and the minutes until half of it reverted, from 1 minute pool candles. Arbitrage and new liquidity pull the price back; the faster that happens, the closer together tranches of a large order can go. A trade not back halfway within the window counts at the window length.</p>', 'info') ?>
     </section>
   </div>
 
-  <section class="panel" aria-labelledby="rt-h">
+  <section class="panel fold" aria-labelledby="rt-h">
     <div class="panel-head"><?= View::h2('rt-h', 'board', 'Round trip by size') ?><span class="muted small" data-quoted></span></div>
     <div class="table-wrap">
       <table class="data">
@@ -165,14 +165,14 @@ $t = $ov && !empty($ov['found']) ? $ov['token'] : null;
     <?= View::info('How to read the depth chart', '<p>A virtual order book built from the same Jupiter quotes. The right side is what buying costs above the live midpoint, the left side what selling gives up below it, at each size. A steep wall close to the middle means deep liquidity; a fast climb means the price runs away from your size.</p>', 'info') ?>
   </section>
 
-  <section class="panel" aria-labelledby="cex-h">
+  <section class="panel fold" aria-labelledby="cex-h">
     <div class="panel-head"><?= View::h2('cex-h', 'swap', 'Solana pools against exchanges') ?><span class="muted small">Dollars it takes to move the price 2%</span></div>
     <div data-cex><p class="loading-note">Reading exchange order book depth from CoinGecko and lining it up with Jupiter.</p><div class="skel-lines"><i></i><i></i><i></i></div></div>
     <?= View::info('How the two sides are compared', '<p>Exchange depth is the order book volume within 2% of the price on each venue, from CoinGecko tickers with depth. Venues whose ticker CoinGecko flags as stale or anomalous are left out, and so is any venue with a published trust score below green.</p><p>Solana depth is the largest buy and sell on Jupiter that stays within 2% of the live midpoint, read from the same quotes as the round trip table. When Solana sells less than an exchange at 2%, a large exit is cheaper off chain, and the gap between them is what arbitrage bots will close after you trade.</p>', 'info') ?>
   </section>
 
   <div class="tok-grid">
-    <section class="panel" aria-labelledby="flags-h">
+    <section class="panel fold" aria-labelledby="flags-h">
       <div class="panel-head"><?= View::h2('flags-h', 'shield', 'Risk flags') ?></div>
       <ul class="flags" data-flags>
         <?php for ($i = 0; $i < 5; $i++): ?><li class="skel-flag"><i class="sk w60"></i><i class="sk w90"></i></li><?php endfor; ?>
@@ -180,7 +180,7 @@ $t = $ov && !empty($ov['found']) ? $ov['token'] : null;
       <?= View::info('Where these flags come from', '<p>Mint authority, freeze authority and Token-2022 extensions (permanent delegate, transfer fee, transfer hook, pausable) are read straight from the mint account on Solana.</p><p>Holder concentration, creator holdings, honeypot status and GT Score come from GeckoTerminal token info via the CoinGecko API. Pools are marked doubtful when their reported liquidity does not match their trading.</p>', 'info') ?>
     </section>
 
-    <section class="panel" aria-labelledby="bots-h">
+    <section class="panel fold" aria-labelledby="bots-h">
       <div class="panel-head"><?= View::h2('bots-h', 'bot', 'Bots in the main pool') ?></div>
       <div data-bots>
         <p class="loading-note">Reading the last 300 trades in the main pool and checking every slot for a sandwich.</p>
@@ -190,30 +190,30 @@ $t = $ov && !empty($ov['found']) ? $ov['token'] : null;
   </div>
 
   <div class="tok-grid">
-    <section class="panel" aria-labelledby="whale-h">
+    <section class="panel fold" aria-labelledby="whale-h">
       <div class="panel-head"><?= View::h2('whale-h', 'exit', 'Whale exit drill') ?></div>
       <div data-whales><p class="loading-note">Reading the largest holders and quoting what dumping their bags would return.</p><div class="skel-lines"><i></i><i></i><i></i></div></div>
       <?= View::info('Read this with care', '<p>Top holders include exchanges, bridges, vesting contracts and burn addresses that may never sell on chain. The drill answers one question: if that wallet sold into today\'s pools, what would it get? A huge loss means the price you see cannot absorb the supply that exists.</p><p>Holders from the CoinGecko API (on-chain data by GeckoTerminal); sale values from live Jupiter quotes.</p>', 'info') ?>
     </section>
-    <section class="panel" aria-labelledby="hedge-h">
+    <section class="panel fold" aria-labelledby="hedge-h">
       <div class="panel-head"><?= View::h2('hedge-h', 'shield', 'Hedge finder') ?></div>
       <div data-hedge><p class="loading-note">Measuring 30 days of hourly moves against SOL.</p><div class="skel-lines"><i></i><i></i><i></i></div></div>
       <?= View::info('How the hedge is sized', '<p>Beta and correlation come from 30 days of hourly returns of the main pool against the SOL/USDC pool. Shorting beta times your position in a SOL perpetual cancels the part of the moves SOL explains (correlation squared); what is left is the token\'s own risk. Funding is the OI weighted SOL rate from the funding desk: positive means the short collects it.</p><p>Routing savings compare a $10,000 Jupiter route with the best single pool (direct routes only).</p>', 'info') ?>
     </section>
   </div>
 
-  <section class="panel" aria-labelledby="traders-h">
+  <section class="panel fold" aria-labelledby="traders-h">
     <div class="panel-head"><?= View::h2('traders-h', 'wallet', 'Smart money check') ?><span class="muted small">Top traders by realized profit</span></div>
     <div data-traders><div class="skel-lines"><i></i><i></i><i></i></div></div>
   </section>
 
   <div class="tok-grid">
-    <section class="panel" aria-labelledby="htrend-h" data-lazy="holdertrend">
+    <section class="panel fold" aria-labelledby="htrend-h" data-lazy="holdertrend">
       <div class="panel-head"><?= View::h2('htrend-h', 'wallet', 'Holder trend') ?><span class="muted small">30 days</span></div>
       <div data-htrend><div class="skel-lines"><i></i><i></i><i></i></div></div>
       <?= View::info('Why holders matter for an exit', '<p>The number of wallets holding the token each day, from the CoinGecko holder chart, next to the price over the same 30 days. A price that rises while holders leave is being carried by fewer wallets, and the exit gets crowded when they sell.</p>', 'info') ?>
     </section>
-    <section class="panel" aria-labelledby="flow-h" data-lazy="flow">
+    <section class="panel fold" aria-labelledby="flow-h" data-lazy="flow">
       <div class="panel-head"><?= View::h2('flow-h', 'swap', 'Trade tape: who is buying') ?></div>
       <div data-flow><div class="skel-lines"><i></i><i></i><i></i></div></div>
       <?= View::info('How the tape is cut', '<p>Trades across every pool of the token in the last 24 hours, from CoinGecko token trades, in three cuts: every trade, trades above $1,000 and trades above $10,000. Each cut is the newest 300 trades, so small trades may cover minutes while whale trades cover the day; each row says the window it covers. Trades CoinGecko flags as anomalous are left out.</p>', 'info') ?>
@@ -221,19 +221,19 @@ $t = $ov && !empty($ov['found']) ? $ov['token'] : null;
   </div>
 
   <div class="tok-grid">
-    <section class="panel" aria-labelledby="supply-h" data-lazy="supply">
+    <section class="panel fold" aria-labelledby="supply-h" data-lazy="supply">
       <div class="panel-head"><?= View::h2('supply-h', 'exit', 'Supply not circulating yet') ?></div>
       <div data-supply><div class="skel-lines"><i></i><i></i><i></i></div></div>
       <?= View::info('How the overhang is read', '<p>From the CoinGecko supply breakdown: circulating supply, outstanding supply (issued) and total supply. Issued but not circulating is held by teams, treasuries or vesting contracts and can reach the market. It is valued at the current price and set against the largest sale the pools absorb under 10% loss, and against days of the token volume at a 10% share.</p>', 'info') ?>
     </section>
-    <section class="panel" aria-labelledby="cgv-h" data-lazy="news">
+    <section class="panel fold" aria-labelledby="cgv-h" data-lazy="news">
       <div class="panel-head"><?= View::h2('cgv-h', 'journal', 'News and what the price did') ?></div>
       <div data-cgv><div class="skel-lines"><i></i><i></i><i></i></div></div>
       <?= View::info('About the price reaction', '<p>News, guides and insights from CoinGecko for this coin. The reaction is the price in the main pool 24 hours after the item was posted, and since then, from 4 hour candles. A headline that moved nothing is worth less than it sounds. Profile figures (rank, watchlists, sentiment, distance from the all-time high) come from the CoinGecko page data for the coin.</p>', 'info') ?>
     </section>
   </div>
 
-  <section class="panel" aria-labelledby="vol-h">
+  <section class="panel fold" aria-labelledby="vol-h">
     <div class="panel-head"><?= View::h2('vol-h', 'pulse', 'Volatility and position size') ?><span class="muted small" data-vol-pool></span></div>
     <div class="vol-grid">
       <div>
@@ -263,7 +263,7 @@ $t = $ov && !empty($ov['found']) ? $ov['token'] : null;
     </div>
   </section>
 
-  <section class="panel" id="backtest" aria-labelledby="bt-h">
+  <section class="panel fold" id="backtest" aria-labelledby="bt-h">
     <div class="panel-head"><?= View::h2('bt-h', 'pulse', 'Backtest with the real toll') ?><span class="muted small">30 days of 4 hour candles from the main pool</span></div>
     <div class="trade-grid">
       <form class="sizer" data-bt novalidate>
@@ -286,7 +286,7 @@ $t = $ov && !empty($ov['found']) ? $ov['token'] : null;
     </div>
   </section>
 
-  <section class="panel" id="live" aria-labelledby="live-h">
+  <section class="panel fold" id="live" aria-labelledby="live-h">
     <div class="panel-head"><?= View::h2('live-h', 'pulse', 'Live tape') ?><button class="btn btn-line btn-sm" type="button" data-live-btn aria-pressed="false"><span class="live-dot" aria-hidden="true"></span><span data-live-label>Watch live</span></button></div>
     <div class="live-stats" data-live-stats hidden></div>
     <div class="live-chart" data-live-chart aria-hidden="true"></div>
@@ -329,7 +329,7 @@ $t = $ov && !empty($ov['found']) ? $ov['token'] : null;
     </div>
   </section>
 
-  <section class="panel" id="pools" aria-labelledby="pools-h">
+  <section class="panel fold" id="pools" aria-labelledby="pools-h">
     <div class="panel-head"><?= View::h2('pools-h', 'pool', 'Where it trades') ?></div>
     <div class="table-wrap">
       <table class="data">

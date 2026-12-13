@@ -64,7 +64,7 @@
       '<div><dt>You pay</dt><dd>' + TT.usd(r.usd) + ' USDC</dd></div>' +
       '<div><dt>You receive</dt><dd>' + TT.amount(r.tokens) + ' ' + sym + '</dd></div>' +
       '<div><dt>Selling those back returns</dt><dd>' + TT.usd(r.backUsd) + '</dd></div>' +
-      '<div><dt>Buy price vs CoinGecko</dt><dd>' + TT.pct(r.buyPremium, 2, true) + '</dd></div>' +
+      '<div><dt>Your price vs the market price</dt><dd>' + TT.pct(r.buyPremium, 2, true) + '</dd></div>' +
       '<div><dt>Price must rise to break even</dt><dd>+' + TT.pct(r.breakeven, 2) + '</dd></div>' +
       '</dl>' +
       '<div class="slip-total"><span>Toll</span><b>' + TT.usd(r.tollUsd) + '<small>' + TT.pct(r.roundTrip, 2) + '</small></b></div>' +
@@ -1323,6 +1323,33 @@
   var ta = $('[data-toll-alert]');
   if (ta) ta.addEventListener('submit', tollAlert);
   load();
+
+  /* On a phone the advanced tools fold to their headings, so the answer, the scan, the cost and the trade come first;
+     Show opens one in place, and a link or a chip that points into a folded tool opens it. */
+  $$('section.fold').forEach(function (sec) {
+    var head = $('.panel-head', sec);
+    if (!head) return;
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn btn-line btn-sm fold-btn';
+    btn.textContent = 'Show';
+    btn.setAttribute('aria-expanded', 'false');
+    head.appendChild(btn);
+    btn.addEventListener('click', function () {
+      var open = sec.classList.toggle('open');
+      btn.textContent = open ? 'Hide' : 'Show';
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  });
+  function openFold(id) {
+    var s = id && document.getElementById(id);
+    if (s && s.classList.contains('fold') && !s.classList.contains('open')) { var fb = $('.fold-btn', s); if (fb) fb.click(); }
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('a[href^="#"]');
+    if (a) openFold(a.getAttribute('href').slice(1));
+  });
+  if (location.hash) openFold(location.hash.slice(1));
 
   /* The "On this page" row: the chip of the section on screen is marked and kept in view, so a long page has a place. */
   (function () {
