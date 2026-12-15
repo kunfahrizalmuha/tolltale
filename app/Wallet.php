@@ -256,8 +256,9 @@ class Wallet
     /**
      * Fill audit for one page of the wallet's largest transactions.
      * Each leg is checked against the same pool's trades in the 45 seconds before it.
+     * $wait: seconds the network fee lookup may wait for the Solana node (see fees()).
      */
-    public static function audit($addr, $days, $page)
+    public static function audit($addr, $days, $page, $wait = null)
     {
         $page = max(1, (int) $page);
         $all = self::trades($addr, $days);
@@ -266,20 +267,22 @@ class Wallet
             throw new UpstreamError('This wallet has ' . $pages . ' page' . ($pages > 1 ? 's' : '') . ' of trades to audit.', 422);
         }
         $key = 'wal:audit3:' . $addr . ':' . $all['days'] . ':' . $page;
-        // Keep a complete audit for 30 minutes; one with fees still missing only for 5, so a revisit fills them.
+        // A complete audit is kept for 30 minutes. One with network fees still missing is never kept: the next request
+        // runs it again, and only the missing fees cost a call (the pool trades, symbols and found fees are cached).
         $hit = Cache::read($key);
-        if ($hit) {
-            $ttl = !empty($hit['v']['summary']['feesMissingTx']) ? 300 : 1800;
-            if (time() - $hit['t'] < $ttl) {
-                return $hit['v'];
-            }
+        if ($hit && time() - $hit['t'] < 1800 && empty($hit['v']['summary']['feesMissingTx'])) {
+            return $hit['v'];
         }
-        $v = Wallet::runAudit($addr, $all, $page);
-        Cache::put($key, $v, 2400);
+        $v = Wallet::runAudit($addr, $all, $page, $wait);
+        if (empty($v['summary']['feesMissingTx'])) {
+            Cache::put($key, $v, 2400);
+        } elseif ($hit) {
+            Cache::forget($key);
+        }
         return $v;
     }
 
-    public static function runAudit($addr, $all, $page)
+    public static function runAudit($addr, $all, $page, $wait = null)
     {
         $txs = $all['txs'];
         usort($txs, function ($a, $b) {
@@ -343,7 +346,7 @@ class Wallet
         // Network fees and Jito tips, read from each transaction.
         $fees = self::fees(array_map(function ($t) {
             return $t['sig'];
-        }, $sel));
+        }, $sel), $wait);
         $solUsd = self::solPrice($all['txs']);
 
         $mints = array();
@@ -480,6 +483,7 @@ class Wallet
             'sandwichedTx' => $tot['sandwiched'],
             'betterThanMidTx' => $tot['better'],
             'feesMissingTx' => $tot['feesMissing'],
+            'feesNote' => $tot['feesMissing'] ? 'Network fees found for ' . (count($sel) - $tot['feesMissing']) . ' of ' . count($sel) . ' swaps so far: the Solana node lets this site read only a few transactions every 10 seconds. Ask again in about 10 seconds for the rest.' : null,
             'feesUsd' => round($tot['fees'], 4),
             'tipsUsd' => round($tot['tips'], 4),
             'totalUsd' => round($totalToll, 2),
@@ -605,8 +609,13 @@ class Wallet
         );
     }
 
-    /** Fee and Jito tip per signature, from getTransaction. Cached for 30 days. */
-    public static function fees($sigs)
+    /**
+     * Fee and Jito tip per signature, from getTransaction. Cached for 30 days. The public Solana node answers only about
+     * 10 of these calls per 10 seconds, so they are paced (Rpc::paced) and wait at most $wait seconds for their turns
+     * (14 on the web, 45 from the command line): a request returns what it has by then, and the next one asks only for
+     * the rest.
+     */
+    public static function fees($sigs, $wait = null)
     {
         $out = array();
         $need = array();
@@ -621,23 +630,10 @@ class Wallet
         if (!$need) {
             return $out;
         }
-        // The public RPC limits getTransaction per IP, so go gently and retry the misses twice.
-        $res = Rpc::many($need, 2);
-        for ($round = 1; $round <= 2; $round++) {
-            $again = array();
-            foreach ($need as $s => $call) {
-                if (empty($res[$s])) {
-                    $again[$s] = $call;
-                }
-            }
-            if (!$again) {
-                break;
-            }
-            usleep(1500000 * $round);
-            foreach (Rpc::many($again, 1) as $s => $r) {
-                $res[$s] = $r;
-            }
+        if ($wait === null) {
+            $wait = PHP_SAPI === 'cli' ? 45 : 14;
         }
+        $res = Rpc::paced($need, microtime(true) + $wait);
         $tips = array_flip(self::$jitoTipAccounts);
         foreach ($res as $s => $r) {
             if (!$r || !isset($r['meta'])) {

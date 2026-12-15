@@ -62,6 +62,120 @@ class Rpc
         return $out;
     }
 
+    /**
+     * Calls of one heavy method (getTransaction), paced for the node's limit on that method. The public node allows 10
+     * of them per 10 seconds per address, but after a burst it keeps refusing for longer than that, refused calls count
+     * too, and it then asks for 10 seconds of rest (Retry-After: 10). One call at a time at a steady pace runs without a
+     * refusal (measured on December 15, 2026), so every worker takes turns from one schedule in data/rpc-paced.json, and
+     * after a refusal all of them rest. Waits for its turns until $deadline (a Unix time), then returns what it has:
+     * key => result, or null for a call that got no answer in time.
+     */
+    public static function paced($calls, $deadline)
+    {
+        $out = array();
+        foreach ($calls as $k => $c) {
+            $out[$k] = null;
+        }
+        $queue = $calls;
+        $tries = array();
+        while ($queue) {
+            $at = self::turn($deadline);
+            if ($at === null) {
+                break;
+            }
+            $sleep = $at - microtime(true);
+            if ($sleep > 0) {
+                usleep((int) ($sleep * 1000000));
+            }
+            reset($queue);
+            $k = key($queue);
+            $c = $queue[$k];
+            try {
+                Limit::take('rpc');
+            } catch (RateLimited $e) {
+                // The visitor's share ran out: keep what this request already read, or say why when it read nothing.
+                if (count($queue) === count($calls)) {
+                    throw $e;
+                }
+                break;
+            }
+            list($status, $body) = Http::request(array(
+                'url' => self::url(),
+                'headers' => array('Content-Type: application/json'),
+                'body' => json_encode(array('jsonrpc' => '2.0', 'id' => 1, 'method' => $c[0], 'params' => $c[1])),
+                'timeout' => 15,
+            ));
+            $d = json_decode($body, true);
+            if ($status === 429 || (int) tt_get($d, 'error.code', 0) === 429) {
+                // Stays first in the queue and is asked again after the rest.
+                self::rest(10);
+                continue;
+            }
+            unset($queue[$k]);
+            if ($status === 200 && is_array($d) && array_key_exists('result', $d)) {
+                // A null result means the node has no such transaction: asking again will not change that.
+                $out[$k] = $d['result'];
+                continue;
+            }
+            // A timeout or a server error: one more try, at the back of the queue.
+            $tries[$k] = isset($tries[$k]) ? $tries[$k] + 1 : 1;
+            if ($tries[$k] < 2) {
+                $queue[$k] = $c;
+            }
+        }
+        return $out;
+    }
+
+    /** Seconds between heavy calls: 1.2 on the public node (8 in 10 seconds, so swap confirmations still get through), 0.25 elsewhere. */
+    private static function gap()
+    {
+        return strpos(self::url(), 'api.mainnet-beta.solana.com') !== false ? 1.2 : 0.25;
+    }
+
+    /** The next turn in the shared schedule: the time to send at, or null when that would be after $deadline. */
+    private static function turn($deadline)
+    {
+        $gap = self::gap();
+        return self::schedule(function ($s, $now) use ($deadline, $gap) {
+            $at = max($now, $s['next'], $s['rest']);
+            if ($at > $deadline) {
+                return array($s, null);
+            }
+            $s['next'] = $at + $gap;
+            return array($s, $at);
+        });
+    }
+
+    /** After a refusal every worker waits $seconds before the next heavy call. */
+    private static function rest($seconds)
+    {
+        self::schedule(function ($s, $now) use ($seconds) {
+            $s['rest'] = max($s['rest'], $now + $seconds);
+            return array($s, null);
+        });
+    }
+
+    /** Reads and changes the shared schedule under a file lock (kept per process when data/ cannot be written). */
+    private static function schedule($change)
+    {
+        static $mine = array('next' => 0.0, 'rest' => 0.0);
+        $fp = @fopen(TT_DATA . '/rpc-paced.json', 'c+');
+        if (!$fp) {
+            list($mine, $ret) = $change($mine, microtime(true));
+            return $ret;
+        }
+        flock($fp, LOCK_EX);
+        $d = json_decode((string) stream_get_contents($fp), true);
+        $s = array('next' => (float) tt_get($d, 'next', 0), 'rest' => (float) tt_get($d, 'rest', 0));
+        list($s, $ret) = $change($s, microtime(true));
+        ftruncate($fp, 0);
+        rewind($fp);
+        fwrite($fp, json_encode($s));
+        flock($fp, LOCK_UN);
+        fclose($fp);
+        return $ret;
+    }
+
     /** Mint facts read straight from the chain. Cached 10 minutes. */
     public static function mintInfo($mint)
     {

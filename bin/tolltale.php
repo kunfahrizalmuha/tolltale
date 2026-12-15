@@ -298,7 +298,7 @@ switch ($cmd) {
         echo '  Volume audited        ', usd($s['volumeUsd']), "\n";
         echo '  Pool fees and impact  ', usd($s['poolUsd']), "\n";
         echo '  Sandwich bots         ', usd($s['sandwichUsd']), ' (', $s['sandwichedTx'], ' trades)', "\n";
-        echo '  Network fees, tips    ', usd($s['feesUsd'] + $s['tipsUsd'], 4), "\n";
+        echo '  Network fees, tips    ', usd($s['feesUsd'] + $s['tipsUsd'], 4), (!empty($s['feesMissingTx']) ? dim(' (found for ' . ($s['analyzedTx'] - $s['feesMissingTx']) . ' of ' . $s['analyzedTx'] . ' swaps; run again in 10 seconds for the rest)') : ''), "\n";
         echo '  ', bold('Toll paid'), '             ', amber(usd($s['totalUsd'])), '  ', $s['poolBps'] === null ? '' : $s['poolBps'] . ' bps', "\n\n";
         foreach ($r['advice'] as $line) {
             echo '  - ', $line, "\n";

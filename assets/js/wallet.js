@@ -22,7 +22,7 @@
   var root = $('[data-address]');
   if (!root) return;
   var ADDRESS = root.getAttribute('data-address');
-  var S = { days: 30, pages: [], summary: null, holdings: null };
+  var S = { days: 30, pages: [], summary: null, holdings: null, gen: 0, feeTries: {}, feeStop: {} };
 
   /* ---------- Exit value ---------- */
   function loadHoldings() {
@@ -49,8 +49,9 @@
           h.status === 'cash' ? '<span class="muted">Already cash (stablecoin)</span>' : h.status === 'skipped' ? '<span class="muted">Not quoted (outside the top 15)</span>' :
           (h.lag ? '<span class="lv-watch">Listed price lags: listed at ' + TT.usd(h.listedUsd) + ', sells for more.</span> ' : '') + TT.esc(h.route || '');
         return '<tr><td class="t-left"><a class="tokcell" href="' + TT.url('/token/' + h.mint) + '">' + TT.logo(h.mint, h.symbol, null, 26) + '<span><b>' + TT.esc(h.symbol) + '</b><small>' + TT.amount(h.balance) + '</small></span></a></td>' +
-          '<td>' + TT.usd(h.valueUsd) + '</td><td>' + (h.exitUsd == null ? '<span class="muted">n/a</span>' : TT.usd(h.exitUsd)) + '</td>' +
-          '<td class="toll">' + (h.toll == null ? '<span class="muted">n/a</span>' : TT.pctSmart(h.toll)) + '</td><td class="t-left hide-md small muted">' + st + '</td></tr>';
+          // The reason column is hidden on phones, so a cell with no number says why in a word or two.
+          '<td>' + TT.usd(h.valueUsd) + '</td><td>' + (h.exitUsd == null ? '<span class="muted">' + (h.status === 'unquoted' ? 'no answer yet' : 'not quoted') + '</span>' : TT.usd(h.exitUsd)) + '</td>' +
+          '<td class="toll">' + (h.toll == null ? '<span class="muted">unknown</span>' : TT.pctSmart(h.toll)) + '</td><td class="t-left hide-md small muted">' + st + '</td></tr>';
       }).join('');
       unwindPlan(d);
     }).catch(function (e) {
@@ -77,6 +78,9 @@
   function setNote(t) { var n = $('[data-audit-note]'); if (n) n.textContent = t; }
   function loadTrades() {
     S.pages = [];
+    S.gen++;
+    S.feeTries = {};
+    S.feeStop = {};
     $('[data-audit-slip]').innerHTML = '<p class="loading-note" data-audit-note>Pulling ' + S.days + ' days of trades from CoinGecko.</p><div class="skel-lines"><i></i><i></i><i></i><i></i><i></i><i></i></div>';
     $('[data-more]').hidden = true;
     TT.api('/api/wallet/' + ADDRESS + '/trades?days=' + S.days).then(function (t) {
@@ -98,14 +102,40 @@
   function loadAudit(page) {
     var btn = $('[data-next]');
     if (page > 1) { btn.setAttribute('aria-busy', 'true'); btn.textContent = 'Auditing trades ' + ((page - 1) * 30 + 1) + ' to ' + page * 30 + '...'; }
-    TT.api('/api/wallet/' + ADDRESS + '/audit?days=' + S.days + '&page=' + page, { timeout: 120000 }).then(function (a) {
+    var gen = S.gen;
+    TT.api('/api/wallet/' + ADDRESS + '/audit?days=' + S.days + '&page=' + page + '&wait=3', { timeout: 120000 }).then(function (a) {
+      if (page > 1) { btn.removeAttribute('aria-busy'); }
+      if (gen !== S.gen) return; // the period was switched while this page was asked for
       S.pages[page - 1] = a;
       render();
-      if (page > 1) { btn.removeAttribute('aria-busy'); }
+      fillFees(page, gen);
     }).catch(function (e) {
+      if (gen !== S.gen) { btn.removeAttribute('aria-busy'); return; }
       if (page === 1) $('[data-audit-slip]').innerHTML = TT.errorBox(e.message, function () { loadAudit(1); });
       else { btn.removeAttribute('aria-busy'); btn.textContent = 'Audit the next 30 trades'; TT.toast(e.message, true); }
     });
+  }
+  /* Network fees the Solana node had no turn for yet. The server keeps no audit with fees missing and takes its turns
+     with the node itself (up to 14 seconds a request), so asking again a few times fills them in. */
+  function fillFees(page, gen) {
+    var a = S.pages[page - 1];
+    if (!a || !a.summary.feesMissingTx) return;
+    var tries = S.feeTries[page] = (S.feeTries[page] || 0) + 1;
+    if (tries > 6) { S.feeStop[page] = true; render(true); return; }
+    setTimeout(function () {
+      if (gen !== S.gen) return;
+      TT.api('/api/wallet/' + ADDRESS + '/audit?days=' + S.days + '&page=' + page, { timeout: 120000 }).then(function (b) {
+        if (gen !== S.gen) return;
+        S.pages[page - 1] = b;
+        render(true);
+        fillFees(page, gen);
+      }).catch(function () {
+        if (gen === S.gen) fillFees(page, gen);
+      });
+    }, 1000);
+  }
+  function feesAsking() {
+    return S.pages.some(function (p, i) { return p && p.summary.feesMissingTx && !S.feeStop[i + 1]; });
   }
   function merge() {
     var keys = ['analyzedTx', 'measuredTx', 'unmeasuredTx', 'extremeTx', 'feesMissingTx', 'volumeUsd', 'measuredVolumeUsd', 'poolUsd', 'sandwichUsd', 'sandwichedTx', 'betterThanMidTx', 'feesUsd', 'tipsUsd', 'totalUsd'];
@@ -129,11 +159,27 @@
     };
   }
   function bps(cost, vol) { return vol > 0 ? (cost / vol * 10000).toFixed(1) + ' bps' : 'n/a'; }
-  function render() {
+  /* The fee line and what it covers. While fees are still coming in, say so; when the page stops asking, say what is left out. */
+  function feeNote(s, asking) {
+    var have = s.analyzedTx - s.feesMissingTx, left = s.feesMissingTx;
+    if (!left) return '';
+    var swaps = function (n) { return n + (n === 1 ? ' swap' : ' swaps'); };
+    return '<p class="slip-note" data-fee-note>Network fees are in for ' + have + ' of ' + swaps(s.analyzedTx) + '. ' + (asking ?
+      'Solana lets this site read only a few transactions every 10 seconds, so the fees of the other ' + swaps(left) + ' are still on their way. They are added here by themselves.' :
+      'The fees of the other ' + swaps(left) + ' could not be read from Solana right now, so the fee line and the hidden cost leave them out. Open this page again in a minute to add them.') + '</p>';
+  }
+  function feeCell(tx, asking) {
+    if (tx.feeUsd == null) return '<span class="muted">' + (asking ? 'loading' : 'not loaded') + '</span>';
+    return TT.usd((tx.feeUsd || 0) + (tx.tipUsd || 0), { fine: true });
+  }
+  /* keep: only the totals and the fee cells change (a fee refresh), so rows the reader opened stay open. */
+  function render(keep) {
     var m = merge(), s = m.s, t = S.summary, last = S.pages[S.pages.length - 1];
-    var allVol = t.volumeUsd;
+    var allVol = t.volumeUsd, asking = feesAsking();
     var rate = s.measuredVolumeUsd > 0 ? (s.poolUsd + s.sandwichUsd) / s.measuredVolumeUsd : null;
-    var feeRate = s.analyzedTx > 0 ? (s.feesUsd + s.tipsUsd) / s.analyzedTx : 0;
+    // Fees and tips per swap, from the swaps whose fees are in.
+    var feeKnown = s.analyzedTx - s.feesMissingTx;
+    var feeRate = feeKnown > 0 ? (s.feesUsd + s.tipsUsd) / feeKnown : 0;
     var projected = rate != null ? rate * allVol + feeRate * t.txCount : null;
     var slip = $('[data-audit-slip]');
     slip.innerHTML =
@@ -142,14 +188,15 @@
       '<div><dt>Money traded, checked</dt><dd>' + TT.usd(s.volumeUsd) + ' <span class="muted">' + TT.pct(allVol > 0 ? s.volumeUsd / allVol : null, 0) + ' of all</span></dd></div>' +
       '<div><dt>Pool fees and price moves</dt><dd>' + TT.usd(s.poolUsd) + '</dd></div>' +
       '<div><dt>Taken by sandwich bots, ' + s.sandwichedTx + ' trade' + (s.sandwichedTx === 1 ? '' : 's') + '</dt><dd>' + TT.usd(s.sandwichUsd) + '</dd></div>' +
-      '<div><dt>Network and priority fees' + (s.feesMissingTx ? ', ' + s.feesMissingTx + ' not loaded' : '') + '</dt><dd>' + TT.usd(s.feesUsd, { fine: true }) + '</dd></div>' +
+      '<div><dt>Network and priority fees' + (s.feesMissingTx ? ', ' + feeKnown + ' of ' + s.analyzedTx + ' swaps' + (asking ? ' so far' : '') : '') + '</dt><dd>' + TT.usd(s.feesUsd, { fine: true }) + '</dd></div>' +
       '<div><dt>Jito tips</dt><dd>' + TT.usd(s.tipsUsd, { fine: true }) + '</dd></div>' +
       '</dl>' +
       '<div class="slip-total"><span>Hidden cost</span><b>' + TT.usd(s.totalUsd) + '<small>' + bps(s.poolUsd + s.sandwichUsd, s.measuredVolumeUsd) + '</small></b></div>' +
+      feeNote(s, asking) +
       (projected != null && t.txCount > s.analyzedTx ? '<p class="slip-note">If the other ' + (t.txCount - s.analyzedTx === 1 ? 'swap costs' : TT.num(t.txCount - s.analyzedTx) + ' swaps cost') + ' the same rate, the ' + S.days + ' day toll is about ' + TT.usd(projected) + '.</p>' : '') +
       (s.unmeasuredTx || s.extremeTx ? '<p class="slip-note">' + (s.unmeasuredTx ? s.unmeasuredTx + ' trade' + (s.unmeasuredTx > 1 ? 's' : '') + ' had no other trade in the pool in the minute before, so no benchmark. ' : '') + (s.extremeTx ? s.extremeTx + ' moved more than 50% against the benchmark and are left out of the total.' : '') + '</p>' : '') +
       '<p class="slip-note">Measured against each pool\'s own trades from CoinGecko. ' + s.betterThanMidTx + ' fill' + (s.betterThanMidTx === 1 ? '' : 's') + ' beat the benchmark. <a href="' + TT.url('/method#audit') + '">How this works</a></p>';
-    TT.print(slip);
+    if (!keep) TT.print(slip);
     $('[data-advice]').innerHTML = (m.advice || []).map(function (a) { return '<li>' + TT.esc(a) + '</li>'; }).join('') || '<li class="muted">Nothing stands out.</li>';
     $('[data-buckets]').innerHTML = table(['Size', 'Trades', 'Volume', 'Cost', 'Rate'], m.buckets.map(function (b) {
       return ['<b>' + TT.esc(b.label) + '</b>', b.n, TT.usd(b.volumeUsd, { compact: true }), TT.usd(b.costUsd), '<span class="toll">' + bps(b.costUsd, b.volumeUsd) + '</span>'];
@@ -157,7 +204,14 @@
     $('[data-dexes]').innerHTML = table(['DEX', 'Trades', 'Volume', 'Cost', 'Rate'], m.dexes.slice(0, 8).map(function (b) {
       return ['<b>' + TT.esc(b.dex) + '</b>', b.n, TT.usd(b.volumeUsd, { compact: true }), TT.usd(b.costUsd), '<span class="toll">' + bps(b.costUsd, b.volumeUsd) + '</span>'];
     }));
-    renderFills(m.txs);
+    var bySig = {}, cells = $$('[data-fills-body] [data-fee-sig]');
+    m.txs.forEach(function (tx) { bySig[tx.sig] = tx; });
+    if (keep && cells.length === m.txs.length && cells.every(function (el) { return bySig[el.getAttribute('data-fee-sig')]; })) {
+      cells.forEach(function (el) { el.innerHTML = feeCell(bySig[el.getAttribute('data-fee-sig')], asking); });
+      $$('[data-fills-body] [data-toll-sig]').forEach(function (el) { var tx = bySig[el.getAttribute('data-toll-sig')]; if (tx) el.innerHTML = tollCell(tx); });
+    } else {
+      renderFills(m.txs, asking);
+    }
     var more = $('[data-more]');
     more.hidden = !(last && last.page < last.pages);
     $('[data-next]').textContent = 'Audit the next 30 trades (' + Math.min(t.txCount, S.pages.length * 30) + ' of ' + TT.num(t.txCount) + ' done)';
@@ -172,12 +226,14 @@
     if (tx.in === tx.out) return '<span class="pair">' + TT.logo(tx.in, a, null, 20) + TT.esc(a) + ' loop</span>';
     return '<span class="pair">' + TT.logo(tx.in, a, null, 20) + TT.esc(a) + ' <span class="muted">to</span> ' + TT.logo(tx.out, b, null, 20) + TT.esc(b) + '</span>';
   }
-  function renderFills(txs) {
+  function tollCell(tx) {
+    var better = tx.measured && tx.tollUsd < 0;
+    return tx.extreme ? '<span class="muted">left out</span>' : !tx.measured ? '<span class="muted">no benchmark</span>' :
+      '<b class="' + (better ? 'up' : 'toll') + '">' + TT.usd(tx.tollUsd, { fine: Math.abs(tx.tollUsd) < 1 }) + '</b> <span class="muted small">' + (better ? 'beat the mid by ' + TT.pct(-tx.tollPct, 2) : TT.pct(tx.tollPct, 2)) + '</span>';
+  }
+  function renderFills(txs, asking) {
     var body = $('[data-fills-body]');
     body.innerHTML = txs.map(function (tx, i) {
-      var better = tx.measured && tx.tollUsd < 0;
-      var toll = tx.extreme ? '<span class="muted">left out</span>' : !tx.measured ? '<span class="muted">no benchmark</span>' :
-        '<b class="' + (better ? 'up' : 'toll') + '">' + TT.usd(tx.tollUsd, { fine: Math.abs(tx.tollUsd) < 1 }) + '</b> <span class="muted small">' + (better ? 'beat the mid by ' + TT.pct(-tx.tollPct, 2) : TT.pct(tx.tollPct, 2)) + '</span>';
       var bots = tx.sandwichUsd > 0 ? '<span class="chip chip-fail">sandwiched ' + TT.usd(tx.sandwichUsd) + '</span>' : '<span class="muted">none</span>';
       var legs = tx.legs.map(function (l) {
         var c = l.ok ? (TT.pct(l.costPct, 3, true) + ' vs ' + (l.method === 'mid' ? 'mid of ' : 'last of ') + l.peers + ' prior trades' + (l.sandwich ? ', bot ' + TT.short(l.sandwich.attacker) : '')) : TT.esc(l.why);
@@ -185,8 +241,8 @@
         return '<tr class="leg" data-leg="' + i + '" hidden><td class="t-left" colspan="2">' + TT.esc(l.dex) + ' leg, ' + TT.usd(l.usd) + '</td><td class="t-left" colspan="5">' + c + rp + '</td></tr>';
       }).join('');
       return '<tr><td class="t-left"><button class="exp" type="button" aria-expanded="false" data-exp="' + i + '">' + pair(tx) + '</button></td>' +
-        '<td>' + TT.usd(tx.volumeUsd) + '</td><td>' + toll + '</td><td class="hide-sm">' + (tx.measured ? TT.usd(tx.poolUsd, { fine: Math.abs(tx.poolUsd) < 1 }) : '<span class="muted">n/a</span>') + '</td>' +
-        '<td class="hide-sm">' + bots + '</td><td class="hide-md">' + (tx.feeUsd == null ? '<span class="muted">n/a</span>' : TT.usd((tx.feeUsd || 0) + (tx.tipUsd || 0), { fine: true })) + '</td>' +
+        '<td>' + TT.usd(tx.volumeUsd) + '</td><td data-toll-sig="' + TT.esc(tx.sig) + '">' + tollCell(tx) + '</td><td class="hide-sm">' + (tx.measured ? TT.usd(tx.poolUsd, { fine: Math.abs(tx.poolUsd) < 1 }) : '<span class="muted">n/a</span>') + '</td>' +
+        '<td class="hide-sm">' + bots + '</td><td class="hide-md" data-fee-sig="' + TT.esc(tx.sig) + '">' + feeCell(tx, asking) + '</td>' +
         '<td class="t-left hide-md"><a href="https://solscan.io/tx/' + encodeURIComponent(tx.sig) + '\" target="_blank" rel="noopener">' + TT.when(tx.ts) + '</a></td></tr>' + legs;
     }).join('');
     $$('[data-exp]', body).forEach(function (b) {
@@ -307,7 +363,7 @@
         d.rows.map(function (r) {
           return '<tr><td class="t-left"><a class="tokcell" href="' + TT.url('/token/' + r.mint) + '">' + TT.logo(r.mint, r.symbol, null, 22) + '<span><b>' + TT.esc(r.symbol) + '</b></span></a></td><td>' + TT.usd(r.valueUsd) + '</td>' +
             '<td class="hide-sm">' + (r.avgBuy ? TT.price(r.avgBuy) : 'n/a') + '</td><td class="' + TT.signCls(r.unrealized) + '">' + (r.unrealized == null ? 'n/a' : TT.usd(r.unrealized, { signed: true })) + '</td>' +
-            '<td class="toll">' + (r.exitToll == null ? '<span class="muted small">' + (r.status === 'unquoted' ? 'not quoted' : 'n/a') + '</span>' : TT.usd(-r.exitToll)) + '</td><td><b class="' + TT.signCls(r.afterExit) + '">' + (r.afterExit == null ? 'n/a' : TT.usd(r.afterExit, { signed: true })) + '</b></td></tr>';
+            '<td class="toll">' + (r.exitToll == null ? '<span class="muted small">' + (r.status === 'unquoted' || r.status === 'skipped' ? 'not quoted' : 'n/a') + '</span>' : TT.usd(-r.exitToll)) + '</td><td><b class="' + TT.signCls(r.afterExit) + '">' + (r.afterExit == null ? '<span class="muted small">unknown</span>' : TT.usd(r.afterExit, { signed: true })) + '</b></td></tr>';
         }).join('') + '</tbody></table></div><p class="src">PnL by wallet: CoinGecko API. Exit quotes: Jupiter.</p>';
     }).catch(function (e) { host.innerHTML = '<p class="err small">' + TT.esc(e.message) + '</p>'; });
   }

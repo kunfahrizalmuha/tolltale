@@ -1094,10 +1094,16 @@
     if (!d.found) { host.innerHTML = '<p class="muted">' + TT.esc(d.why || 'No supply data.') + '</p>'; return; }
     var tot = d.total || 1, c = (d.circulating || 0) / tot, o = (d.issuedNotCirculating || 0) / tot, n = (d.notIssued || 0) / tot;
     var vsExit = d.overhangVsExit != null ? (d.exit10 && d.exit10.bound === 'above' ? 'up to ' : '') + (d.overhangVsExit < 10 ? d.overhangVsExit.toFixed(1) : Math.round(d.overhangVsExit)) + 'x' : null;
+    // Coins with no split in CoinGecko's breakdown (SOL, BONK) have no number here: say so instead of "n/a n/a tokens".
+    var part = function (usd, amount, toll) {
+      if (usd == null && amount == null) return '<span class="muted">not reported by CoinGecko</span>';
+      var v = TT.usd(usd, { compact: true });
+      return (toll ? '<b class="toll">' + v + '</b>' : v) + ' <span class="muted small">' + TT.amount(amount) + ' tokens</span>';
+    };
     host.innerHTML = '<div class="supbar" role="img" aria-label="Supply split"><i class="c" style="width:' + (c * 100).toFixed(1) + '%"></i><i class="o" style="width:' + (o * 100).toFixed(1) + '%"></i><i class="n" style="width:' + (n * 100).toFixed(1) + '%"></i></div>' +
       '<dl class="slip-lines sup-lines"><div><dt><i class="key c"></i>Circulating</dt><dd>' + TT.pct(d.circulatingShare, 0) + ' of total</dd></div>' +
-      '<div><dt><i class="key o"></i>Issued, not circulating</dt><dd><b class="toll">' + TT.usd(d.overhangUsd, { compact: true }) + '</b> <span class="muted small">' + TT.amount(d.issuedNotCirculating) + ' tokens</span></dd></div>' +
-      '<div><dt><i class="key n"></i>Not issued yet</dt><dd>' + TT.usd(d.notIssuedUsd, { compact: true }) + ' <span class="muted small">' + TT.amount(d.notIssued) + ' tokens</span></dd></div></dl>' +
+      '<div><dt><i class="key o"></i>Issued, not circulating</dt><dd>' + part(d.overhangUsd, d.issuedNotCirculating, true) + '</dd></div>' +
+      '<div><dt><i class="key n"></i>Not issued yet</dt><dd>' + part(d.notIssuedUsd, d.notIssued, false) + '</dd></div></dl>' +
       (vsExit ? '<p class="slip-note">The issued but idle supply is <b>' + vsExit + '</b> the largest sale the pools take under 10% loss' + (d.daysAt10pct != null ? ', and ' + (d.daysAt10pct < 1 ? 'under a day' : Math.round(d.daysAt10pct) + ' days') + ' of trading at a 10% share of volume' : '') + '. If it unlocks, the exit you see today is not the exit you will get.</p>' : '') +
       '<p class="src">CoinGecko supply breakdown (' + TT.esc(d.coinId) + ')' + (d.lastUpdated ? ', updated ' + TT.ago(d.lastUpdated) : '') + '.</p>';
   }

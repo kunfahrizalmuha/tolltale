@@ -20,7 +20,7 @@
   <img src="https://img.shields.io/badge/Data-CoinGecko_Pro_API-8DC63F?style=flat-square" alt="Data: CoinGecko Pro API">
   <img src="https://img.shields.io/badge/Track-Trading_%26_Financial_Markets-2F6FDE?style=flat-square" alt="Track: Trading and Financial Markets">
   <img src="https://img.shields.io/badge/Superteam_Earn-Long_Tail_hackathon-D9622B?style=flat-square" alt="Superteam Earn Long Tail hackathon">
-  <img src="https://img.shields.io/badge/version-1.3.5-535861?style=flat-square" alt="Version 1.3.5">
+  <img src="https://img.shields.io/badge/version-1.3.6-535861?style=flat-square" alt="Version 1.3.6">
   <a href="AUDIT.md"><img src="https://img.shields.io/badge/Audit-every_claim_tested-0a924b?style=flat-square" alt="Audit: every claim tested"></a>
   <a href="AUDIT.md#security-review"><img src="https://img.shields.io/badge/Security_review-45_findings_fixed-0a924b?style=flat-square" alt="Security review: 45 findings fixed"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-535861?style=flat-square" alt="License: MIT"></a>
@@ -88,7 +88,7 @@ To run your own copy, see [Run it in 10 minutes](#run-it-in-10-minutes): PHP and
 
 Tolltale is a trading cost and exit-risk desk for Solana. A trader sees a price, a "price impact" line and a slippage setting; Tolltale shows what the trade costs end to end. It buys and sells straight back at your size from live Jupiter quotes and prints the toll as a receipt, finds the largest sale that stays under a loss you choose, and scans the token: safety switches read from the mint, the developer wallet, the top holders with balances read on Solana now, and the first 70 buyers. When you trade, the swap is checked against CoinGecko's price, simulated on Solana before your wallet signs, and logged against what actually arrived. Afterwards, any wallet's trades are audited against each pool's own trades from CoinGecko: pool fees, price moves, sandwich bots, network fees and Jito tips. Around that sit the desks a trader uses every week: stop-loss checks and on-chain stop orders, a take-profit ladder as limit orders, recurring orders, a position sizer that counts the exit, portfolio risk with the cost of selling included, pool deposits (LP positions) read from the chain, a funding desk with a carry calculator, tokenized stocks against their listed shares, stablecoin exits, launches and movers with their exit depth, and a demo account with test money at live quotes. Everything is also in a Telegram bot, a free JSON API, an MCP server for AI agents and Solana Blinks.
 
-Built for the Superteam Earn Long Tail hackathon, track "Trading & Financial Markets with CoinGecko Data". Version 1.3.5, December 14, 2026 (see [Versions](#versions)).
+Built for the Superteam Earn Long Tail hackathon, track "Trading & Financial Markets with CoinGecko Data". Version 1.3.6, December 15, 2026 (see [Versions](#versions)).
 
 ## In plain words
 
@@ -353,7 +353,8 @@ Every formula and assumption is on `/method`.
 ```bash
 cp .env.example .env               # put your CoinGecko key in COINGECKO_API_KEY
 php bin/warm.php                   # first run only: fills the shared caches, about 6 minutes
-php -S 127.0.0.1:8000 index.php    # then open http://127.0.0.1:8000
+php -d opcache.enable=0 -S 127.0.0.1:8000 index.php    # then open http://127.0.0.1:8000
+                                                       # (opcache off: with it on, some PHP builds serve 404 for /assets)
 ```
 
 Without a key, or with one CoinGecko refuses, every page says which setting to fix. A free Demo key works with `COINGECKO_PLAN=demo` (the wallet audit needs Analyst or above). PHP's built-in server answers one request at a time, and the home page asks for five desks at once; after `php bin/warm.php` it is ready in seconds. On macOS or Linux with PHP 7.4 or newer, `PHP_CLI_SERVER_WORKERS=4 php -S 127.0.0.1:8000 index.php` answers several requests at once. Apache has neither limit.
@@ -437,6 +438,7 @@ No framework, no build step, no client-side dependencies (tweetnacl is vendored 
 
 ## Versions
 
+- **1.3.6** (December 15, 2026): two fixes found on the live site. The wallet check's network fees: Solana's public node answers only 10 fee lookups every 10 seconds, so Tolltale now paces them, rests when the node says so, and never keeps a result with fees missing. While some are missing the page says how many swaps the fee line covers and adds the rest by itself. On the home page the "Get the answer" button keeps its width while it asks, so the fields beside it no longer move. Cells with no number say why in words ("not quoted", "not reported by CoinGecko") instead of n/a, and the audit API takes `wait` and returns `feesNote`.
 - **1.3.5** (December 14, 2026): the architecture in six diagrams ([ARCHITECTURE.md](ARCHITECTURE.md)), and a shorter path for newcomers. On a phone the token page opens with the answer, the safety scan, the cost, how much can be sold, the trade panel and the stop-loss; the eighteen advanced tools fold to their headings and open in place (the page is 55% shorter). The profile page suggests practising with test money before creating a real wallet, and the receipt says "Your price vs the market price".
 - **1.3.4** (December 13, 2026): phones and newcomers. Every control is 44px on a touch screen and no text is under 12px; nothing pushes a page sideways at 320px (the docs code blocks did). The phone tab bar is Board, Pulse, Wallet, Profile and More, with the theme switch and the docs in More, and the wallet button says Connect. Headings with explained words no longer break into columns. The token page gets an "On this page" row that follows the reader, three actions on a phone instead of six, and safety checks asked as questions ("Can your tokens be frozen? No, good"). Funding, stock token and Pulse pages open in plain words; the home page shows three tools per step on a phone. Arrows, dots and emoji in the web pages are drawn as SVG or written as words.
 - **1.3.3** (December 13, 2026): a fresh clone is easy to try. A copy without a working CoinGecko key says which setting to fix instead of showing an empty board, and the person running a copy on their own machine is not held to the per-visitor shares. A 3 minute tour for judges at the top of this README. AUDIT.md findings 44 and 45.

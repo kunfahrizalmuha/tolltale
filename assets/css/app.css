@@ -1134,6 +1134,12 @@ abbr.jt:hover, abbr.jt:focus-visible { text-decoration-color: var(--toll); outli
 .ask-head h2 { margin: 0 0 4px; }
 .ask-form { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto; gap: 12px; align-items: end; }
 .ask-form label { display: grid; gap: 6px; font-weight: 600; }
+/* Beside the fields, the answer button keeps one width while it asks: its spinner sits in padding kept for it, out of
+   the flow, so the fields never move. On a phone the button fills its own row and nothing moves anyway. */
+@media (min-width: 641px) {
+  .ask-form .btn { position: relative; padding: 0 30px; }
+  .ask-form .btn[aria-busy="true"]::after { position: absolute; right: 10px; top: 50%; margin-top: -7px; }
+}
 @media (max-width: 640px) { .ask-form { grid-template-columns: 1fr; } }
 .answer-card { border-radius: 14px; padding: 18px 20px; border: 1px solid var(--line); background: var(--bg); display: grid; gap: 10px; border-top-width: 4px; }
 .answer-card.ans-good { border-top-color: var(--up); }

@@ -51,7 +51,8 @@ class TgWallet
                 (!empty($d['unquoted']) ? TgFmt::plural($d['unquoted'], 'token') . " could not be priced for selling this time.\n" : '') . "\n" .
                 ($lines ? "Tap a token to scan it. Cost to sell: [low] under 0.5%, [mid] under 2%, [high] 2% or more.\n" . implode("\n", $lines) : 'This wallet holds nothing worth more than $1.');
         } elseif ($tab === 'aud') {
-            $d = Wallet::audit($addr, 30, 1);
+            // The bot may answer updates one by one (polling), so fees get a short wait; the card says how many are in.
+            $d = Wallet::audit($addr, 30, 1, 8);
             $s = $d['summary'];
             if ((int) $s['allTx'] === 0) {
                 $text = $head . "<b>What its trades really cost</b> (last 30 days)\n\nNo swaps in the last 30 days.";
@@ -66,7 +67,8 @@ class TgWallet
                     'Hidden cost: <b>' . TgFmt::usd($s['totalUsd']) . '</b>' . ((float) $s['volumeUsd'] > 0 ? ', about ' . TgFmt::pct($s['totalUsd'] / $s['volumeUsd']) . ' of the money traded' : '') . "\n" .
                     '   pool fees and price moves: ' . TgFmt::usd($s['poolUsd']) . "\n" .
                     '   taken by sandwich bots: ' . TgFmt::usd($s['sandwichUsd']) . ' on ' . TgFmt::plural($s['sandwichedTx'], 'swap') . "\n" .
-                    '   network fees ' . TgFmt::usd($s['feesUsd']) . ', Jito tips ' . TgFmt::usd($s['tipsUsd']) . "\n\n" .
+                    '   network fees ' . TgFmt::usd($s['feesUsd']) . ', Jito tips ' . TgFmt::usd($s['tipsUsd']) . "\n" .
+                    (!empty($s['feesMissingTx']) ? '   (fees found for ' . ((int) $s['analyzedTx'] - (int) $s['feesMissingTx']) . ' of ' . (int) $s['analyzedTx'] . " swaps so far; open this tab again in a minute for the rest)\n" : '') . "\n" .
                     ($dex ? "<b>By exchange</b>\n" . implode("\n", $dex) . "\n\n" : '') .
                     '<i>A sandwich bot buys just before you and sells just after, so you pay a worse price.</i>';
             }

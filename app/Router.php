@@ -619,7 +619,10 @@ class Router
             } elseif ($m[2] === 'audit') {
                 @set_time_limit(90);
                 try {
-                    tt_json(Wallet::audit($addr, $days, isset($_GET['page']) ? (int) $_GET['page'] : 1));
+                    // wait: seconds the fee lookup may wait for the Solana node (0 to 14, default 14). The wallet page
+                    // asks with a short wait for a quick first answer, then again for the fees still missing.
+                    $wait = isset($_GET['wait']) && is_scalar($_GET['wait']) ? max(0, min(14, (int) $_GET['wait'])) : null;
+                    tt_json(Wallet::audit($addr, $days, isset($_GET['page']) ? (int) $_GET['page'] : 1, $wait));
                 } catch (UpstreamError $e) {
                     if ($e->status !== 422) {
                         throw $e;
