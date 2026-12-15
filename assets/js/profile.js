@@ -17,11 +17,11 @@
         ['Balance', '<span data-pbal><i class="sk"></i></span>']
       ]) + '<div class="acts"><a class="btn btn-line" href="' + TT.url('/wallet/' + encodeURIComponent(w.address)) + '">Audit my trades</a><a class="btn btn-line" href="https://solscan.io/account/' + encodeURIComponent(w.address) + '\" target="_blank" rel="noopener">Solscan</a><button class="btn btn-line" type="button" data-pdisc>Disconnect</button></div>';
     } else {
-      // New here: practising with test money comes first, a real wallet second.
+      // New here: practicing with test money comes first, a real wallet second.
       html += (rec ? '<p class="muted">No wallet connected. Your Tolltale wallet is saved in this browser; use it, or connect Phantom, Solflare or Backpack.</p>'
-        : '<p class="muted">No wallet connected. New to this? Practise first with test money at live prices: nothing real is spent. When you are ready, create a wallet here in one click or connect Phantom, Solflare or Backpack.</p>') +
+        : '<p class="muted">No wallet connected. New to this? Practice first with test money at live prices: nothing real is spent. When you are ready, create a wallet here in one click or connect Phantom, Solflare or Backpack.</p>') +
         '<div class="acts">' + (rec ? '<button class="btn btn-toll" type="button" data-puse>Use my Tolltale wallet</button>'
-          : '<button class="btn btn-toll" type="button" data-pdemo-on>Practise with test money</button><button class="btn btn-line" type="button" data-pcreate>Create a new wallet</button>') +
+          : '<button class="btn btn-toll" type="button" data-pdemo-on>Practice with test money</button><button class="btn btn-line" type="button" data-pcreate>Create a new wallet</button>') +
         '<button class="btn btn-line" type="button" data-pconnect>Connect a wallet app</button></div>';
     }
     if (rec) {
@@ -108,7 +108,7 @@
     $('[data-demo-toggle]').checked = on;
     $('[data-demo-state]').textContent = on ? 'On' : 'Off';
     if (!s) {
-      host.innerHTML = '<p>Practise trades with test money at live prices: you start with <b>' + TT.demo.DEFAULT_SOL + ' SOL and ' + TT.num(TT.demo.DEFAULT_USDC) + ' USDC</b>. Swaps use real Jupiter quotes with every cost, but nothing is signed or sent to Solana.</p><div class="acts"><button class="btn btn-toll" type="button" data-dstart>Start the demo account</button></div>';
+      host.innerHTML = '<p>Practice trades with test money at live prices: you start with <b>' + TT.demo.DEFAULT_SOL + ' SOL and ' + TT.num(TT.demo.DEFAULT_USDC) + ' USDC</b>. Swaps use real Jupiter quotes with every cost, but nothing is signed or sent to Solana.</p><div class="acts"><button class="btn btn-toll" type="button" data-dstart>Start the demo account</button></div>';
       $('[data-dstart]', host).addEventListener('click', function () { TT.demo.setOn(true); });
       return;
     }

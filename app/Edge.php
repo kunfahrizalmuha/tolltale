@@ -473,7 +473,7 @@ class Edge
         if (!tt_is_address($addr)) {
             throw new UpstreamError('Bad wallet address.');
         }
-        return Cache::remember('edge:pnl3:' . $addr, 300, function () use ($addr) {
+        return Cache::remember('edge:pnl4:' . $addr, 300, function () use ($addr) {
             $d = CG::get('/onchain/wallets/' . $addr . '/pnl', array('networks' => 'solana', 'per_page' => 100), 900);
             $a = $d ? tt_get($d, 'data.attributes') : null;
             if (!$a) {
@@ -482,15 +482,34 @@ class Edge
             $h = Wallet::holdings($addr);
             $byMint = array();
             foreach ($h['holdings'] as $x) {
-                $byMint[$x['mint']] = $x;
+                $m = $x['mint'];
+                if (!isset($byMint[$m])) {
+                    $x['parts'] = 1;
+                    $byMint[$m] = $x;
+                    continue;
+                }
+                // Native and wrapped SOL share one mint and one line in CoinGecko's PnL (one average buy price for
+                // SOL), so they count as one SOL holding: both balances, both values, both sell quotes.
+                $y = $byMint[$m];
+                $quoted = $y['status'] === 'quoted' && $x['status'] === 'quoted';
+                $byMint[$m] = array_merge($y, array(
+                    'symbol' => 'SOL',
+                    'balance' => (float) $y['balance'] + (float) $x['balance'],
+                    'valueUsd' => (float) $y['valueUsd'] + (float) $x['valueUsd'],
+                    'exitUsd' => $quoted ? (float) $y['exitUsd'] + (float) $x['exitUsd'] : null,
+                    'status' => $quoted ? 'quoted' : ($y['status'] === 'quoted' ? $x['status'] : $y['status']),
+                    'parts' => $y['parts'] + 1,
+                ));
             }
             $rows = array();
+            $seen = array();
             $tot = array('unrealized' => 0.0, 'toll' => 0.0, 'after' => 0.0, 'n' => 0);
             foreach ((isset($a['token_stats']) ? $a['token_stats'] : array()) as $t) {
                 $m = $t['address'] === '11111111111111111111111111111111' ? MINT_SOL : $t['address'];
-                if (!isset($byMint[$m])) {
+                if (!isset($byMint[$m]) || isset($seen[$m])) {
                     continue;
                 }
+                $seen[$m] = true;
                 $x = $byMint[$m];
                 $avg = tt_num($t['average_buy_price_usd']);
                 $cost = ($avg !== null && $avg > 0 && !empty($x['balance'])) ? (float) $x['balance'] * $avg : null;
@@ -507,7 +526,7 @@ class Edge
                     $tot['n']++;
                 }
                 $rows[] = array('mint' => $m, 'symbol' => $t['symbol'], 'valueUsd' => $x['valueUsd'], 'balance' => $x['balance'], 'avgBuy' => $avg, 'costUsd' => $cost,
-                    'realized' => tt_num($t['realized_pnl_usd']), 'unrealized' => $u, 'exitToll' => $toll, 'afterExit' => $after, 'status' => $x['status']);
+                    'realized' => tt_num($t['realized_pnl_usd']), 'unrealized' => $u, 'exitToll' => $toll, 'afterExit' => $after, 'status' => $x['status'], 'parts' => $x['parts']);
             }
             usort($rows, function ($x, $y) {
                 return (float) $y['valueUsd'] < (float) $x['valueUsd'] ? -1 : 1;

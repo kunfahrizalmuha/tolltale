@@ -36,11 +36,11 @@ $t = $ov && !empty($ov['found']) ? $ov['token'] : null;
     <a href="#scan">Safety and holders</a>
     <a href="#cost">Cost at your size</a>
     <a href="#exit">How much you can sell</a>
-    <a href="#trade">Buy or sell</a>
-    <a href="#stop">Stop-loss</a>
     <a href="#unwind">Sell in steps</a>
+    <a href="#stop">Stop-loss</a>
     <a href="#backtest">Backtest</a>
     <a href="#live">Live trades</a>
+    <a href="#trade">Buy or sell</a>
     <a href="#pools">Where it trades</a>
   </nav>
 

@@ -15,6 +15,8 @@
     });
   };
   TT.url = function (p) { return (TT.base || '') + p; };
+  /* The drawn cross of a Remove or Close button (an icon, never a letter or a sign). */
+  TT.X = '<svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg>';
 
   /* ---------- Numbers ---------- */
   function fix(v, d) {
@@ -159,9 +161,50 @@
     var id = 'r' + Math.random().toString(36).slice(2, 8);
     setTimeout(function () {
       var b = document.getElementById(id);
-      if (b && retry) b.addEventListener('click', retry);
+      if (b && retry) {
+        b.addEventListener('click', retry);
+        // A per-visitor limit says how long to wait: the button waits that long too instead of failing again.
+        TT.cooldown(b, TT.retryIn(msg), 'Try again');
+      }
     }, 0);
     return '<div class="errbox"><p class="err">' + TT.esc(msg) + '</p>' + (retry ? '<p><button class="btn btn-line" type="button" id="' + id + '">Try again</button></p>' : '') + '</div>';
+  };
+  /* Seconds to wait, read from a limit message such as "try again in about 5 minutes" (0 when it names no wait). */
+  TT.retryIn = function (msg) {
+    var s = String(msg || ''), m = /try again in about (\d+) minutes?/i.exec(s);
+    if (m) return +m[1] * 60;
+    m = /try again in (\d+) seconds?/i.exec(s);
+    return m ? +m[1] : 0;
+  };
+  /* A Try again button that waits out a limit: switched off and counting down, then ready with its own words. */
+  TT.cooldown = function (btn, secs, text) {
+    if (!btn || !(secs > 0)) return;
+    var end = Date.now() + secs * 1000;
+    text = text || btn.textContent;
+    btn.disabled = true;
+    (function tick() {
+      if (!btn.isConnected) return;
+      var left = Math.ceil((end - Date.now()) / 1000);
+      if (left <= 0) { btn.disabled = false; btn.textContent = text; return; }
+      btn.textContent = text + ' in ' + (left >= 60 ? Math.floor(left / 60) + ':' + ('0' + left % 60).slice(-2) : left + 's');
+      setTimeout(tick, 1000);
+    })();
+  };
+  /* A cell with no number says why, in a word or two, with the full reason on hover or tap. */
+  TT.why = function (word, tip) {
+    return '<span class="muted small"' + (tip ? ' data-tip="' + TT.esc(tip) + '"' : '') + '>' + TT.esc(word) + '</span>';
+  };
+  /* "1 hour", "5 hours": a whole number with its noun, singular when it is one. */
+  TT.count = function (n, one, many) { return n + ' ' + (n === 1 ? one : (many || one + 's')); };
+  /* Exchange names as people know them: GeckoTerminal's "pancakeswap-v3-solana" reads "PancakeSwap V3". */
+  var DEXES = { 'raydium': 'Raydium', 'raydium-clmm': 'Raydium CLMM', 'raydium-cpmm': 'Raydium CPMM', 'raydium-launchlab': 'Raydium LaunchLab', 'orca': 'Orca', 'meteora': 'Meteora', 'meteora-dlmm': 'Meteora DLMM', 'meteora-damm-v2': 'Meteora DAMM V2', 'meteora-dbc': 'Meteora DBC', 'pump-fun': 'Pump.fun', 'pumpswap': 'PumpSwap', 'pancakeswap-v3-solana': 'PancakeSwap V3', 'lifinity': 'Lifinity', 'lifinity-v2': 'Lifinity V2', 'phoenix': 'Phoenix', 'openbook': 'OpenBook', 'fluxbeam': 'FluxBeam', 'saros-amm': 'Saros', 'stabble': 'Stabble', 'solfi': 'SolFi', 'obric-v2': 'Obric V2', 'goosefx': 'GooseFX', 'byreal': 'Byreal', 'heaven': 'Heaven', 'boop-fun': 'Boop', 'moonit': 'Moonit' };
+  TT.dexName = function (id) {
+    var s = String(id || '');
+    if (!s || /[A-Z ]/.test(s)) return s;
+    if (DEXES[s]) return DEXES[s];
+    return s.replace(/-solana$/, '').split(/[-_]/).map(function (w) {
+      return /^(v\d+|clmm|cpmm|dlmm|damm|amm|clob|dbc)$/i.test(w) ? w.toUpperCase() : w.charAt(0).toUpperCase() + w.slice(1);
+    }).join(' ');
   };
   TT.print = function (el) {
     el.classList.remove('printed');
@@ -236,6 +279,21 @@
 
   /* ---------- Search ---------- */
   var ADDR = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
+  /* Results that share a ticker and a name (TWO "TwoStrangers" three times) look like one token listed twice. Each
+     gets its address, and the less traded ones are called look-alikes, so the reader can tell them apart. */
+  function sameNames(list) {
+    var groups = {};
+    list.forEach(function (t, i) { var k = (t.symbol + '|' + t.name).toLowerCase(); (groups[k] = groups[k] || []).push(i); });
+    var out = list.map(function () { return ''; });
+    Object.keys(groups).forEach(function (k) {
+      var g = groups[k];
+      if (g.length < 2) return;
+      var top = g.slice().sort(function (a, b) { return (list[b].volume24h || 0) - (list[a].volume24h || 0); })[0];
+      g.forEach(function (i) { out[i] = '<small class="dup">' + (i === top ? 'most traded, ' : 'look-alike, ') + 'address ' + TT.esc(TT.short(list[i].mint)) + '</small>'; });
+    });
+    return out;
+  }
+  TT.sameNames = sameNames;
   function initSearch() {
     TT.$$('[data-search]').forEach(function (form) {
       var input = form.querySelector('input');
@@ -246,12 +304,13 @@
         items = list;
         if (!box) return;
         if (!list.length) {
-          box.innerHTML = '<p class="muted">No Solana token matches "' + TT.esc(q) + '". Paste a mint or wallet address instead.</p>';
+          box.innerHTML = '<p class="muted">No Solana token matches "' + TT.esc(q) + '". Check the spelling, or paste the token or wallet address.</p>';
         } else {
+          var dup = sameNames(list);
           box.innerHTML = list.map(function (t, i) {
             return '<a role="option" href="' + TT.url('/token/' + t.mint) + '" data-i="' + i + '">' +
               TT.logo(t.mint, t.symbol, t.image, 24) +
-              '<span><b>' + TT.esc(t.symbol) + '</b> <span class="muted">' + TT.esc(t.name) + '</span></span>' +
+              '<span><b>' + TT.esc(t.symbol) + '</b> <span class="muted">' + TT.esc(t.name) + '</span>' + dup[i] + '</span>' +
               '<span class="meta">' + (t.volume24h != null ? TT.usd(t.volume24h, { compact: true }) + ' vol' : t.rank ? 'rank #' + t.rank : '') + '</span></a>';
           }).join('');
         }
@@ -305,6 +364,18 @@
     if (openBtn) openBtn.addEventListener('click', function () {
       document.body.classList.toggle('search-on');
       if (document.body.classList.contains('search-on')) { var i = TT.$('#q-top'); if (i) i.focus(); }
+    });
+    // The search row on a phone closes with its own Close button, or a tap anywhere else on the page.
+    function closeSearch() {
+      document.body.classList.remove('search-on');
+      TT.$$('.top .suggest').forEach(function (s) { s.hidden = true; });
+    }
+    var closeBtn = TT.$('[data-search-close]');
+    if (closeBtn) closeBtn.addEventListener('click', function () { closeSearch(); if (openBtn) openBtn.focus(); });
+    document.addEventListener('click', function (e) {
+      if (!document.body.classList.contains('search-on') || !e.target.closest) return;
+      if (e.target.closest('.top .search, [data-search-open]')) return;
+      closeSearch();
     });
     document.addEventListener('keydown', function (e) {
       if (e.key === '/' && !/input|textarea|select/i.test(document.activeElement.tagName)) {
@@ -366,8 +437,12 @@
   }
   function label() {
     var l = TT.$('[data-wallet-label]');
-    // On a narrow phone the button says "Connect"; the word "wallet" shows where there is room.
+    // On a narrow phone the button says "Connect"; the word "wallet" shows where there is room. With the Demo pill
+    // beside it the button shows its icon only, so it keeps a name for screen readers.
     if (l) l.innerHTML = TT.wallet.address ? TT.esc(TT.short(TT.wallet.address)) : 'Connect<span class="wb-long"> wallet</span>';
+    TT.$$('[data-wallet-btn].wallet-btn').forEach(function (b) {
+      b.setAttribute('aria-label', TT.wallet.address ? 'Wallet ' + TT.short(TT.wallet.address) + ', open the wallet menu' : 'Connect a wallet');
+    });
   }
   /* Sets the connected wallet (an extension, or the Tolltale wallet made in this browser). */
   TT.setWallet = function (w, acc) {
@@ -547,10 +622,15 @@
     if (bk) bk.addEventListener('click', function () { TT.local.backupScreen(); });
     if (TT.local && !TT.wallet.address) TT.local.bindSheet(list);
   }
-  var lastFocus = null;
+  /*
+   * The sheet (wallet, guides, the More menu) holds the page still while it is open, and the phone's Back gesture
+   * closes it instead of leaving the page: opening it adds one history step, closing it by any means takes that
+   * step away again, so Back is never needed twice.
+   */
+  var lastFocus = null, sheetStep = false, popping = false, afterPop = null;
   TT.openSheet = function (title, html, opt) {
-    var t = TT.$('#ws-title');
-    TT.$('#wallet-sheet').classList.toggle('sheet-guide', !!(opt && opt.wide));
+    var s = TT.$('#wallet-sheet'), t = TT.$('#ws-title'), wasOpen = !s.hidden;
+    s.classList.toggle('sheet-guide', !!(opt && opt.wide));
     if (typeof title === 'string') {
       t.textContent = title;
       TT.$('[data-wallet-list]').innerHTML = html;
@@ -558,24 +638,78 @@
       t.textContent = 'Connect a Solana wallet';
       renderWalletList();
     }
-    lastFocus = document.activeElement;
-    TT.$('#wallet-sheet').hidden = false;
+    if (!wasOpen) {
+      lastFocus = document.activeElement;
+      var root = document.documentElement;
+      root.style.setProperty('--sbw', Math.max(0, window.innerWidth - root.clientWidth) + 'px');
+      root.classList.add('sheet-open');
+      if (window.history && history.pushState && !popping) {
+        try { history.pushState({ ttSheet: 1 }, ''); sheetStep = true; } catch (e) { sheetStep = false; }
+      }
+    }
+    s.hidden = false;
+    s.scrollTop = 0;
     TT.$('[data-sheet-back]').hidden = false;
     var f = TT.$('#wallet-sheet button, #wallet-sheet a');
-    if (f) f.focus();
+    if (f) { try { f.focus({ preventScroll: true }); } catch (e) { f.focus(); } }
   };
-  function closeSheet() {
+  function hideSheet() {
     var s = TT.$('#wallet-sheet');
-    if (!s || s.hidden) return;
+    if (!s || s.hidden) return false;
     s.hidden = true;
     TT.$('[data-sheet-back]').hidden = true;
-    if (lastFocus) lastFocus.focus();
+    document.documentElement.classList.remove('sheet-open');
+    if (lastFocus && lastFocus.focus) { try { lastFocus.focus({ preventScroll: true }); } catch (e) { lastFocus.focus(); } }
+    return true;
   }
+  function closeSheet() {
+    if (!hideSheet()) return;
+    if (sheetStep) {
+      sheetStep = false;
+      if (history.state && history.state.ttSheet) {
+        popping = true;
+        history.back();
+        // If the browser never reports the step back, carry on after a moment anyway.
+        setTimeout(function () { if (popping) { popping = false; runAfterPop(); } }, 600);
+      }
+    }
+  }
+  function runAfterPop() { var g = afterPop; afterPop = null; if (g) g(); }
+  window.addEventListener('popstate', function () {
+    if (popping) {
+      popping = false;
+      runAfterPop();
+      // Closed and opened again in one go (one sheet leading to the next): the open sheet gets its own step back.
+      var s = TT.$('#wallet-sheet');
+      if (s && !s.hidden && !sheetStep) { try { history.pushState({ ttSheet: 1 }, ''); sheetStep = true; } catch (e) { /* old browser */ } }
+      return;
+    }
+    if (sheetStep) { sheetStep = false; hideSheet(); }
+  });
+  /* Go to another page, after the sheet has given back its history step (so that step never lingers). */
+  TT.go = function (href) {
+    if (popping) afterPop = function () { location.href = href; };
+    else location.href = href;
+  };
   TT.closeSheet = closeSheet;
   function initWallet() {
-    TT.$$('[data-wallet-btn]').forEach(function (b) { b.addEventListener('click', TT.openSheet); });
+    TT.$$('[data-wallet-btn]').forEach(function (b) { b.addEventListener('click', function () { TT.openSheet(); }); });
     TT.$$('[data-sheet-close], [data-sheet-back]').forEach(function (b) { b.addEventListener('click', closeSheet); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheet(); });
+    // A drag on the dimmed page behind the sheet never scrolls that page (older iPhones ignore overflow: hidden).
+    var back = TT.$('[data-sheet-back]');
+    if (back) back.addEventListener('touchmove', function (e) { e.preventDefault(); }, { passive: false });
+    // A page link inside the sheet takes the place of the sheet's history step, so Back from that page lands here.
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest ? e.target.closest('#wallet-sheet a[href]') : null;
+      if (!a || !sheetStep || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      if (a.target === '_blank' || a.hasAttribute('download')) return;
+      var u;
+      try { u = new URL(a.getAttribute('href'), location.href); } catch (x) { return; }
+      if (u.origin !== location.origin || (u.pathname === location.pathname && u.search === location.search && u.hash)) return;
+      e.preventDefault();
+      location.replace(u.href);
+    });
     // Silent reconnect to the wallet used last time, if it is still authorized.
     var saved = null;
     try { saved = JSON.parse(localStorage.getItem('tt-wallet') || 'null'); } catch (e) { saved = null; }
@@ -1011,6 +1145,10 @@
     ['correlation', 'Whether two prices move together: 1 means always together, 0 means no link.'],
     ['tranches?', 'One piece of a big order split into smaller ones, so each piece moves the price less.'],
     ['bps', 'Basis points: hundredths of a percent. 100 bps is 1%.'],
+    ['exit PnL', 'The profit you could actually take home today: profit on paper, minus what selling would cost right now.'],
+    ['PnL', 'Profit and loss: what a trade or a wallet has made or lost.'],
+    ['notional', 'The full size of a position in dollars, before any leverage.'],
+    ['market value', 'The price times all the tokens on the market: what the whole token is worth today.'],
     ['CEX(?:es)?', 'A centralized exchange such as Binance or Coinbase, run by a company.'],
     ['DEX(?:es)?', 'A decentralized exchange: trading straight on the blockchain, through pools.'],
     ['RWAs?', 'Real-world assets, like shares or gold, turned into tokens.'],
@@ -1114,7 +1252,7 @@
         return '<li class="' + (warn ? 'ans-warn' : '') + '">' + TT.esc(warn ? l.replace(/^Watch out: /, '') : l) + '</li>';
       }).join('') + '</ul><p class="ans-next">' + TT.esc(d.next) + '</p>' +
       (opt.actions === false ? '' : '<div class="acts">' + (opt.detail ? '<a class="btn btn-toll" href="' + TT.url('/token/' + d.mint) + '">See every detail</a>' : '') +
-        '<a class="btn btn-line" href="' + TT.url('/profile#demo') + '">Practise with test money</a>' + tg + '</div>') + '</div>';
+        '<a class="btn btn-line" href="' + TT.url('/profile#demo') + '">Practice with test money</a>' + tg + '</div>') + '</div>';
   };
 
   /* ---------- Watchlist (positions kept in this browser) ---------- */
@@ -1296,10 +1434,13 @@
       if (onPick) onPick(t);
     }
     function render() {
+      // Results that come back after the field was left (the form was sent, or the reader moved on) stay closed.
+      if (document.activeElement !== input) { close(); return; }
+      var dup = sameNames(items);
       box.innerHTML = items.length ? items.map(function (t, i) {
         return '<button type="button" role="option" data-i="' + i + '"' + (i === sel ? ' aria-selected="true"' : '') + '>' + TT.logo(t.mint, t.symbol, t.image, 24) +
-          '<span><b>' + TT.esc(t.symbol) + '</b> <span class="muted">' + TT.esc(t.name) + '</span></span><span class="meta">' + (t.volume24h != null ? TT.usd(t.volume24h, { compact: true }) + ' vol' : t.rank ? 'rank #' + t.rank : '') + '</span></button>';
-      }).join('') : '<p class="muted">No Solana token matches. Paste the mint address instead.</p>';
+          '<span><b>' + TT.esc(t.symbol) + '</b> <span class="muted">' + TT.esc(t.name) + '</span>' + dup[i] + '</span><span class="meta">' + (t.volume24h != null ? TT.usd(t.volume24h, { compact: true }) + ' vol' : t.rank ? 'rank #' + t.rank : '') + '</span></button>';
+      }).join('') : '<p class="muted">No Solana token matches. Check the spelling, or paste the token address.</p>';
       box.hidden = false;
       input.setAttribute('aria-expanded', 'true');
       TT.$$('[data-i]', box).forEach(function (b) { b.addEventListener('mousedown', function (e) { e.preventDefault(); pick(items[+b.getAttribute('data-i')]); }); });
@@ -1310,6 +1451,7 @@
       clearTimeout(timer);
       if (q.length < 1) { close(); return; }
       timer = setTimeout(function () {
+        if (document.activeElement !== input) return;
         box.innerHTML = '<p class="loading-note" style="margin:8px">Searching Solana tokens</p>';
         box.hidden = false;
         TT.api('/api/search?q=' + encodeURIComponent(q)).then(function (d) {
@@ -1341,19 +1483,80 @@
       }
     });
     input.addEventListener('blur', function () { setTimeout(close, 150); });
-    return { pick: pick };
+    return { pick: pick, close: function () { seq++; clearTimeout(timer); close(); } };
   };
+
+  /* ---------- Wide tables ----------
+   * On a phone a table can be wider than the screen. Every .table-wrap gets an outer box (.tw) that knows whether its
+   * table scrolls sideways: a fade on the side with more to see, and the first column (the token, the trade, the
+   * venue) held in place while the rest slides under it, when it is narrow enough to leave room. A table that fits is
+   * left to the page, so a long table's header row can stay in view (table.sticky-head). */
+  function bgOf(el) {
+    for (var n = el; n && n.nodeType === 1; n = n.parentElement) {
+      var c = getComputedStyle(n).backgroundColor;
+      if (c && c !== 'transparent' && !/^rgba\([^)]*,\s*0\)$/.test(c)) return c;
+    }
+    return '';
+  }
+  function twEdges(tw) {
+    var w = tw._w, x = w.scrollLeft, max = w.scrollWidth - w.clientWidth;
+    tw.classList.toggle('more-l', x > 2);
+    tw.classList.toggle('more-r', x < max - 2);
+  }
+  function twUpdate(tw) {
+    var w = tw._w;
+    if (!w || !w.isConnected || !w.offsetParent) return;
+    var wide = w.scrollWidth > w.clientWidth + 2;
+    var first = w.querySelector('thead th:first-child') || w.querySelector('tr > :first-child');
+    tw.classList.toggle('can-scroll', wide);
+    tw.classList.toggle('fits', !wide);
+    tw.classList.toggle('sticky1', !!(wide && first && first.offsetWidth <= w.clientWidth * 0.46));
+    tw.classList.toggle('has-sticky-head', !!w.querySelector('table.sticky-head'));
+    twEdges(tw);
+  }
+  TT.tables = function (root) {
+    TT.$$('.table-wrap', root || document).forEach(function (w) {
+      var tw = w.parentElement;
+      if (!tw || !tw.classList.contains('tw')) {
+        tw = document.createElement('div');
+        tw.className = 'tw';
+        w.parentNode.insertBefore(tw, w);
+        tw.appendChild(w);
+      }
+      if (tw._w !== w) {
+        tw._w = w;
+        var ticking = false;
+        w.addEventListener('scroll', function () {
+          if (ticking) return;
+          ticking = true;
+          requestAnimationFrame(function () { ticking = false; twEdges(tw); });
+        }, { passive: true });
+      }
+      var bg = bgOf(tw.parentElement);
+      if (bg) tw.style.setProperty('--tw-bg', bg);
+      twUpdate(tw);
+    });
+  };
+  var tablesTimer = null;
+  function tablesSoon() { clearTimeout(tablesTimer); tablesTimer = setTimeout(function () { TT.tables(); }, 80); }
 
   /* ---------- Row entrance: any table row a script adds fades in after the one before ---------- */
   function initRowMotion() {
     if (!window.MutationObserver) return;
     new MutationObserver(function (muts) {
+      var tables = false;
       muts.forEach(function (m) {
-        for (var a = 0; a < m.addedNodes.length; a++) { if (m.addedNodes[a].nodeType === 1) queueLogos(m.addedNodes[a]); }
+        for (var a = 0; a < m.addedNodes.length; a++) {
+          var n = m.addedNodes[a];
+          if (n.nodeType !== 1) continue;
+          queueLogos(n);
+          if (!tables && (n.tagName === 'TR' || n.tagName === 'TABLE' || (n.querySelector && n.querySelector('table')))) tables = true;
+        }
         if (m.target.tagName !== 'TBODY') return;
         var rows = Array.prototype.filter.call(m.addedNodes, function (n) { return n.tagName === 'TR' && !n.classList.contains('skel-row'); });
         rows.slice(0, 40).forEach(function (tr, i) { tr.style.setProperty('--i', i); tr.classList.add('in'); });
       });
+      if (tables) tablesSoon();
     }).observe(document.body, { childList: true, subtree: true });
   }
 
@@ -1364,6 +1567,12 @@
     initTheme();
     initSearch();
     initWallet();
+    label();
+    TT.tables();
+    // Tables measure again when the screen turns, the theme changes, or a tab or folded panel opens.
+    window.addEventListener('resize', tablesSoon);
+    document.addEventListener('tt:theme', tablesSoon);
+    document.addEventListener('click', tablesSoon);
     TT.$$('[data-copy]').forEach(function (b) { b.addEventListener('click', function () { TT.copy(b.getAttribute('data-copy')); }); });
     // Guides: any [data-guide] button opens its text in the sheet. The page guide sits under the intro.
     document.addEventListener('click', function (e) {

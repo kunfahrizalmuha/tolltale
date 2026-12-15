@@ -24,16 +24,16 @@
       <table class="data stocks">
         <thead><tr>
           <th class="t-left" scope="col">Token</th>
+          <th scope="col">Premium</th>
           <th scope="col">Fill price</th>
           <th scope="col">Fair value</th>
-          <th scope="col">Premium</th>
-          <th scope="col" class="hide-sm">vs after hours</th>
           <th scope="col">Round trip $1k</th>
+          <th scope="col" class="hide-sm">vs after hours</th>
           <th scope="col" class="hide-md">Liquidity</th>
           <th class="t-left hide-md" scope="col">Issuer controls</th>
         </tr></thead>
         <tbody data-stock-body>
-          <?php for ($i = 0; $i < 10; $i++): ?><tr class="skel-row"><td class="t-left"><i class="sk"></i></td><td><i class="sk"></i></td><td><i class="sk"></i></td><td><i class="sk"></i></td><td class="hide-sm"><i class="sk"></i></td><td><i class="sk"></i></td><td class="hide-md"><i class="sk"></i></td><td class="t-left hide-md"><i class="sk"></i></td></tr><?php endfor; ?>
+          <?php for ($i = 0; $i < 10; $i++): ?><tr class="skel-row"><td class="t-left"><i class="sk"></i></td><td><i class="sk"></i></td><td><i class="sk"></i></td><td><i class="sk"></i></td><td><i class="sk"></i></td><td class="hide-sm"><i class="sk"></i></td><td class="hide-md"><i class="sk"></i></td><td class="t-left hide-md"><i class="sk"></i></td></tr><?php endfor; ?>
         </tbody>
       </table>
     </div>
@@ -63,9 +63,9 @@
     <div class="panel-head"><?= View::h2('scarry-h', 'funding', 'Stock token carry: long the token, short the perp') ?></div>
     <form class="rule-form" data-scarry novalidate>
       <label>Asset<select data-in="asset"></select></label>
-      <label>Notional (USD)<input type="number" inputmode="decimal" min="100" step="100" value="10000" data-in="usd"></label>
+      <label>Size (USD)<input type="number" inputmode="decimal" min="100" step="100" value="10000" data-in="usd"></label>
       <label>Days held<input type="number" inputmode="decimal" min="1" max="365" step="1" value="30" data-in="days"></label>
-      <label>Perp fee per side (%)<input type="number" inputmode="decimal" min="0" step="0.01" value="0.05" data-in="fee"></label>
+      <label>Futures fee per trade (%)<input type="number" inputmode="decimal" min="0" step="0.01" value="0.05" data-in="fee"></label>
     </form>
     <div data-scarry-out><p class="muted">Pick an asset with a liquid Solana token and a perpetual.</p></div>
     <?= View::info('How the carry is priced', '<p>Hold the Solana stock token and short the same stock on a perpetual venue. Price moves cancel; you keep the funding when it is positive (longs pay shorts) and you pay it when negative. Costs: the token round trip at your size measured on Jupiter, and the perp fee on entry and exit. The token premium or discount to the perp is shown separately: it can close in your favour or against you before you unwind. Funding is the open interest weighted rate across venues with a known funding interval, from CoinGecko derivatives data.</p>', 'info') ?>

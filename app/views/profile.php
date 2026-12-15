@@ -1,7 +1,7 @@
 <div class="wrap">
   <section class="intro">
     <h1>Your profile</h1>
-    <p class="lede">Your wallet, a demo account to practise with, and everything Tolltale keeps for you, in one place. It all lives in this browser, not on a server: export it below to keep a copy.</p>
+    <p class="lede">Your wallet, a demo account to practice with, and everything Tolltale keeps for you, in one place. It all lives in this browser, not on a server: export it below to keep a copy.</p>
   </section>
 
   <div class="prof-grid">

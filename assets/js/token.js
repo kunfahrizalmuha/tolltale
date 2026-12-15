@@ -30,10 +30,10 @@
       var age = p.createdAt ? Math.max(0, (Date.now() / 1000 - p.createdAt) / 86400) : null;
       return '<tr><td class="t-left"><a href="https://www.geckoterminal.com/solana/pools/' + encodeURIComponent(p.address) + '\" target="_blank" rel="noopener">' + TT.esc(p.name) + '</a>' +
         (p.warn ? '<br><span class="small lv-watch" title="' + TT.esc(p.warn) + '">Doubtful numbers</span>' : '') + '</td>' +
-        '<td class="t-left">' + TT.esc(p.dex) + '</td><td>' + TT.usd(p.reserveUsd, { compact: true }) + '</td><td>' + TT.usd(p.volume24h, { compact: true }) + '</td>' +
+        '<td class="t-left">' + TT.esc(TT.dexName(p.dex)) + '</td><td>' + TT.usd(p.reserveUsd, { compact: true }) + '</td><td>' + TT.usd(p.volume24h, { compact: true }) + '</td>' +
         '<td class="hide-sm">' + (p.lp && p.lp.feePct != null ? '<b class="up">' + TT.pct(p.lp.feeApr, 1) + '</b><br><span class="small muted">' + p.lp.feePct + '% fee</span>' : '<span class="muted small">fee tier not published</span>') + '</td>' +
-        '<td class="hide-md">' + (p.lp && p.lp.coverUp != null ? '+' + TT.pct(p.lp.coverUp, 0) + ' / ' + TT.pct(-p.lp.coverDown, 0) : '<span class="muted">n/a</span>') + '</td>' +
-        '<td class="hide-sm">' + (age == null ? 'n/a' : age < 1 ? Math.round(age * 24) + 'h' : Math.round(age) + 'd') + '</td></tr>';
+        '<td class="hide-md">' + (p.lp && p.lp.coverUp != null ? '+' + TT.pct(p.lp.coverUp, 0) + ' / ' + TT.pct(-p.lp.coverDown, 0) : TT.why('no fee tier')) + '</td>' +
+        '<td class="hide-sm">' + (age == null ? TT.why('unknown') : age < 1 ? Math.round(age * 24) + 'h' : Math.round(age) + 'd') + '</td></tr>';
     }).join('') || '<tr><td colspan="7" class="t-left muted">No pools found.</td></tr>';
     applySide();
     renderVerdict();
@@ -48,7 +48,7 @@
 
   /* ---------- Tolls ---------- */
   function row(usd) { return (S.tolls && S.tolls.rows || []).filter(function (r) { return r.usd === usd; })[0]; }
-  function renderSlip() {
+  function renderSlip(quiet) {
     var host = $('[data-slip]');
     var r = row(S.size), sym = S.ov ? TT.esc(S.ov.token.symbol) : 'the token';
     if (!r) return;
@@ -69,7 +69,7 @@
       '</dl>' +
       '<div class="slip-total"><span>Toll</span><b>' + TT.usd(r.tollUsd) + '<small>' + TT.pct(r.roundTrip, 2) + '</small></b></div>' +
       '<p class="slip-note">Route: ' + TT.esc(r.buyRoute) + ', then ' + TT.esc(r.sellRoute) + '. Quoted by Jupiter ' + TT.ago(S.tolls.quotedAt) + '.</p>';
-    TT.print(host);
+    if (!quiet) TT.print(host);
   }
   function renderTolls(d) {
     S.tolls = d;
@@ -321,30 +321,45 @@
       '<div><dt>You receive, expected</dt><dd>' + TT.amount(d.out.amount) + ' ' + outS + ' <span class="muted">' + TT.usd(d.out.usd) + '</span></dd></div>' +
       '<div><dt>Minimum after ' + (d.slippageBps / 100) + '% slippage</dt><dd>' + TT.amount(d.out.min) + ' ' + outS + '</dd></div>' +
       '<div><dt>Price impact</dt><dd>' + TT.pct(d.impact, 3) + '</dd></div>' +
-      '<div><dt>Selling straight back would cost</dt><dd class="toll">' + (d.roundTrip == null ? 'n/a' : d.roundTrip < 0 ? 'nothing (a ' + TT.pctSmart(-d.roundTrip) + ' gain)' : TT.pctSmart(d.roundTrip)) + '</dd></div>' +
+      '<div><dt>Selling straight back would cost</dt><dd class="toll">' + (d.roundTrip == null ? TT.why('no quote back', 'Jupiter gave no quote for selling it straight back') : d.roundTrip < 0 ? 'nothing (a ' + TT.pctSmart(-d.roundTrip) + ' gain)' : TT.pctSmart(d.roundTrip)) + '</dd></div>' +
       '<div><dt>Worst case, if the price runs to your limit</dt><dd>' + TT.usd(d.worstCaseUsd) + '</dd></div>' +
       '<div><dt>Route</dt><dd class="small">' + TT.esc(d.route) + '</dd></div>' +
       '<div data-prio><dt>Priority fee right now</dt><dd class="muted small">checking</dd></div>' +
       '</dl>' +
-      '<div class="slip-total"><span>Toll on this swap</span><b>' + (d.tollUsd == null ? 'n/a' : TT.usd(d.tollUsd, { fine: Math.abs(d.tollUsd) < 1 })) + '<small>' + (d.tollPct == null ? '' : TT.pctSmart(d.tollPct)) + '</small></b></div>' +
+      '<div class="slip-total"><span>Toll on this swap</span><b>' + (d.tollUsd == null ? TT.why('not measured') : TT.usd(d.tollUsd, { fine: Math.abs(d.tollUsd) < 1 })) + '<small>' + (d.tollPct == null ? '' : TT.pctSmart(d.tollPct)) + '</small></b></div>' +
       lagNote + warn +
       '<p style="margin-top:14px">' + (TT.demo && TT.demo.isOn()
         ? '<button class="btn btn-toll btn-block" type="button" data-demo-swap>Swap in demo mode</button><span class="demo-note">Test balances: ' + TT.amount(TT.demo.balance(d.in.mint)) + ' ' + TT.esc(inS) + ' available. Nothing is sent to Solana. <a href="' + TT.url('/profile#demo') + '">Demo account</a></span>'
         : TT.wallet.address
         ? '<button class="btn btn-toll btn-block" type="button" data-sign>Sign with ' + TT.esc(TT.wallet.w.name) + '</button>'
-        : '<button class="btn btn-toll btn-block" type="button" data-connect>Connect or create a wallet to trade</button><span class="demo-note">No wallet yet? <a href="' + TT.url('/profile#demo') + '">Practise in demo mode</a> with test SOL and USDC.</span>') + '</p>' +
-      '<p class="slip-note">Quote from ' + TT.ago(d.quotedAt) + '. Prices move; get a new quote if this one is older than 30 seconds. Network and priority fees are paid in SOL on top.</p>';
+        : '<button class="btn btn-toll btn-block" type="button" data-connect>Connect or create a wallet to trade</button><span class="demo-note">No wallet yet? <a href="' + TT.url('/profile#demo') + '">Practice in demo mode</a> with test SOL and USDC.</span>') + '</p>' +
+      '<div class="qage-row" data-qage><p class="slip-note" data-qage-t></p><button class="btn btn-line btn-sm" type="button" data-requote hidden>Refresh quote</button></div>';
     TT.print(out);
+    quoteAge();
+    clearInterval(S.ageTimer);
+    S.ageTimer = setInterval(quoteAge, 1000);
+    $('[data-requote]', out).addEventListener('click', getQuote);
     TT.api('/api/network/fees').then(function (f) {
       var el = $('[data-prio] dd', out);
       if (el) el.innerHTML = '<span title="Median and 90th percentile over the last ' + f.slots + ' slots for the busiest swap accounts">' + TT.usd(f.swapUsd.median, { fine: true }) + ' typical, ' + TT.usd(f.swapUsd.p90, { fine: true }) + ' busy</span>';
-    }).catch(function () { var el = $('[data-prio] dd', out); if (el) el.textContent = 'n/a'; });
+    }).catch(function () { var el = $('[data-prio] dd', out); if (el) el.textContent = 'not available right now'; });
     var s = $('[data-sign]', out), c = $('[data-connect]', out), ds = $('[data-demo-swap]', out);
     if (ds) ds.addEventListener('click', demoSwap);
     if (s) s.addEventListener('click', sign);
     if (c) c.addEventListener('click', function () { TT.openSheet(); });
     updateSlipHint();
     protectNote();
+  }
+  /* How old the quote is, counted every second. Past 30 seconds prices may have moved: say so and offer a fresh one. */
+  function quoteAge() {
+    var row = $('[data-qage]'), d = S.quote;
+    if (!row || !d) { clearInterval(S.ageTimer); return; }
+    var s = Math.max(0, Math.round(Date.now() / 1000 - d.quotedAt)), stale = s > 30;
+    var age = s < 60 ? TT.count(s, 'second') : TT.count(Math.floor(s / 60), 'minute');
+    row.classList.toggle('stale', stale);
+    $('[data-qage-t]', row).innerHTML = (stale ? '<b>Quote from ' + age + ' ago.</b> Prices may have moved: refresh it before you trade.' : 'Quote from ' + age + ' ago. Prices move, so it is good for about 30 seconds.') +
+      ' Network and priority fees are paid in SOL on top.';
+    $('[data-requote]', row).hidden = !stale;
   }
   /* The Jito tip in dollars, next to the private sending switch. */
   function protectNote() {
@@ -512,7 +527,7 @@
     host.innerHTML = (d.medianHalfMinutes != null ? '<div class="intel-top"><div><b class="big">' + (d.medianHalfMinutes < 1 ? 'under 1' : Math.round(d.medianHalfMinutes)) + ' min</b><span class="muted small"> median to recover half</span></div>' +
       '<div class="intel-kv"><span>Space tranches at least</span><b>' + d.spacingMinutes + ' min</b></div><div class="intel-kv"><span>Trades measured</span><b>' + d.measured + '</b></div></div>' : '<p class="muted small">The largest trades moved the price less than 0.1%: the pool absorbs them without a visible dent.</p>') +
       '<div class="table-wrap"><table class="data"><thead><tr><th class="t-left">Trade</th><th>Size</th><th>Price move</th><th>Back halfway</th></tr></thead><tbody>' + d.trades.map(function (t) {
-        return '<tr><td class="t-left"><span class="chip ' + (t.kind === 'buy' ? 'chip-ok' : 'chip-fail') + '">' + TT.esc(t.kind) + '</span> <span class="small muted">' + TT.ago(t.ts) + ' on ' + TT.esc(t.dex) + '</span></td><td>' + TT.usd(t.usd, { cents: false }) + '</td>' +
+        return '<tr><td class="t-left"><span class="chip ' + (t.kind === 'buy' ? 'chip-ok' : 'chip-fail') + '">' + TT.esc(t.kind) + '</span> <span class="small muted">' + TT.ago(t.ts) + ' on ' + TT.esc(TT.dexName(t.dex)) + '</span></td><td>' + TT.usd(t.usd, { cents: false }) + '</td>' +
           '<td class="' + TT.signCls(t.move) + '">' + (t.move == null ? 'n/a' : TT.pct(t.move, 2, true)) + '</td><td>' + (t.move != null && Math.abs(t.move) < 0.001 ? '<span class="muted small">no dent</span>' : t.halfMinutes != null ? t.halfMinutes + ' min' : '<span class="muted small">not within ' + t.watched + ' min</span>') + '</td></tr>';
       }).join('') + '</tbody></table></div><p class="src">1 minute pool candles and token trades from the CoinGecko API.</p>';
   }
@@ -585,7 +600,7 @@
         '<div><dt>' + (buy ? 'Buy' : 'Sell') + ' it all now</dt><dd class="toll">' + TT.usd(r.allAtOnce.lossUsd, { cents: false }) + ' ' + word + ' (' + TT.pct(r.allAtOnce.lossPct, 2) + ')</dd></div>' +
         '<div><dt>' + r.split.tranches + ' tranche' + (r.split.tranches > 1 ? 's' : '') + ' of ' + TT.usd(r.split.trancheUsd, { cents: false }) + '</dt><dd>' + TT.usd(r.split.lossUsd, { cents: false }) + ' ' + word + ' (' + TT.pct(r.split.lossPct, 2) + ')</dd></div>' +
         '<div><dt>Daily volume, ' + TT.pct(r.participation, 0) + ' of the ' + (buy ? 'buy' : 'sell') + ' side</dt><dd>' + TT.usd(p.dailySellUsd, { compact: true }) + ' a day</dd></div>' +
-        (p.days != null ? '<div><dt>' + (buy ? 'Time to build the position' : 'Time to exit at that pace') + '</dt><dd>' + (p.days < 1 ? Math.max(1, Math.round(p.days * 24)) + ' hours' : p.days.toFixed(1) + ' days') + ', one tranche every ' + p.hoursBetween.toFixed(1) + 'h</dd></div>' : '') +
+        (p.days != null ? '<div><dt>' + (buy ? 'Time to build the position' : 'Time to exit at that pace') + '</dt><dd>' + (p.days < 1 ? TT.count(Math.max(1, Math.round(p.days * 24)), 'hour') : p.days.toFixed(1) + ' days') + ', one tranche every ' + p.hoursBetween.toFixed(1) + 'h</dd></div>' : '') +
         '</dl><div class="slip-total plain"><span>' + (buy ? 'Split instead of one big buy' : 'Split instead of dumping') + '</span><b class="up">' + TT.usd(r.split.savedUsd, { cents: false }) + '<small>' + (buy ? 'less paid' : 'less lost') + ', if the pool refills</small></b></div>' +
         '<p class="slip-note">"All at once" ' + (r.allAtOnce.source === 'quote' ? 'is a live Jupiter quote for the full size.' : 'comes from the exit curve above.') + '</p>';
       out.insertAdjacentHTML('beforeend', planOrderButton(r));
@@ -1084,10 +1099,10 @@
     }).join('') + '</div>' +
       (d.top.length ? '<h3 class="h3-ic">Largest trades today</h3><div class="table-wrap"><table class="data"><tbody>' + d.top.map(function (t) {
         return '<tr><td class="t-left"><span class="chip ' + (t.kind === 'buy' ? 'chip-ok' : 'chip-fail') + '">' + TT.esc(t.kind) + '</span></td><td><b>' + TT.usd(t.usd, { cents: false }) + '</b></td>' +
-          '<td class="t-left hide-sm"><a class="mono small" href="' + TT.url('/wallet/' + encodeURIComponent(t.wallet)) + '">' + TT.short(t.wallet) + '</a></td><td class="hide-md small muted">' + TT.esc(t.dex) + '</td>' +
+          '<td class="t-left hide-sm"><a class="mono small" href="' + TT.url('/wallet/' + encodeURIComponent(t.wallet)) + '">' + TT.short(t.wallet) + '</a></td><td class="hide-md small muted">' + TT.esc(TT.dexName(t.dex)) + '</td>' +
           '<td class="t-left small"><a href="https://solscan.io/tx/' + encodeURIComponent(t.tx) + '\" target="_blank" rel="noopener">' + TT.ago(t.ts) + '</a></td></tr>';
       }).join('') + '</tbody></table></div>' : '') +
-      (d.dexes.length ? '<p class="src">Where it trades: ' + d.dexes.map(function (x) { return TT.esc(x.dex) + ' ' + TT.pct(x.share, 0); }).join(', ') + '. Trades from CoinGecko on-chain data.</p>' : '');
+      (d.dexes.length ? '<p class="src">Where it trades: ' + d.dexes.map(function (x) { return TT.esc(TT.dexName(x.dex)) + ' ' + TT.pct(x.share, 0); }).join(', ') + '. Trades from CoinGecko on-chain data.</p>' : '');
   }
   function renderSupply(d) {
     var host = $('[data-supply]');
@@ -1246,6 +1261,8 @@
     TT.api('/api/token/' + MINT).then(function (ov) {
       S.ov = ov;
       renderOverview(ov);
+      // The quotes can arrive before the token's name: the receipt then said "the token", so it is written again.
+      if (S.tolls && !S.tolls.na) renderSlip(true);
     }).catch(function (e) {
       $('[data-flags]').innerHTML = '<li>' + TT.errorBox(e.message, load) + '</li>';
     });

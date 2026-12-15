@@ -833,10 +833,10 @@
   "t": "Cost by trade size",
   "w": "How much the wallet paid per trade size group.",
   "s": [
-   "Compare the rate (bps) across sizes."
+   "Compare the share lost across sizes."
   ],
   "r": [
-   "bps means hundredths of a percent: 50 bps is 0.5%."
+   "Share lost is the cost as a part of the money traded: 0.5% means $5 on every $1,000."
   ],
   "e": "If big trades cost far more per dollar, split them."
  },
@@ -844,10 +844,10 @@
   "t": "Cost by exchange",
   "w": "How much the wallet paid on each exchange (DEX) it used.",
   "s": [
-   "Compare the rate per exchange."
+   "Compare the share lost on each exchange."
   ],
   "r": [
-   "An exchange with a much higher rate is costing money."
+   "An exchange with a much higher share lost is costing money."
   ],
   "e": "Routing through Jupiter often picks a cheaper path."
  },
@@ -868,7 +868,7 @@
   "t": "What this wallet holds",
   "w": "Each holding with what it is worth on paper and the cash selling it would bring now.",
   "s": [
-   "Compare Worth with Sells for now."
+   "Compare Sells for now with Worth at market price. Not quoted means it is outside the 15 largest holdings, the ones priced with a live quote."
   ],
   "r": [
    "Loses shows the share lost to selling that holding."
@@ -1209,7 +1209,7 @@
  },
  "page:profile": {
   "t": "How to use your profile",
-  "w": "Everything that is yours on Tolltale: your wallet, a demo account to practise with, your watchlist, alerts, fills and settings. It is all stored in this browser, not on a server.",
+  "w": "Everything that is yours on Tolltale: your wallet, a demo account to practice with, your watchlist, alerts, fills and settings. It is all stored in this browser, not on a server.",
   "s": [
    "New? Switch on the demo account and make a practice trade with test money.",
    "Ready to trade for real? Create a wallet here in one click, or connect Phantom.",
@@ -1237,7 +1237,7 @@
  },
  "pd-h": {
   "t": "Demo account",
-  "w": "Practise with test money. Every account starts with 10 SOL and 1,000 USDC. Swaps use live Jupiter prices and real costs, but nothing is signed or sent to Solana.",
+  "w": "Practice with test money. Every account starts with 10 SOL and 1,000 USDC. Swaps use live Jupiter prices and real costs, but nothing is signed or sent to Solana.",
   "s": [
    "Switch Demo on.",
    "Open any token and press Get a live quote, then Swap in demo mode.",

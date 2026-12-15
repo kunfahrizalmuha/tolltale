@@ -32,7 +32,7 @@ $stops = array(
     array('Manage', 'Know what you would really get back.', array(
         array('/wallet', 'Wallet check', 'What your past trades really cost, and what selling everything returns'),
         array('/watchlist', 'Watchlist', 'Your coins at the price you could really sell them, with alerts'),
-        array('/profile', 'Profile and demo', 'Practise with test money, see your positions and get alerts on Telegram'),
+        array('/profile', 'Profile and demo', 'Practice with test money, see your positions and get alerts on Telegram'),
         array('/treasury', 'Dollar coins and staked SOL', 'What selling a large amount of each one costs'),
         array('/stocks', 'Stock tokens and gold', 'Tokens of real shares and gold, against the real price'),
         array('/lp', 'Liquidity pools', 'Lending your tokens to a pool: fees earned against what you lose'),
@@ -40,7 +40,7 @@ $stops = array(
     )),
 );
 $faq = array(
-    array('I am new to crypto. Where do I start?', 'Type a token you have heard of (SOL, JUP, BONK) in the box above and read the straight answer. Then open Start here for the ideas in two minutes, or practise with test money in your profile. You can also use everything from Telegram.'),
+    array('I am new to crypto. Where do I start?', 'Type a token you have heard of (SOL, JUP, BONK) in the box above and read the straight answer. Then open Start here for the ideas in two minutes, or practice with test money in your profile. You can also use everything from Telegram.'),
     array('Is Tolltale free, and do I need an account?', 'Every page, the API, the MCP server and the CLI are free, with no sign-up. You only connect a wallet to sign a swap or a recurring order.'),
     array('Does Tolltale ever hold my funds?', 'Never. Swaps and recurring orders are Jupiter transactions your own wallet signs and sends. Tolltale builds nothing it can spend.'),
     array('Where do the numbers come from?', 'Market and on-chain data from the CoinGecko API (on-chain data by GeckoTerminal), live quotes and swap transactions from Jupiter, and mint and transaction facts read straight from Solana. Every page says where each number comes from and when it was taken.'),
@@ -82,7 +82,12 @@ $faq = array(
       <label>Amount (USD)<input type="number" data-in="usd" value="1000" min="1" max="1000000" step="any" inputmode="decimal" enterkeyhint="go"></label>
       <button class="btn btn-toll" type="submit" data-ask-btn>Get the answer</button>
     </form>
-    <p class="hint">Any amount from $1 to $1,000,000, or <button class="link-btn inline" type="button" data-usd="100">$100</button>, <button class="link-btn inline" type="button" data-usd="1000">$1,000</button>, <button class="link-btn inline" type="button" data-usd="10000">$10,000</button>.</p>
+    <div class="amt-chips" role="group" aria-label="Pick an amount">
+      <p class="hint">Any amount from $1 to $1,000,000, or one tap:</p>
+      <button class="amt-chip" type="button" data-usd="100">$100</button>
+      <button class="amt-chip" type="button" data-usd="1000">$1,000</button>
+      <button class="amt-chip" type="button" data-usd="10000">$10,000</button>
+    </div>
     <div data-ask-out aria-live="polite"><div class="skel-lines"><i></i><i></i><i></i></div></div>
   </div>
 </section>
@@ -109,7 +114,7 @@ $faq = array(
     <p class="status" data-board-status><span class="dot"></span><span data-status-text>Asking Jupiter for live quotes</span></p>
   </div>
   <div class="table-wrap">
-    <table class="board-table">
+    <table class="board-table sticky-head">
       <caption class="sr">Round-trip cost by trade size</caption>
       <thead>
         <tr>

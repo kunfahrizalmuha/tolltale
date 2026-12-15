@@ -49,7 +49,7 @@ $words = Glossary::words();
       <li><b>1. You ask.</b> Pick a token you have heard of and an amount, say $1,000 of SOL.</li>
       <li><b>2. Tolltale asks the market.</b> It asks Jupiter, the service that finds the best price across every exchange on Solana: what would $1,000 buy, and what would selling exactly that back return? Both answers come back in about a second.</li>
       <li><b>3. You see the real cost.</b> The difference is what trading costs you, in dollars. Next to it: how much you could sell at once, how much the price usually swings, and any red flags about the token itself.</li>
-      <li><b>4. You decide.</b> If you trade, your own wallet asks you to approve it. Tolltale never holds or touches your money. You can also practise first with test money.</li>
+      <li><b>4. You decide.</b> If you trade, your own wallet asks you to approve it. Tolltale never holds or touches your money. You can also practice first with test money.</li>
     </ol>
     <p class="muted">That is all a "round trip" or a "toll" means on this site: buy, sell straight back, and count what is missing.</p>
   </section>
@@ -88,7 +88,7 @@ $words = Glossary::words();
       <div><h3>Tokens and pools</h3><p>A token is a digital asset, like SOL or JUP. Most trades happen in pools: pots of two tokens that anyone can swap between. A small pot moves a lot when you trade, which is why size matters.</p></div>
       <div><h3>Jupiter</h3><p>A free service that searches every Solana pool for the best price, like a flight search for swaps. Tolltale asks it for real prices, and builds swaps through it.</p></div>
       <div><h3>CoinGecko</h3><p>A market data company. Tolltale reads its prices, pools, trades, holders, futures and stock token data, and says so on every page.</p></div>
-      <div><h3>Your wallet</h3><p>An app such as Phantom that keeps your tokens and asks you to approve every trade. Tolltale can also make a simple wallet in your browser, or let you practise with test money.</p></div>
+      <div><h3>Your wallet</h3><p>An app such as Phantom that keeps your tokens and asks you to approve every trade. Tolltale can also make a simple wallet in your browser, or let you practice with test money.</p></div>
       <div><h3>Signing</h3><p>Approving a transaction in your wallet. Nothing moves without it, and Tolltale never sees your keys or holds your money.</p></div>
       <div><h3>Telegram bot</h3><p>Everything on this site, inside Telegram, with buttons: type a token name and get the straight answer. Alerts reach you there even with every tab closed.</p></div>
       <div><h3>API, MCP and CLI</h3><p>Ways for other programs and AI assistants to read the same numbers. Only for developers: you can ignore them.</p></div>

@@ -41,8 +41,8 @@
       <div class="panel-head"><h2 id="venue-h"><?= View::icon('pool') ?><span>Venues for <span data-coin-name>SOL</span></span><?= Guides::button('venue-h') ?></h2></div>
       <div class="table-wrap">
         <table class="data">
-          <thead><tr><th class="t-left" scope="col">Venue</th><th scope="col">Rate</th><th scope="col">APR</th><th scope="col" class="hide-sm">Basis</th><th scope="col">Open interest</th></tr></thead>
-          <tbody data-venue-body><?php for ($i = 0; $i < 6; $i++): ?><tr class="skel-row"><td class="t-left"><i class="sk"></i></td><td><i class="sk"></i></td><td><i class="sk"></i></td><td class="hide-sm"><i class="sk"></i></td><td><i class="sk"></i></td></tr><?php endfor; ?></tbody>
+          <thead><tr><th class="t-left" scope="col">Venue</th><th scope="col">Yearly rate</th><th scope="col">Rate each payment</th><th scope="col">Open interest</th><th scope="col" class="hide-sm">Basis</th></tr></thead>
+          <tbody data-venue-body><?php for ($i = 0; $i < 6; $i++): ?><tr class="skel-row"><td class="t-left"><i class="sk"></i></td><td><i class="sk"></i></td><td><i class="sk"></i></td><td><i class="sk"></i></td><td class="hide-sm"><i class="sk"></i></td></tr><?php endfor; ?></tbody>
         </table>
       </div>
     </section>
@@ -52,10 +52,10 @@
       <form class="sizer" data-carry novalidate>
         <?= View::info('What this trade is', '<p>Buy the token on Solana and short the same amount on a perp venue. The two legs cancel each other\'s price moves, and when funding is positive the short collects it. Costs: the Solana spot round trip at your size (live Jupiter quotes) and the perp taker fee on entry and exit.</p>', 'info') ?>
         <label>Token and venue<select data-in="venue"></select></label>
-        <label>Notional per leg (USD)<input type="number" inputmode="decimal" min="100" step="any" value="10000" data-in="notional"></label>
+        <label>Size of each side (USD)<input type="number" inputmode="decimal" min="100" step="any" value="10000" data-in="notional"></label>
         <label>Days held<input type="number" inputmode="numeric" min="1" max="365" step="1" value="30" data-in="days"></label>
-        <label>Perp taker fee per side (%)<input type="number" inputmode="decimal" min="0" max="1" step="0.005" value="0.05" data-in="fee"></label>
-        <label>Perp leverage<input type="number" inputmode="decimal" min="1" max="20" step="0.5" value="2" data-in="lev"></label>
+        <label>Futures fee per trade (%)<input type="number" inputmode="decimal" min="0" max="1" step="0.005" value="0.05" data-in="fee"></label>
+        <label>Futures leverage (times)<input type="number" inputmode="decimal" min="1" max="20" step="0.5" value="2" data-in="lev"></label>
         <div class="slip slip-sm" data-carry-out aria-live="polite"><p class="muted small">Pick a token and venue.</p></div>
       </form>
     </section>

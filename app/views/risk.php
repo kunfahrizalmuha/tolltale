@@ -1,5 +1,6 @@
 <div class="wrap">
   <section class="intro">
+    <?php $fromW = isset($_GET['w']) && tt_is_address((string) $_GET['w']) ? (string) $_GET['w'] : ''; if ($fromW): ?><a class="back-link" href="<?= h(tt_url('/wallet/' . $fromW)) ?>"><?= View::icon('next') ?>Back to the wallet check of <?= h(View::short($fromW)) ?></a><?php endif; ?>
     <h1>Portfolio risk with the exit counted</h1>
     <p class="lede">One-day value at risk for a Solana book of crypto, tokenized stocks and gold, measured the same way for all of them: 90 days of prices from each token's main pool. Then the part most risk tools leave out, what selling each position at its size costs on Jupiter right now.</p>
   </section>

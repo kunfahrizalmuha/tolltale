@@ -1,3 +1,4 @@
+<?php $fromW = isset($_GET['w']) && tt_is_address((string) $_GET['w']) ? (string) $_GET['w'] : ''; ?>
 <div class="wrap">
   <section class="intro">
     <h1>LP pair planner: which pool pays for the impermanent loss?</h1>
@@ -20,6 +21,7 @@
   </section>
   <section class="panel" id="positions" aria-labelledby="lpp-h">
     <div class="panel-head"><?= View::h2('lpp-h', 'wallet', 'Pool deposits (LP positions)') ?><span class="muted small" data-lpp-scope></span></div>
+    <?php if ($fromW): ?><p><a class="back-link" href="<?= h(tt_url('/wallet/' . $fromW)) ?>"><?= View::icon('next') ?>Back to the wallet check of <?= h(View::short($fromW)) ?></a></p><?php endif; ?>
     <form class="rule-form" data-lpp novalidate>
       <label>Wallet<input type="text" data-in="w" placeholder="Paste a wallet address, or connect yours" autocomplete="off" spellcheck="false"></label>
       <button class="btn btn-toll" type="submit" data-lpp-btn>Check positions</button>

@@ -8,7 +8,7 @@
     var host = $('[data-rlist]');
     host.innerHTML = S.list.length ? '<div class="table-wrap"><table class="data"><tbody>' + S.list.map(function (p, i) {
       return '<tr><td class="t-left"><span class="tokcell">' + TT.logo(p.mint, p.symbol, p.image, 22) + '<span><b>' + TT.esc(p.symbol || TT.short(p.mint)) + '</b><small>' + (p.usd ? TT.usd(p.usd).replace(/<[^>]+>/g, '') : TT.amount(p.amount) + ' tokens') + '</small></span></span></td>' +
-        '<td><button class="link-btn" type="button" data-rdel="' + i + '" aria-label="Remove">×</button></td></tr>';
+        '<td><button class="link-btn" type="button" data-rdel="' + i + '" aria-label="Remove">' + TT.X + '</button></td></tr>';
     }).join('') + '</tbody></table></div>' : '<p class="muted small">No positions yet.</p>';
     $$('[data-rdel]', host).forEach(function (b) { b.addEventListener('click', function () { S.list.splice(+b.getAttribute('data-rdel'), 1); renderList(); }); });
   }

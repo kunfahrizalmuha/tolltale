@@ -139,7 +139,7 @@ code, pre, .mono { font-family: var(--mono); font-size: 0.92em; }
 .desks-more .ic { width: 14px; height: 14px; }
 .desks-more[aria-current="page"] { color: var(--text); box-shadow: inset 0 -2px 0 var(--toll); border-radius: 0; }
 .search { position: relative; display: none; align-items: center; flex: 1; max-width: 340px; margin-left: auto; }
-.search input[type="search"] { width: 100%; height: 38px; padding: 0 12px 0 36px; border: 1px solid var(--line); border-radius: var(--r-ctl); background: var(--surface); font-size: 15px; }
+.search input[type="search"] { width: 100%; height: 38px; padding: 0 12px 0 36px; border: 1px solid var(--line); border-radius: var(--r-ctl); background: var(--surface); font-size: 16px; }
 .search input::placeholder { color: var(--faint); }
 .search-ic { position: absolute; left: 10px; color: var(--faint); pointer-events: none; }
 .top-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
@@ -158,7 +158,7 @@ code, pre, .mono { font-family: var(--mono); font-size: 0.92em; }
 /* Search overlay on small screens */
 body.search-on .search { display: flex; position: fixed; left: 0; right: 0; top: calc(var(--top-h) + env(safe-area-inset-top)); max-width: none; padding: 10px var(--gut); background: var(--bg); border-bottom: 1px solid var(--line); z-index: 41; }
 body.search-on .search .search-ic { left: calc(var(--gut) + 10px); }
-.suggest { position: absolute; left: 0; right: 0; top: calc(100% + 6px); background: var(--raised); border: 1px solid var(--line); border-radius: var(--r-panel); box-shadow: var(--shadow); z-index: 45; max-height: 60vh; overflow: auto; padding: 4px; }
+.suggest { position: absolute; left: 0; right: 0; top: calc(100% + 6px); background: var(--raised); border: 1px solid var(--line); border-radius: var(--r-panel); box-shadow: var(--shadow); z-index: 45; max-height: min(40vh, 340px); overflow: auto; overscroll-behavior: contain; padding: 4px; }
 body.search-on .search .suggest { left: var(--gut); right: var(--gut); }
 .suggest a, .suggest p { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: var(--r-ctl); text-decoration: none; }
 .suggest a:hover, .suggest a[aria-selected="true"] { background: var(--surface); color: var(--text); }
@@ -466,7 +466,7 @@ tr[aria-selected="true"] td:first-child { box-shadow: inset 2px 0 0 var(--toll);
 .fills tr.leg td { background: var(--bg); font-size: 13px; color: var(--muted); }
 .fills .exp { border: 0; background: none; padding: 0; display: inline-flex; align-items: center; gap: 8px; font-weight: 700; text-align: left; }
 .fills .exp::before { content: "+"; display: inline-grid; place-items: center; width: 18px; height: 18px; border: 1px solid var(--line); border-radius: 3px; font-size: 13px; color: var(--muted); }
-.fills .exp[aria-expanded="true"]::before { content: "\2212"; }
+.fills .exp[aria-expanded="true"]::before { content: "-"; }
 .chip { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 7px; border-radius: 3px; }
 .chip-fail { background: var(--down-tint); color: var(--fail); }
 .chip-ok { background: var(--up-tint); color: var(--up); }
@@ -717,7 +717,7 @@ pre.sample { font-family: var(--mono); font-size: 13px; background: var(--bg); b
 
 /* Wallet sheet */
 .sheet-back { position: fixed; top: 0; right: 0; bottom: 0; left: 0; background: rgba(0, 0, 0, 0.5); z-index: 60; }
-.sheet { position: fixed; z-index: 61; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(440px, calc(100vw - 24px)); max-height: 85vh; overflow: auto; background: var(--raised); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow); padding: 18px; animation: up 200ms var(--ease); }
+.sheet { position: fixed; z-index: 61; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(440px, calc(100vw - 24px)); max-height: 85vh; overflow: auto; overscroll-behavior: contain; background: var(--raised); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow); padding: 18px; animation: up 200ms var(--ease); }
 @media (max-width: 640px) { .sheet { left: 0; right: 0; top: auto; bottom: 0; transform: none; width: 100%; border-radius: 12px 12px 0 0; padding-bottom: calc(18px + env(safe-area-inset-bottom)); } }
 @keyframes up { from { opacity: 0; } to { opacity: 1; } }
 .sheet-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
@@ -900,7 +900,7 @@ body.pulse-paused .beat::after { animation: none; }
 /* Simulation result, ladder, risk */
 .sim { margin-top: 10px; font-size: 14px; padding: 10px 12px; border-radius: var(--r-ctl); border: 1px solid var(--line-soft); background: var(--bg); }
 .sim.ok { border-color: rgba(82, 205, 134, 0.4); color: var(--text); }
-.sim.ok::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--up); margin-right: 8px; vertical-align: 1px; }
+.sim.ok:not(.slip)::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--up); margin-right: 8px; vertical-align: 1px; }
 .sim.fail { border-color: rgba(251, 87, 93, 0.5); }
 .sim.fail p + p { margin-top: 4px; }
 .sim.fail .btn { margin-top: 8px; }
@@ -1019,7 +1019,7 @@ body.pulse-paused .beat::after { animation: none; }
 .lw-dot { width: 28px; height: 28px; border-radius: 6px; flex: none; background: radial-gradient(circle at 50% 50%, var(--toll) 0 5px, var(--line-soft) 6px); }
 .acct-form { display: grid; gap: 12px; }
 .acct-form label { display: grid; gap: 6px; }
-.acct-form textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r-ctl); background: var(--surface); color: var(--text); font: inherit; font-family: var(--mono); font-size: 13px; resize: vertical; }
+.acct-form textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r-ctl); background: var(--surface); color: var(--text); font: inherit; font-family: var(--mono); font-size: 16px; resize: vertical; }
 .acct-form input[type=password], .acct-form input[type=file] { width: 100%; }
 .acct-notes { padding-left: 18px; display: grid; gap: 6px; color: var(--muted); font-size: 14px; }
 .addr-box { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 12px; border: 1px solid var(--line-soft); border-radius: var(--r-ctl); background: var(--bg); word-break: break-all; }
@@ -1153,7 +1153,7 @@ abbr.jt:hover, abbr.jt:focus-visible { text-decoration-color: var(--toll); outli
 .ans-head { margin: 0; font-size: 21px; line-height: 1.3; font-weight: 800; }
 .ans-lines { margin: 0; padding-left: 20px; display: grid; gap: 6px; line-height: 1.5; }
 .ans-lines li::marker { color: var(--muted); }
-.ans-lines li.ans-warn::marker { content: "\26A0\FE0F  "; }
+.ans-lines li.ans-warn::marker { content: "!  "; color: var(--watch); font-weight: 800; }
 .ans-next { margin: 0; color: var(--muted); }
 .answer-card .acts { margin-top: 4px; }
 
@@ -1235,3 +1235,127 @@ body[data-page="token"] main [id] { scroll-margin-top: 64px; }
   .panel.fold:not(.open) > :not(.panel-head) { display: none; }
   .panel.fold:not(.open) .panel-head { margin-bottom: 0; }
 }
+
+/* ---------- Phones, December 15: the three-phone review ---------- */
+
+/* Wide tables. core.js wraps each .table-wrap in .tw and marks it: can-scroll (wider than the screen), more-l and
+   more-r (there is more to swipe that way), sticky1 (the first column stays put), fits (it all shows). */
+.tw { position: relative; --tw-bg: var(--surface); }
+.tw::before, .tw::after { content: ""; position: absolute; top: 0; bottom: 0; width: 32px; z-index: 3; pointer-events: none; opacity: 0; transition: opacity 160ms var(--ease); }
+.tw::before { left: -4px; background: linear-gradient(to right, var(--tw-bg), transparent); }
+.tw::after { right: -4px; background: linear-gradient(to left, var(--tw-bg) 15%, transparent); }
+.tw.can-scroll.more-r::after { opacity: 1; }
+.tw.can-scroll.more-l:not(.sticky1)::before { opacity: 1; }
+.tw.sticky1 th:first-child, .tw.sticky1 td:first-child { position: sticky; left: -4px; z-index: 2; background-color: var(--tw-bg); }
+.tw.sticky1.more-l th:first-child, .tw.sticky1.more-l td:first-child { box-shadow: inset -1px 0 0 var(--line); }
+.tw.sticky1 tr.leg td:first-child { background-color: var(--bg); }
+.tw.sticky1 tr[aria-selected="true"] td:first-child { background-color: var(--raised); }
+@supports (background: color-mix(in srgb, red 50%, blue)) {
+  .tw.sticky1 tbody tr:hover td:first-child { background-image: linear-gradient(color-mix(in srgb, var(--raised) 55%, transparent), color-mix(in srgb, var(--raised) 55%, transparent)); }
+}
+/* A table that fits lets its header row stay under the top bar while a long table scrolls by. */
+.tw.fits.has-sticky-head > .table-wrap { overflow: visible; }
+.tw.fits table.sticky-head thead th { position: sticky; top: calc(var(--top-h) + env(safe-area-inset-top)); z-index: 4; background: var(--th-bg, var(--bg)); }
+@media (max-width: 640px) {
+  th, td { padding: 9px 8px; }
+  .data td:first-child, .data th:first-child { padding-left: 4px; }
+  .cell-sub { display: block; }
+  /* The first column's second line (issuer, venue, amount) wraps, so the column stays narrow enough to keep in view. */
+  table.data td:first-child small, table.data td:first-child .small { white-space: normal; }
+  table.data td:first-child .tokcell small { max-width: 15ch; }
+}
+@media (max-width: 400px) { th, td { padding-left: 6px; padding-right: 6px; } .fills .exp { gap: 6px; } }
+.cell-sub { font-size: 12px; color: var(--muted); font-weight: 600; }
+.cell-sub.cell-why { display: block; font-weight: 500; }
+
+/* Every trade checked: the trade's two tokens never run into the size; on a phone they stack in two short lines. */
+.fills .exp, .fills .pair { flex: none; min-width: max-content; }
+.fills .exp { white-space: nowrap; }
+@media (max-width: 640px) {
+  .fills .pair { display: inline-grid; grid-template-columns: auto; justify-items: start; gap: 2px; }
+  .fills .pair > span { display: inline-flex; align-items: center; gap: 6px; }
+  .fills .exp { align-items: flex-start; }
+}
+.pair > span { display: inline-flex; align-items: center; gap: 6px; }
+
+/* Pool deposits: the pair and its status stay narrow enough to keep in view. */
+@media (max-width: 640px) { table.lpp td:first-child { min-width: 132px; max-width: 150px; } table.lpp td:nth-child(2) .small { white-space: normal; } table.lpp td:nth-child(3) { min-width: 190px; } }
+.lpp td:first-child .chip { margin: 4px 0 2px; white-space: nowrap; }
+
+/* Sheets hold the page still while they are open. */
+html.sheet-open, html.sheet-open body { overflow: hidden; }
+html.sheet-open body { padding-right: var(--sbw, 0px); }
+.sheet-back { touch-action: none; overscroll-behavior: contain; }
+
+/* Search on a phone: its own Close button. */
+.search-close { display: none; }
+body.search-on .search-close { display: inline-grid; flex: none; margin-left: 6px; }
+
+/* Inputs at 16px or more, so phones do not zoom in when one is tapped. */
+input[type="password"], input[type="email"], input[type="url"], input[type="tel"], textarea { font-size: 16px; }
+@media (pointer: coarse) { .inline-field input, .inline-alert input, .acct-form input, .acct-form textarea, .acct-form select { font-size: 16px; } }
+
+/* Touch: guide buttons, copy and Solscan buttons, social links and the Demo pill are 44px to a finger. */
+@media (pointer: coarse) {
+  .guide-btn { min-height: 36px; padding: 6px 12px 6px 10px; font-size: 13px; }
+  .guide-btn::after { inset: -4px -4px; }
+  .foot-links a { display: flex; align-items: center; min-height: 44px; padding: 0; }
+  .link-btn:not(.inline) { width: 44px; height: 44px; }
+  .link-btn.inline { display: inline-block; padding: 12px 2px; margin: -12px 0; }
+  .scan-links a, .scan-links > span { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
+  .scan-links { gap: 0 14px; }
+  .demo-pill { min-height: 36px; padding: 0 12px; position: relative; }
+  .demo-pill::after { content: ""; position: absolute; inset: -4px -2px; }
+  .slip-advice button { min-height: 40px; }
+  .chip-tok .link-btn { width: 36px; height: 36px; }
+  /* Links that sit alone in a cell or a line get a taller hit area without making the row taller. */
+  table.data td > a:not(.tokcell):not(.btn), p.slip-note > a:only-child, dd > a.mono, .chip-tok > a { display: inline-block; padding: 12px 0; margin: -12px 0; }
+  .filters .check { min-height: 44px; }
+}
+
+/* With the Demo pill showing, the wallet button on a narrow phone is its icon only (it keeps its name for readers). */
+@media (max-width: 520px) { .demo-on .wallet-btn [data-wallet-label] { display: none; } .demo-on .wallet-btn { padding: 0 11px; } .demo-on .wallet-btn .ic { display: block; } }
+
+/* The straight answer: amounts in one tap, each a real button with room around it. */
+.amt-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+.amt-chips .hint { margin: 0; flex: 1 1 100%; }
+.amt-chip { min-height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: var(--r-ctl); background: var(--bg); color: var(--text); font-weight: 700; font-size: 15px; }
+.amt-chip:hover, .amt-chip[aria-pressed="true"] { border-color: var(--toll); }
+@media (pointer: fine) { .amt-chip { min-height: 36px; } }
+
+/* Toll board: a long name never runs into the trending tag. */
+.board-table .tokcell > span { min-width: 0; }
+.board-table .tokcell b { display: inline-block; max-width: 14ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
+.board-table .tag { white-space: nowrap; }
+
+/* Trade quote: the quote's age counts up, and an old quote offers a fresh one. */
+.qage-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 12px; }
+.qage-row .slip-note { margin: 0; flex: 1 1 220px; }
+.qage-row.stale .slip-note b { color: var(--watch); }
+
+/* Wallet: the first three tabs are on this page; Pool deposits and Daily risk open their own pages and say so. */
+.w-tabs .w-sep { flex: none; align-self: center; font-size: 13px; font-weight: 700; color: var(--muted); padding: 0 2px 0 6px; white-space: nowrap; }
+@media (max-width: 640px) { .w-tabs .w-sep { flex-basis: 100%; padding: 4px 0 0; } }
+.w-tabs a.w-out { border-style: dashed; }
+.w-tabs a.w-out .go { width: 14px; height: 14px; color: var(--muted); margin-left: 2px; }
+.back-link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-bottom: 8px; font-weight: 700; }
+.intro .back-link { margin: -12px 0 8px; }
+.back-link .ic { width: 16px; height: 16px; transform: rotate(180deg); color: var(--toll-text); }
+
+/* Landscape on a phone: the jump bar stops following, the tab bar is one slim row, and nothing hides under a notch. */
+@media (max-height: 500px) and (orientation: landscape) {
+  :root { --tab-h: 44px; --top-h: 52px; }
+  .toc.jump { position: static; }
+  .tabbar a, .tabbar button { grid-auto-flow: column; grid-auto-columns: max-content; justify-content: center; gap: 8px; min-height: 40px; }
+  .tabbar .ic { width: 18px; height: 18px; }
+  body[data-page="token"] main [id] { scroll-margin-top: 12px; }
+}
+.top-in { padding-left: max(var(--gut), env(safe-area-inset-left)); padding-right: max(var(--gut), env(safe-area-inset-right)); }
+.wrap { padding-left: max(var(--gut), env(safe-area-inset-left)); padding-right: max(var(--gut), env(safe-area-inset-right)); }
+.tabbar { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
+.toasts { right: max(16px, env(safe-area-inset-right)); }
+
+/* Search results with the same ticker and name: each shows its address, the less traded ones as look-alikes. */
+.suggest .dup, .tokcell .dup { display: block; font-size: 12px; font-weight: 600; color: var(--muted); white-space: normal; }
+/* Stock tokens: the issuer's controls wrap inside their cell, so the table fits a laptop screen. */
+table.stocks td:last-child { white-space: normal; min-width: 150px; }

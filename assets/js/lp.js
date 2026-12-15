@@ -22,17 +22,18 @@
       var best = withFee[0], first = d.pools.filter(function (p) { return p.ilUsd != null; })[0], il = first ? first.ilUsd : null;
       var cards = $('[data-lp-cards]');
       cards.hidden = false;
-      cards.innerHTML = card('Best pool over 30 days', best ? TT.esc(best.dex) + ' ' + TT.pct(best.feeTier, 2) : 'n/a', best ? 'net ' + TT.usd(best.netUsd, { signed: true }) + ' on your position' : 'no pool publishes a fee tier') +
-        card('Impermanent loss', il == null ? 'n/a' : '<span class="down">' + TT.usd(-il) + '</span>', 'pair moved ' + (first ? TT.pct(first.pairMove, 1, true) : 'n/a') + ' in the window, ' + TT.esc(d.token) + ' priced in ' + TT.esc(d.quote)) +
-        card('Best fee yield', best ? TT.pct(best.feeApr, 1) : 'n/a', 'a year, at the last 30 days of volume') +
+      cards.innerHTML = card('Best pool over 30 days', best ? TT.esc(best.dex) + ' ' + TT.pct(best.feeTier, 2) : 'None', best ? 'net ' + TT.usd(best.netUsd, { signed: true }) + ' on your position' : 'no pool publishes a fee tier') +
+        card('Impermanent loss', il == null ? 'Not measured' : '<span class="down">' + TT.usd(-il) + '</span>', first ? 'pair moved ' + TT.pct(first.pairMove, 1, true) + ' in the window, ' + TT.esc(d.token) + ' priced in ' + TT.esc(d.quote) : 'not enough price history for the pair') +
+        card('Best fee yield', best ? TT.pct(best.feeApr, 1) : 'None', best ? 'a year, at the last 30 days of volume' : 'no pool publishes a fee tier') +
         card('Pools compared', d.pools.length, withFee.length + ' with a published fee tier');
+      var noTier = TT.why('no fee tier', 'This pool publishes no fee tier, so its fees are not estimated');
       out.innerHTML = '<div class="table-wrap"><table class="data"><thead><tr><th class="t-left">Pool</th><th class="hide-sm">Fee tier</th><th class="hide-sm">Liquidity</th><th class="hide-sm">30 day volume</th><th>Your fees</th><th>Impermanent loss</th><th>Net</th><th class="hide-md">Fee yield</th></tr></thead><tbody>' +
         d.pools.map(function (p) {
           return '<tr><td class="t-left"><a href="https://www.geckoterminal.com/solana/pools/' + encodeURIComponent(p.address) + '\" target="_blank" rel="noopener"><b>' + TT.esc(p.dex) + '</b></a><br><span class="small muted">' + TT.esc(p.name) + (p.feeTier != null ? ', ' + TT.pct(p.feeTier, 2) : '') + (p.concentrated ? ', concentrated: average LP yield' : '') + '</span></td>' +
             '<td class="hide-sm">' + (p.feeTier == null ? '<span class="muted small">not published</span>' : TT.pct(p.feeTier, 2) + '<br><span class="small muted">' + TT.esc(p.feeSource) + (p.protocolCut ? ', ' + TT.pct(p.protocolCut, 0) + ' protocol cut' : '') + '</span>') + '</td>' +
             '<td class="hide-sm">' + TT.usd(p.reserveUsd, { compact: true }) + '</td><td class="hide-sm">' + TT.usd(p.volumeUsd, { compact: true }) + '</td>' +
-            '<td class="up">' + (p.feesUsd == null ? '<span class="muted">n/a</span>' : TT.usd(p.feesUsd)) + '</td><td class="down">' + (p.ilUsd == null ? '<span class="muted">n/a</span>' : TT.usd(-p.ilUsd)) + '</td>' +
-            '<td><b class="' + TT.signCls(p.netUsd) + '">' + (p.netUsd == null ? 'n/a' : TT.usd(p.netUsd, { signed: true })) + '</b></td><td class="hide-md">' + (p.feeApr == null ? 'n/a' : TT.pct(p.feeApr, 1)) + '</td></tr>';
+            '<td class="up">' + (p.feesUsd == null ? noTier : TT.usd(p.feesUsd)) + '</td><td class="down">' + (p.ilUsd == null ? TT.why('no price path', 'Not enough daily prices for this pool to measure it') : TT.usd(-p.ilUsd)) + '</td>' +
+            '<td><b class="' + TT.signCls(p.netUsd) + '">' + (p.netUsd == null ? noTier : TT.usd(p.netUsd, { signed: true })) + '</b></td><td class="hide-md">' + (p.feeApr == null ? noTier : TT.pct(p.feeApr, 1)) + '</td></tr>';
         }).join('') + '</tbody></table></div>';
       TT.print(out);
     }).catch(function (err) { out.innerHTML = TT.errorBox(err.message, run); }).finally(function () { btn.removeAttribute('aria-busy'); });
@@ -78,17 +79,17 @@
       cards.innerHTML = card('Value now', TT.usd(t.valueUsd), ps.length + ' open position' + (ps.length > 1 ? 's' : '') + ', fees not included') +
         card('Earning now', TT.usd(t.perDayUsd, { fine: t.perDayUsd < 10 }), 'a day, at the last 24 hours of volume') +
         card('Out of range', '<span class="' + (t.outOfRange ? 'down' : 'up') + '">' + t.outOfRange + '</span>', t.outOfRange ? 'earning nothing until the price returns' : 'every position is earning') +
-        card('Against holding', hold.length ? '<span class="' + TT.signCls(holdSum) + '">' + TT.usd(holdSum, { signed: true }) + '</span>' : 'n/a', hold.length ? hold.length + ' untouched since opening' : 'no position untouched since opening');
+        card('Against holding', hold.length ? '<span class="' + TT.signCls(holdSum) + '">' + TT.usd(holdSum, { signed: true }) + '</span>' : 'Not measured', hold.length ? hold.length + ' untouched since opening' : 'only for positions untouched since opening, and none is');
       out.innerHTML = '<div class="table-wrap"><table class="data lpp"><thead><tr><th class="t-left">Position</th><th>Value now</th><th class="t-left">Range</th><th>To the edges</th><th>Earning now</th><th class="hide-sm">Against holding</th></tr></thead><tbody>' +
         ps.map(function (p, i) {
           var below = p.price < p.low;
-          var status = p.inRange ? '<span class="chip chip-ok">In range</span>' : '<span class="chip chip-fail">Out of range, ' + (below ? 'below' : 'above') + '</span>';
-          return '<tr' + (i >= shown ? ' hidden data-more-row' : '') + '><td class="t-left"><a href="https://www.geckoterminal.com/solana/pools/' + encodeURIComponent(p.pool) + '\" target="_blank" rel="noopener"><b>' + TT.esc(p.pair) + '</b></a><br><span class="small muted">' + TT.esc(p.dex) + (p.dex === 'Meteora' ? ', base fee ' : ', fee ') + TT.pct(p.feeRate, 2) + (p.opened ? ', opened ' + TT.when(p.opened) : '') + '</span></td>' +
+          var status = p.inRange ? '<span class="chip chip-ok">In range, earning</span>' : '<span class="chip chip-fail">Out of range, ' + (below ? 'below' : 'above') + '</span>';
+          return '<tr' + (i >= shown ? ' hidden data-more-row' : '') + '><td class="t-left"><a href="https://www.geckoterminal.com/solana/pools/' + encodeURIComponent(p.pool) + '\" target="_blank" rel="noopener"><b>' + TT.esc(p.pair) + '</b></a><br>' + status + '<br><span class="small muted">' + TT.esc(p.dex) + (p.dex === 'Meteora' ? ', base fee ' : ', fee ') + TT.pct(p.feeRate, 2) + (p.opened ? ', opened ' + TT.when(p.opened) : '') + '</span></td>' +
             '<td><b>' + TT.usd(p.valueUsd) + '</b><br><span class="small muted">' + amt(p.amountA) + ' ' + TT.esc(p.symA) + ' + ' + amt(p.amountB) + ' ' + TT.esc(p.symB) + '</span></td>' +
-            '<td class="t-left">' + status + (p.fullRange ? ' <span class="small muted">Full range, every price; now ' + fmt(p.price) + ' ' + TT.esc(p.symB) + ' per ' + TT.esc(p.symA) + '</span>' : rangeBar(p) + '<span class="small muted">' + fmt(p.low) + ' to ' + fmt(p.high) + ' ' + TT.esc(p.symB) + ' per ' + TT.esc(p.symA) + ', now ' + fmt(p.price) + '</span>') + '</td>' +
+            '<td class="t-left">' + (p.fullRange ? ' <span class="small muted">Full range, every price; now ' + fmt(p.price) + ' ' + TT.esc(p.symB) + ' per ' + TT.esc(p.symA) + '</span>' : rangeBar(p) + '<span class="small muted">' + fmt(p.low) + ' to ' + fmt(p.high) + ' ' + TT.esc(p.symB) + ' per ' + TT.esc(p.symA) + ', now ' + fmt(p.price) + '</span>') + '</td>' +
             '<td>' + (p.fullRange ? '<span class="small muted">never leaves its range</span>' : p.inRange ? '<span class="down">' + TT.pct(p.toLow, 1, true) + '</span><br><span class="up">' + TT.pct(p.toHigh, 1, true) + '</span>' : '<span class="small">' + TT.pct(below ? p.toLow : p.toHigh, 1, true) + ' to re-enter</span>') + '</td>' +
-            '<td>' + (p.perDayUsd == null ? '<span class="muted">n/a</span>' : TT.usd(p.perDayUsd, { fine: p.perDayUsd < 1 }) + '<br><span class="small muted">' + (p.aprNow ? TT.pct(p.aprNow, 0) + ' a year' : 'nothing while out of range') + '</span>') + '</td>' +
-            '<td class="hide-sm">' + (p.vsHoldUsd == null ? '<span class="muted small" data-tip="' + TT.esc(p.vsHoldWhy || '') + '">n/a</span>' : '<b class="' + TT.signCls(p.vsHoldUsd) + '">' + TT.usd(p.vsHoldUsd, { signed: true }) + '</b><br><span class="small muted">' + TT.pct(p.vsHoldPct, 1, true) + '</span>') + '</td></tr>';
+            '<td>' + (p.perDayUsd == null ? TT.why('no volume', 'No 24 hour volume for this pool, so its fees cannot be estimated') : TT.usd(p.perDayUsd, { fine: p.perDayUsd < 1 }) + '<br><span class="small muted">' + (p.aprNow ? TT.pct(p.aprNow, 0) + ' a year' : 'nothing while out of range') + '</span>') + '</td>' +
+            '<td class="hide-sm">' + (p.vsHoldUsd == null ? TT.why('not measured', p.vsHoldWhy || 'Only for positions untouched since opening') : '<b class="' + TT.signCls(p.vsHoldUsd) + '">' + TT.usd(p.vsHoldUsd, { signed: true }) + '</b><br><span class="small muted">' + TT.pct(p.vsHoldPct, 1, true) + '</span>') + '</td></tr>';
         }).join('') + '</tbody></table></div>' +
         '<div class="acts">' + (ps.length > shown ? '<button class="btn btn-line" type="button" data-lpp-more>Show all ' + ps.length + ' positions</button>' : '') +
         '<button class="btn btn-line" type="button" data-lpp-alert>Alert me when a position leaves its range</button></div>';

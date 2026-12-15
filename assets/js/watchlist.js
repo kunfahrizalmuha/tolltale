@@ -27,7 +27,7 @@
       var t = data[w.mint];
       var name = '<span class="tokcell">' + TT.logo(w.mint, w.symbol, w.image, 26) + '<span><a href="' + TT.url('/token/' + w.mint) + '"><b>' + TT.esc(w.symbol) + '</b></a><small>' + TT.amount(w.amount) + (t && t.refPrice ? ' at ' + TT.pricePlain(t.refPrice) : '') + '</small></span></span>';
       if (!t) { pending++; return '<tr><td class="t-left">' + name + '</td><td colspan="5" class="t-left"><span class="loading-note" style="margin:0">Quoting the exit</span></td><td></td></tr>'; }
-      if (t.error || !t.refPrice) return '<tr><td class="t-left">' + name + '</td><td colspan="5" class="t-left err small">' + TT.esc(t.error || 'No live quotes for this token.') + '</td><td><button class="link-btn" type="button" data-rm="' + w.mint + '" aria-label="Remove">×</button></td></tr>';
+      if (t.error || !t.refPrice) return '<tr><td class="t-left">' + name + '</td><td colspan="5" class="t-left err small">' + TT.esc(t.error || 'No live quotes for this token.') + '</td><td><button class="link-btn" type="button" data-rm="' + w.mint + '" aria-label="Remove">' + TT.X + '</button></td></tr>';
       var value = w.amount * t.refPrice;
       var loss = TT.lossAt(t.exitPoints, value);
       var exit = loss == null ? null : value * (1 - loss);
@@ -39,7 +39,7 @@
         '<td class="toll">' + (loss == null ? 'n/a' : TT.tollPct(loss)) + '</td>' +
         '<td class="hide-sm ' + TT.signCls(pl) + '">' + (pl == null ? '<span class="muted">add an entry price</span>' : TT.usd(pl, { signed: true })) + '</td>' +
         '<td class="hide-md">' + (w.alert ? (w.hit ? '<b class="toll">over ' + w.alert + '%</b>' : 'above ' + w.alert + '%') : '<span class="muted">off</span>') + '</td>' +
-        '<td><button class="link-btn" type="button" data-rm="' + w.mint + '" aria-label="Remove ' + TT.esc(w.symbol) + '">×</button></td></tr>';
+        '<td><button class="link-btn" type="button" data-rm="' + w.mint + '" aria-label="Remove ' + TT.esc(w.symbol) + '">' + TT.X + '</button></td></tr>';
     }).join('') || '<tr><td colspan="7" class="t-left muted">No positions yet. Add one, or press Watch on any token page.</td></tr>';
     $$('[data-rm]', body).forEach(function (b) { b.addEventListener('click', function () { var m = b.getAttribute('data-rm'); TT.watch.remove(m); delete data[m]; render(); stress(); }); });
     var tot = $('[data-wl-total]');

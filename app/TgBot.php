@@ -20,7 +20,7 @@ class TgBot
         $text = ($banner !== '' ? $banner . "\n\n" : '') .
             "<b>Tolltale</b>\nKnow what a Solana trade really costs, before you make it.\n\n" .
             "<b>Type any token name</b>, like <code>JUP</code> or <code>bonk</code>, and get a straight answer: is it cheap to buy, can you sell it again, and what is the one risk to know.\n\n" .
-            "Check a token before you buy\nPractise with test money, no wallet needed\nSee what a wallet would really get if it sold\nGet told when a price or risk changes\n\n" . $status;
+            "Check a token before you buy\nPractice with test money, no wallet needed\nSee what a wallet would really get if it sold\nGet told when a price or risk changes\n\n" . $status;
         return array($text, array(
             TgFmt::row(TgFmt::btn('Toll board', 'board'), TgFmt::btn('Token', 'find'), TgFmt::btn('Pulse', 'pulse:stretch')),
             TgFmt::row(TgFmt::btn('Radar', 'radar:movers'), TgFmt::btn('Screener', 'scr:1'), TgFmt::btn('Compare', 'cmp')),

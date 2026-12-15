@@ -24,11 +24,17 @@ class Wallet
                 if (isset($b['network']) && $b['network'] !== 'solana') {
                     continue;
                 }
-                $mint = (isset($b['token_type']) && $b['token_type'] === 'native') ? MINT_SOL : $b['address'];
+                $native = isset($b['token_type']) && $b['token_type'] === 'native';
+                $mint = $native ? MINT_SOL : $b['address'];
+                // SOL can sit in a wallet twice: as native SOL and as wrapped SOL (an SPL token). Both are SOL, but two
+                // rows named SOL read as a mistake, so the wrapped one says what it is.
+                $wrapped = !$native && $mint === MINT_SOL;
                 $rows[] = array(
                     'mint' => $mint,
-                    'symbol' => $b['symbol'],
-                    'name' => $b['name'],
+                    'symbol' => $wrapped ? 'wSOL' : $b['symbol'],
+                    'name' => $wrapped ? 'Wrapped SOL' : $b['name'],
+                    'native' => $native,
+                    'wrapped' => $wrapped,
                     'decimals' => (int) $b['decimals'],
                     'raw' => $b['balance_raw'],
                     'balance' => (float) $b['balance'],
@@ -676,6 +682,32 @@ class Wallet
         return $d ? (float) tt_get($d, 'solana.usd', 0) : 0.0;
     }
 
+    /** Basis points in plain words: 23.1 bps reads 0.23%. */
+    private static function pct($bps)
+    {
+        return number_format((float) $bps / 100, abs((float) $bps) < 10 ? 3 : 2) . '%';
+    }
+
+    /** GeckoTerminal's exchange id as people know it: "pancakeswap-v3-solana" reads "PancakeSwap V3". */
+    public static function dexLabel($id)
+    {
+        $id = (string) $id;
+        $known = array('raydium' => 'Raydium', 'raydium-clmm' => 'Raydium CLMM', 'raydium-cpmm' => 'Raydium CPMM', 'orca' => 'Orca', 'meteora' => 'Meteora',
+            'meteora-dlmm' => 'Meteora DLMM', 'meteora-damm-v2' => 'Meteora DAMM V2', 'pump-fun' => 'Pump.fun', 'pumpswap' => 'PumpSwap',
+            'pancakeswap-v3-solana' => 'PancakeSwap V3', 'lifinity-v2' => 'Lifinity V2', 'phoenix' => 'Phoenix', 'openbook' => 'OpenBook', 'fluxbeam' => 'FluxBeam');
+        if ($id === '' || preg_match('/[A-Z ]/', $id)) {
+            return $id;
+        }
+        if (isset($known[$id])) {
+            return $known[$id];
+        }
+        $words = array();
+        foreach (preg_split('/[-_]/', preg_replace('/-solana$/', '', $id)) as $w) {
+            $words[] = preg_match('/^(v\d+|clmm|cpmm|dlmm|damm|amm|clob|dbc)$/i', $w) ? strtoupper($w) : ucfirst($w);
+        }
+        return implode(' ', $words);
+    }
+
     private static function advice($s, $buckets, $dexes)
     {
         $a = array();
@@ -686,7 +718,7 @@ class Wallet
             $lo = $buckets[0];
             $hi = $buckets[count($buckets) - 1];
             if ($hi['bps'] !== null && $lo['bps'] !== null && $hi['bps'] > $lo['bps'] * 1.5 && $hi['bps'] > 30) {
-                $a[] = 'Your cost rises with size: ' . $hi['bps'] . ' bps on trades ' . strtolower($hi['label']) . ' against ' . $lo['bps'] . ' bps ' . strtolower($lo['label']) . '. Splitting large orders or checking the exit size first would have saved most of it.';
+                $a[] = 'Your cost rises with size: ' . self::pct($hi['bps']) . ' on trades ' . strtolower($hi['label']) . ' against ' . self::pct($lo['bps']) . ' ' . strtolower($lo['label']) . '. Splitting large orders or checking the exit size first would have saved most of it.';
             }
         }
         if ($s['feesUsd'] + $s['tipsUsd'] > 0 && $s['poolUsd'] > 0 && ($s['feesUsd'] + $s['tipsUsd']) > $s['poolUsd']) {
@@ -694,17 +726,17 @@ class Wallet
         }
         foreach ($dexes as $d) {
             if ($d['n'] >= 3 && $d['bps'] !== null && $s['poolBps'] !== null && $d['bps'] > max(50, $s['poolBps'] * 2)) {
-                $a[] = 'Trades that went through ' . $d['dex'] . ' cost ' . $d['bps'] . ' bps on average, about twice your overall rate.';
+                $a[] = 'Trades that went through ' . self::dexLabel($d['dex']) . ' cost ' . self::pct($d['bps']) . ' on average, about twice your overall rate.';
                 break;
             }
         }
         if (!$a && $s['poolBps'] !== null) {
             if ($s['poolBps'] <= 30) {
-                $a[] = 'Your fills look clean: ' . $s['poolBps'] . ' bps of pool cost on the volume we could measure, and no sandwich in this set.';
+                $a[] = 'Your fills look clean: pools cost ' . self::pct($s['poolBps']) . ' of the money we could measure, and no sandwich in this set.';
             } else {
                 $top = $dexes ? $dexes[0] : null;
-                $a[] = 'No sandwich in this set, but pool fees and price impact still cost ' . $s['poolBps'] . ' bps, about $' . number_format($s['poolUsd'] / max(1, $s['measuredTx']), 2) . ' per trade.' .
-                    ($top ? ' Most of your volume went through ' . $top['dex'] . ' at ' . $top['bps'] . ' bps; check the toll board before trading thin pools.' : '');
+                $a[] = 'No sandwich in this set, but pool fees and price impact still cost ' . self::pct($s['poolBps']) . ' of the money, about $' . number_format($s['poolUsd'] / max(1, $s['measuredTx']), 2) . ' per trade.' .
+                    ($top ? ' Most of your volume went through ' . self::dexLabel($top['dex']) . ' at ' . self::pct($top['bps']) . '; check the toll board before trading thin pools.' : '');
             }
         }
         return $a;

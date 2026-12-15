@@ -155,7 +155,7 @@ class Router
             case '/profile':
                 View::page('profile', array(), array(
                     'title' => 'Your profile: wallet, demo account and saved data | Tolltale',
-                    'description' => 'Your wallet and balances, a demo account with test SOL and USDC to practise trades on live quotes, your watchlist, alerts, recent fills and settings, all in one place.',
+                    'description' => 'Your wallet and balances, a demo account with test SOL and USDC to practice trades on live quotes, your watchlist, alerts, recent fills and settings, all in one place.',
                     'page' => 'profile',
                     'noindex' => true,
                 ));

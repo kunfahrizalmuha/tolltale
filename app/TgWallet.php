@@ -60,7 +60,7 @@ class TgWallet
                 $pc = function ($bps) { return number_format(abs((float) $bps) / 100, 2) . '%'; };
                 $dex = array();
                 foreach (array_slice($d['dexes'], 0, 4) as $x) {
-                    $dex[] = '   ' . TgFmt::e($x['dex']) . ': ' . TgFmt::plural($x['n'], 'swap') . ', ' . ($x['bps'] < 0 ? 'got ' . $pc($x['bps']) . ' better than the pool price' : 'lost ' . $pc($x['bps']) . ' each');
+                    $dex[] = '   ' . TgFmt::e(Wallet::dexLabel($x['dex'])) . ': ' . TgFmt::plural($x['n'], 'swap') . ', ' . ($x['bps'] < 0 ? 'got ' . $pc($x['bps']) . ' better than the pool price' : 'lost ' . $pc($x['bps']) . ' each');
                 }
                 $text = $head . "<b>What its trades really cost</b> (last 30 days)\nIts biggest swaps, each compared with the pool's own trades just before it.\n\n" .
                     'Swaps checked: ' . (int) $s['analyzedTx'] . ' of ' . (int) $s['allTx'] . ', ' . TgFmt::usd($s['volumeUsd']) . " traded\n" .

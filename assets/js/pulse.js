@@ -15,7 +15,7 @@
   }
   function n(v, one, many) { return v + ' ' + (v === 1 ? one : many); }
   function depthChip(r) {
-    if (r == null) return '<span class="chip">depth n/a</span>';
+    if (r == null) return '<span class="chip" data-tip="Exit depth needs a market value, and this token has none yet">depth unknown</span>';
     var cls = r < 0.03 ? 'chip-fail' : r < 0.1 ? 'chip-watch' : 'chip-ok';
     return '<span class="chip ' + cls + '" title="The SOL or USDC side of the pool as a share of market cap">exit depth ' + (r >= 1 ? '100%+' : (r * 100).toFixed(r < 0.1 ? 1 : 0) + '%') + '</span>';
   }
@@ -39,8 +39,11 @@
       '<div class="pc-top"><a class="tokcell" href="' + TT.url('/token/' + c.mint) + '">' + TT.logo(c.mint, c.symbol, c.image, 34) +
       '<span><b>' + TT.esc(c.symbol) + '</b><small>' + TT.esc(c.name) + '</small></span></a>' +
       '<span class="pc-age" title="Pool opened ' + TT.esc(TT.when(c.created)) + '">' + age(c.created) + '</span></div>' +
-      '<dl class="pc-stats"><div><dt>MC</dt><dd>' + TT.usd(c.mcapUsd, { compact: true }) + '</dd></div><div><dt>Liq</dt><dd>' + TT.usd(c.liquidityUsd, { compact: true }) + '</dd></div>' +
-      '<div><dt>Vol 1h</dt><dd>' + TT.usd(c.vol1h, { compact: true }) + '</dd></div><div><dt>5m</dt><dd class="' + TT.signCls(c.chg5m) + '">' + (c.chg5m == null ? 'n/a' : TT.pct(c.chg5m, 0, true)) + '</dd></div></dl>' +
+      // Plain labels, each with its meaning on hover or tap (no MC, Liq or Vol shorthand).
+      '<dl class="pc-stats"><div><dt data-tip="Market value: the price times all the tokens on the market">Value</dt><dd>' + TT.usd(c.mcapUsd, { compact: true }) + '</dd></div>' +
+      '<div><dt data-tip="Liquidity: the money in its pools that buyers and sellers trade against">In pools</dt><dd>' + TT.usd(c.liquidityUsd, { compact: true }) + '</dd></div>' +
+      '<div><dt data-tip="Money traded in the last hour">Traded 1h</dt><dd>' + TT.usd(c.vol1h, { compact: true }) + '</dd></div>' +
+      '<div><dt data-tip="Price change in the last 5 minutes">5 min</dt><dd class="' + TT.signCls(c.chg5m) + '">' + (c.chg5m == null ? TT.why('no trades') : TT.pct(c.chg5m, 0, true)) + '</dd></div></dl>' +
       '<div class="flowbar" title="Buys and sells in the last hour"><i style="width:' + bp.toFixed(0) + '%"></i></div>' +
       '<p class="pc-flow"><span class="up">' + n(c.buys1h, 'buy', 'buys') + '</span> <span class="muted">' + n(c.buyers1h, 'buyer', 'buyers') + '</span><span class="down">' + n(c.sells1h, 'sell', 'sells') + '</span></p>' +
       grad +

@@ -39,8 +39,9 @@
     <a href="#holdings"><?= View::icon('wallet') ?>Holdings</a>
     <a href="#costs"><?= View::icon('toll') ?>Trade costs</a>
     <a href="#profit"><?= View::icon('pulse') ?>Profit</a>
-    <a href="<?= h(tt_url('/lp?w=' . $address)) ?>#positions" data-tip="Opens the LP desk with this wallet's pool deposits"><?= View::icon('pool') ?>Pool deposits</a>
-    <a href="<?= h(tt_url('/risk?w=' . $address)) ?>" data-tip="Opens the risk desk with this wallet's tokens"><?= View::icon('shield') ?>Daily risk</a>
+    <span class="w-sep">On their own pages:</span>
+    <a class="w-out" href="<?= h(tt_url('/lp?w=' . $address)) ?>#positions" data-tip="Opens the pool deposits page with this wallet filled in"><?= View::icon('pool') ?>Pool deposits<?= View::icon('next', 'go') ?></a>
+    <a class="w-out" href="<?= h(tt_url('/risk?w=' . $address)) ?>" data-tip="Opens the risk page with this wallet's tokens filled in"><?= View::icon('shield') ?>Daily risk<?= View::icon('next', 'go') ?></a>
   </nav>
 
   <div class="tok-grid">
@@ -64,7 +65,7 @@
     <div class="panel-head"><?= View::h2('hold-h', 'wallet', 'What this wallet holds') ?><span class="muted small">The cash each one sells for now</span></div>
     <div class="table-wrap">
       <table class="data">
-        <thead><tr><th class="t-left" scope="col">Token</th><th scope="col">Worth</th><th scope="col">Sells for now</th><th scope="col">Loses</th><th class="t-left hide-md" scope="col">Route</th></tr></thead>
+        <thead><tr><th class="t-left" scope="col">Token</th><th scope="col">Sells for now</th><th scope="col">Loses</th><th scope="col">Worth at market price</th><th class="t-left hide-md" scope="col">Route</th></tr></thead>
         <tbody data-hold-body><?php for ($i = 0; $i < 4; $i++): ?><tr class="skel-row"><td class="t-left"><i class="sk"></i></td><td><i class="sk"></i></td><td><i class="sk"></i></td><td><i class="sk"></i></td><td class="t-left hide-md"><i class="sk"></i></td></tr><?php endfor; ?></tbody>
       </table>
     </div>

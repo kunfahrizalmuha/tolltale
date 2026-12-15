@@ -4,7 +4,7 @@
 class Stocks
 {
     /** RWAs with no public listing to compare against. */
-    public static $private = array('spacex', 'anthropic', 'openai-pre-ipo', 'spacex-pre-ipo', 'securitize', 'sk-hynix');
+    public static $private = array('spacex', 'anthropic', 'anthropic-pre-ipo', 'openai-pre-ipo', 'spacex-pre-ipo', 'securitize', 'sk-hynix');
 
     public static function desk()
     {

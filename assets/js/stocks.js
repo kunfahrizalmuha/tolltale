@@ -20,8 +20,17 @@
     if (c.freeze) x.push('<span class="lv-watch small">can freeze</span>');
     return x.length ? x.join(', ') : '<span class="muted small">none found</span>';
   }
-  function premCell(p, t) {
-    if (p == null) return '<span class="muted">n/a</span>';
+  /* Why a token has no fair value: a private company has no share price; otherwise the listing did not answer. */
+  function noFair(a) {
+    if (a.private) return TT.why('private, no listing', 'A private company: no share price to compare against');
+    if (a.type === 'commodity') return TT.why('no gold price', 'The spot gold price did not answer just now. It comes back on the next refresh');
+    return TT.why('no share price', 'Yahoo Finance did not give the listed price of ' + a.ticker + ' just now. It comes back on the next refresh');
+  }
+  function premCell(p, t, a) {
+    if (p == null) {
+      if (t.fairUsd == null) return a.private ? TT.why('no listing') : TT.why('no share price', 'Needs the listed share price, which did not answer just now');
+      return TT.why('no trades', 'No live quote and no recent trade on Solana to price it');
+    }
     var cls = Math.abs(p) >= 0.01 ? 'toll' : '';
     if (t && t.thin) return '<span class="muted">' + TT.pct(p, 2, true) + '</span><br><span class="small lv-watch">thin pool</span>';
     return '<b class="' + cls + '">' + TT.pct(p, 2, true) + '</b>' + (t && !t.execUsd ? '<br><span class="small muted">last trade</span>' : '');
@@ -39,13 +48,16 @@
     });
     $('[data-stock-body]').innerHTML = rows.map(function (x) {
       var a = x.a, t = x.t, ref = a.ref;
-      var fair = t.fairUsd == null ? (a.private ? '<span class="muted small">private, no listing</span>' : '<span class="muted">n/a</span>') :
+      var fair = t.fairUsd == null ? noFair(a) :
         TT.usd(t.fairUsd) + '<br><span class="small muted">' + (t.unit ? '1 token = ' + TT.esc(t.unit) + ' of gold, spot ' + sessionText(ref).replace('market ', '') : TT.esc(a.ticker) + ' ' + sessionText(ref) + (Math.abs(t.multiplier - 1) > 0.00001 ? ', x' + t.multiplier.toFixed(4) : '')) + '</span>';
       return '<tr><td class="t-left"><a class="tokcell" href="' + TT.url('/token/' + t.mint) + '">' + (a.image ? '<img src="' + TT.esc(a.image) + '" alt="" width="26" height="26" loading="lazy">' : '<span class="ph"></span>') +
         '<span><b>' + TT.esc(t.symbol) + '</b><small>' + TT.esc(t.issuer) + '</small></span></a></td>' +
-        '<td>' + TT.usd(t.execUsd != null ? t.execUsd : t.priceUsd) + (t.staleLast ? '<br><span class="small lv-watch">last trade was stale</span>' : '') + '</td>' +
-        '<td>' + fair + '</td><td>' + premCell(t.premium, t) + '</td><td class="hide-sm">' + (t.premiumVsExt == null ? '<span class="muted">n/a</span>' : TT.pct(t.premiumVsExt, 2, true)) + '</td>' +
-        '<td class="toll">' + (t.roundTrip1k == null ? '<span class="muted">' + (t.thin ? 'too thin' : 'no route') + '</span>' : TT.pctSmart(t.roundTrip1k)) + '</td>' +
+        // The premium, the answer, comes right after the name: on a phone it is the column in view.
+        '<td>' + premCell(t.premium, t, a) + '</td>' +
+        '<td>' + (t.execUsd != null || t.priceUsd != null ? TT.usd(t.execUsd != null ? t.execUsd : t.priceUsd) : TT.why('no trades')) + (t.staleLast ? '<br><span class="small lv-watch">last trade was stale</span>' : '') + '</td>' +
+        '<td>' + fair + '</td>' +
+        '<td class="toll">' + (t.roundTrip1k == null ? TT.why(t.thin ? 'too thin' : 'no route', t.thin ? 'Under $50,000 in its pools: a $1,000 round trip is not measured' : 'Jupiter found no full $1,000 round trip') : TT.pctSmart(t.roundTrip1k)) + '</td>' +
+        '<td class="hide-sm">' + (t.premiumVsExt == null ? TT.why('none', 'No after-hours price for this share right now') : TT.pct(t.premiumVsExt, 2, true)) + '</td>' +
         '<td class="hide-md">' + TT.usd(t.reserveUsd, { compact: true }) + '</td><td class="t-left hide-md">' + controls(t.controls) + '</td></tr>';
     }).join('') || '<tr><td colspan="8" class="t-left muted">No token matches these filters.</td></tr>';
   }
@@ -106,12 +118,12 @@
     rows.sort(function (x, y) { return (y.p.oi || 0) - (x.p.oi || 0); });
     var host = $('[data-sperp]');
     if (!rows.length) { host.innerHTML = '<p class="muted">No perpetual market lists these assets right now.</p>'; return; }
-    host.innerHTML = '<div class="table-wrap"><table class="data"><thead><tr><th class="t-left">Asset</th><th>Perp price</th><th>Token vs perp</th><th class="hide-sm">Funding a year</th><th class="hide-sm">Open interest</th></tr></thead><tbody>' +
+    host.innerHTML = '<div class="table-wrap"><table class="data"><thead><tr><th class="t-left">Asset</th><th>Token vs perp</th><th>Perp price</th><th class="hide-sm">Funding a year</th><th class="hide-sm">Open interest</th></tr></thead><tbody>' +
       rows.slice(0, 14).map(function (r) {
         var venues = r.p.venues.map(function (v) { return v.market; }).filter(function (m, i, all) { return all.indexOf(m) === i; }).slice(0, 4).join(', ');
         return '<tr><td class="t-left"><span class="tokcell">' + TT.logo(r.a.id, r.a.ticker, r.a.image, 22) + '<span><b>' + TT.esc(r.a.ticker) + '</b><small title="' + TT.esc(venues) + '">' + TT.esc(venues) + '</small></span></span></td>' +
-          '<td>' + TT.usd(r.p.price) + (r.p.vsListed != null ? '<br><span class="small muted">' + TT.pct(r.p.vsListed, 2, true) + ' vs listed</span>' : '') + '</td>' +
           '<td>' + (r.basis == null ? '<span class="muted small">no liquid token</span>' : '<b class="' + TT.signCls(r.basis) + '">' + TT.pct(r.basis, 2, true) + '</b><br><span class="small muted">' + TT.esc(r.t.issuer) + '</span>') + '</td>' +
+          '<td>' + TT.usd(r.p.price) + (r.p.vsListed != null ? '<br><span class="small muted">' + TT.pct(r.p.vsListed, 2, true) + ' vs listed</span>' : '') + '</td>' +
           '<td class="hide-sm">' + TT.pct(r.p.aprWeighted, 1, true) + '</td><td class="hide-sm">' + TT.usd(r.p.oi, { compact: true }) + '</td></tr>';
       }).join('') + '</tbody></table></div>';
   }
@@ -132,7 +144,7 @@
         }).join('') + '</tbody></table></div>' : '') +
         '<h3 class="h3-ic">Track record, last ' + (d.rows[0] ? d.rows[0].weekends : 0) + ' weekends</h3><div class="table-wrap"><table class="data"><thead><tr><th class="t-left">Asset</th><th>Direction right</th><th>Average miss</th><th class="hide-sm">Average listed gap</th><th class="hide-md t-left">Last weekends (token / listed)</th></tr></thead><tbody>' +
         d.rows.map(function (r) {
-          return '<tr><td class="t-left"><b>' + TT.esc(r.ticker) + '</b></td><td>' + (r.hitRate == null ? 'n/a' : TT.pct(r.hitRate, 0) + ' <span class="small muted">of ' + r.counted + '</span>') + '</td>' +
+          return '<tr><td class="t-left"><b>' + TT.esc(r.ticker) + '</b></td><td>' + (r.hitRate == null ? TT.why('too few weekends', 'No weekend with a listed gap of 0.25% or more to score') : TT.pct(r.hitRate, 0) + ' <span class="small muted">of ' + r.counted + '</span>') + '</td>' +
             '<td>' + TT.pct(r.meanError, 2) + '</td><td class="hide-sm">' + TT.pct(r.meanAbsGap, 2) + '</td><td class="t-left hide-md small">' + r.history.map(function (w) { return '<span class="' + (((w.implied > 0) === (w.actual > 0)) ? 'up' : 'down') + '">' + TT.pct(w.implied, 1, true).replace(/<[^>]+>/g, '') + '/' + TT.pct(w.actual, 1, true).replace(/<[^>]+>/g, '') + '</span>'; }).join(' ') + '</td></tr>';
         }).join('') + '</tbody></table></div><p class="src">Tokenized prices: CoinGecko RWA hourly chart. Listed opens and closes: Yahoo Finance daily bars.</p>';
     }).catch(function (e) { host.innerHTML = TT.errorBox(e.message, gaps); });
@@ -157,7 +169,7 @@
     out.innerHTML = '<dl class="slip-lines"><div><dt>Token leg (' + TT.esc(t.issuer) + ') round trip</dt><dd class="toll">' + TT.usd(rt) + ' <span class="muted small">' + TT.pct(t.roundTrip1k, 2) + ' at $1,000; larger sizes cost more</span></dd></div>' +
       '<div><dt>Perp fees, open and close</dt><dd class="toll">' + TT.usd(fees) + '</dd></div>' +
       '<div><dt>Funding over ' + days + ' days at ' + TT.pct(a.perps.aprWeighted, 1, true) + ' a year</dt><dd class="' + TT.signCls(funding) + '">' + TT.usd(funding, { signed: true }) + '</dd></div>' +
-      '<div><dt>Token against the perp now</dt><dd>' + (vsPerp == null ? 'n/a' : TT.pct(vsPerp, 2, true)) + '</dd></div></dl>' +
+      '<div><dt>Token against the perp now</dt><dd>' + (vsPerp == null ? TT.why('no perp price') : TT.pct(vsPerp, 2, true)) + '</dd></div></dl>' +
       '<div class="slip-total plain"><span>Net carry before the premium moves</span><b class="' + TT.signCls(net) + '">' + TT.usd(net, { signed: true }) + '</b></div>' +
       '<p class="slip-note">' + (daily <= 0 ? 'Funding is negative: shorts pay longs here, so this carry loses money unless it flips. ' : 'Funding covers the costs after ' + Math.ceil((rt + fees) / daily) + ' days at the current rate. ') +
       (vsPerp == null ? '' : 'The token trades ' + (vsPerp < 0 ? 'below' : 'above') + ' the perp by ' + TT.pct(Math.abs(vsPerp), 2) + '; if that closes you ' + (vsPerp < 0 ? 'gain' : 'lose') + ' about ' + TT.usd(Math.abs(vsPerp * usd)) + ' on top. ') + 'Funding changes every interval.</p>';

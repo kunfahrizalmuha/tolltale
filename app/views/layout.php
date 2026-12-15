@@ -11,9 +11,11 @@ $nav = array(
 );
 // Phones get three desk tabs, the profile, and a More sheet with every other page, the docs and the theme switch.
 $tabs = array($nav[0], $nav[1], $nav[3]);
-$active = function ($href) use ($page) {
+// Pool deposits and daily risk opened from a wallet check (?w=) still belong to the Wallet tab.
+$fromWallet = in_array($page, array('lp', 'risk'), true) && isset($_GET['w']) && tt_is_address((string) $_GET['w']);
+$active = function ($href) use ($page, $fromWallet) {
     $map = array('/' => array('home', 'token', 'compare'), '/pulse' => array('pulse'), '/radar' => array('radar'), '/wallet' => array('wallet', 'journal'), '/funding' => array('funding'), '/stocks' => array('stocks'), '/treasury' => array('treasury'), '/docs' => array('docs', 'method', 'status'));
-    return isset($map[$href]) && in_array($page, $map[$href], true);
+    return ($href === '/wallet' && $fromWallet) || (isset($map[$href]) && in_array($page, $map[$href], true));
 };
 $ld = array(
     '@context' => 'https://schema.org',
@@ -71,12 +73,13 @@ window.TT={base:<?= json_encode(tt_base()) ?>,page:<?= json_encode($page) ?>};
       <?php foreach ($nav as $n): ?>
         <a href="<?= h(tt_url($n[0])) ?>" data-tip="<?= h($n[4]) ?>"<?= $active($n[0]) ? ' aria-current="page"' : '' ?>><?= h($n[2]) ?></a>
       <?php endforeach; ?>
-      <button type="button" class="desks-more" data-desks aria-haspopup="dialog"<?= in_array($page, array('cohort', 'lp', 'screener', 'compare', 'watchlist', 'treasury', 'risk', 'learn'), true) ? ' aria-current="page"' : '' ?>>More<?= View::icon('chev') ?></button>
+      <button type="button" class="desks-more" data-desks aria-haspopup="dialog"<?= !$fromWallet && in_array($page, array('cohort', 'lp', 'screener', 'compare', 'watchlist', 'treasury', 'risk', 'learn'), true) ? ' aria-current="page"' : '' ?>>More<?= View::icon('chev') ?></button>
     </nav>
     <form class="search" role="search" action="<?= h(tt_url('/')) ?>" data-search>
       <label class="sr" for="q-top">Search a token or wallet</label>
       <?= View::icon('search', 'search-ic') ?>
       <input id="q-top" name="q" type="search" placeholder="Token, mint or wallet" autocomplete="off" spellcheck="false" enterkeyhint="search">
+      <button class="icon-btn search-close" type="button" aria-label="Close search" data-search-close><?= View::icon('close') ?></button>
       <div class="suggest" role="listbox" hidden></div>
     </form>
     <div class="top-actions">
@@ -131,7 +134,7 @@ window.TT={base:<?= json_encode(tt_base()) ?>,page:<?= json_encode($page) ?>};
     <a href="<?= h(tt_url($n[0])) ?>"<?= $active($n[0]) ? ' aria-current="page"' : '' ?>><?= View::icon($n[1]) ?><span><?= h($n[3]) ?></span></a>
   <?php endforeach; ?>
   <a href="<?= h(tt_url('/profile')) ?>"<?= $page === 'profile' ? ' aria-current="page"' : '' ?>><?= View::icon('user') ?><span>Profile</span></a>
-  <button type="button" data-desks<?= in_array($page, array('radar', 'funding', 'stocks', 'treasury', 'cohort', 'lp', 'screener', 'compare', 'journal', 'watchlist', 'risk', 'docs', 'method', 'status', 'learn'), true) ? ' aria-current="page"' : '' ?>><?= View::icon('menu') ?><span>More</span></button>
+  <button type="button" data-desks<?= !$fromWallet && in_array($page, array('radar', 'funding', 'stocks', 'treasury', 'cohort', 'lp', 'screener', 'compare', 'journal', 'watchlist', 'risk', 'docs', 'method', 'status', 'learn'), true) ? ' aria-current="page"' : '' ?>><?= View::icon('menu') ?><span>More</span></button>
 </nav>
 <template id="desks-tpl">
   <button class="wallet-opt" type="button" data-theme-flip><?= View::icon('sun') ?>Switch light or dark<span class="meta">the page colors</span></button>
