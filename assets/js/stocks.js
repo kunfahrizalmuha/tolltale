@@ -46,6 +46,9 @@
       if (S.liquid && !liquid(x.t)) return false;
       return true;
     });
+    // Tokens with no premium to show (a private company, a listing that did not answer) go after the rest, so the
+    // table opens on answers; otherwise the busiest stay first.
+    rows.sort(function (x, y) { return (x.t.premium == null ? 1 : 0) - (y.t.premium == null ? 1 : 0); });
     $('[data-stock-body]').innerHTML = rows.map(function (x) {
       var a = x.a, t = x.t, ref = a.ref;
       var fair = t.fairUsd == null ? noFair(a) :

@@ -146,6 +146,11 @@ class Limit
             flock($fp, LOCK_UN);
             fclose($fp);
             $mins = max(1, (int) ceil((($slot + 1) * $win - time()) / 60));
+            if ($win > 3600) {
+                // A daily share: the wait is hours, so say so in hours.
+                $hours = max(1, (int) round($mins / 60));
+                throw new RateLimited('Your address has used its share of ' . $what . '. Pages already loaded stay correct; try again in about ' . $hours . ' hour' . ($hours > 1 ? 's' : '') . '.');
+            }
             throw new RateLimited('Too many ' . $what . ' from your address in the last few minutes. Pages already loaded stay correct; try again in about ' . $mins . ' minute' . ($mins > 1 ? 's' : '') . '.');
         }
         if (!$charge) {

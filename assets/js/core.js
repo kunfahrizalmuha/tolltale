@@ -171,7 +171,9 @@
   };
   /* Seconds to wait, read from a limit message such as "try again in about 5 minutes" (0 when it names no wait). */
   TT.retryIn = function (msg) {
-    var s = String(msg || ''), m = /try again in about (\d+) minutes?/i.exec(s);
+    var s = String(msg || ''), m = /try again in about (\d+) hours?/i.exec(s);
+    if (m) return +m[1] * 3600;
+    m = /try again in about (\d+) minutes?/i.exec(s);
     if (m) return +m[1] * 60;
     m = /try again in (\d+) seconds?/i.exec(s);
     return m ? +m[1] : 0;
@@ -186,7 +188,9 @@
       if (!btn.isConnected) return;
       var left = Math.ceil((end - Date.now()) / 1000);
       if (left <= 0) { btn.disabled = false; btn.textContent = text; return; }
-      btn.textContent = text + ' in ' + (left >= 60 ? Math.floor(left / 60) + ':' + ('0' + left % 60).slice(-2) : left + 's');
+      // Hours read as "7 h 16 min"; a shorter wait counts down as minutes and seconds.
+      btn.textContent = text + ' in ' + (left >= 3600 ? Math.floor(left / 3600) + ' h ' + Math.floor(left % 3600 / 60) + ' min'
+        : left >= 60 ? Math.floor(left / 60) + ':' + ('0' + left % 60).slice(-2) : left + 's');
       setTimeout(tick, 1000);
     })();
   };
