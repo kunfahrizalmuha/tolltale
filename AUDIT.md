@@ -1,6 +1,6 @@
 # Tolltale audit
 
-**Version 1.3.6, audited again on December 13, 2026, live site https://tolltale-production.up.railway.app**
+**Version 1.3.7, audited again on December 13, 2026, live site https://tolltale-production.up.railway.app**
 
 This page lists every claim that matters, the evidence for it, and the command that lets anyone check it again. The scripts are in [`tests/`](tests/) and in `bin/verify.php`, and run against the live site or a local copy. Nothing here asks you to take our word for it.
 

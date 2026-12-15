@@ -31,7 +31,7 @@
     $('[data-coin-name]').textContent = c.symbol;
     $('[data-venue-body]').innerHTML = c.venues.map(function (v) {
       return '<tr><td class="t-left"><b>' + TT.esc(v.market) + '</b><br><span class="small muted">' + TT.esc(v.symbol) + ', ' + CONF[v.confidence] + '</span></td>' +
-        '<td>' + (v.ratePct >= 0 ? '' : '−') + Math.abs(v.ratePct).toFixed(4) + '%<br><span class="small muted">per ' + v.hours + 'h</span></td>' +
+        '<td>' + (v.ratePct >= 0 ? '' : '-') + Math.abs(v.ratePct).toFixed(4) + '%<br><span class="small muted">per ' + v.hours + 'h</span></td>' +
         '<td><b>' + aprCell(v.apr) + '</b></td><td class="hide-sm">' + TT.pct(v.basis, 3, true) + '</td><td>' + TT.usd(v.oi, { compact: true }) + '</td></tr>';
     }).join('');
     var sel = $('[data-carry] [data-in="venue"]');

@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var TT = window.TT || (window.TT = {});
-  var MINUS = '−';
+  var MINUS = '-';
   TT.MINT_SOL = 'So11111111111111111111111111111111111111112';
   TT.MINT_USDC = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v';
 
